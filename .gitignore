@@ -1,0 +1,55 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg
+*.egg-info/
+dist/
+build/
+eggs/
+parts/
+var/
+sdist/
+develop-eggs/
+.installed.cfg
+lib/
+lib64/
+*.so
+
+# Virtual environments
+.env
+.venv
+env/
+venv/
+ENV/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Secrets / keys
+*.key
+*.pem
+secrets.yaml
+.env.local
+
+# Logs & output
+logs/
+*.log
+output/
+results/
+
+# Build artifacts
+*.hex
+*.elf
+*.bin
+*.map
+*.lst
+
+# OS
+.DS_Store
+Thumbs.db

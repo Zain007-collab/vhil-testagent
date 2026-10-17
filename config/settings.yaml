@@ -1,0 +1,32 @@
+model:
+  provider: anthropic
+  name: claude-sonnet-4-6
+  temperature: 0.0
+  max_tokens: 4096
+
+wokwi:
+  api_key: ""          # Set via WOKWI_API_KEY env var
+  base_url: "https://wokwi.com/api/v1"
+  timeout_seconds: 60
+  poll_interval_ms: 500
+
+compiler:
+  avr_gcc: "avr-gcc"
+  arm_gcc: "arm-none-eabi-gcc"
+  arduino_cli: "arduino-cli"
+  mock_mode: true      # Use syntax-only validation when toolchain absent
+
+baseline:
+  b0:
+    max_tokens: 2048
+    temperature: 0.0
+    retries: 1
+
+budget:
+  max_llm_calls: 10
+  max_repair_rounds: 3
+  timeout_seconds: 120
+
+logging:
+  level: INFO
+  file: logs/simloop.log
