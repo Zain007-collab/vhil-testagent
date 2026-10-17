@@ -97,6 +97,8 @@ def _print_result(state) -> None:
         console.print(state.current_draft.source_code)
 
 
+from simloop.agents import test_intention, knowledge
+
 # ---------------------------------------------------------------------------
 # CLI commands
 # ---------------------------------------------------------------------------
@@ -110,6 +112,10 @@ def _print_result(state) -> None:
               help="Mock mode: skip real LLM and Wokwi API calls")
 @click.option("--eval", "run_eval", is_flag=True, default=False,
               help="Evaluate all sample tasks and print a summary table")
+@click.option("--with-intentions", is_flag=True, default=False,
+              help="Run TestIntentionAgent before code generation (Gap 2)")
+@click.option("--with-knowledge", is_flag=True, default=False,
+              help="Run KnowledgeAgent to retrieve pinned SDK docs (Gap 3)")
 @click.option("--model", default="claude-sonnet-4-6", show_default=True,
               help="Anthropic model ID")
 @click.option("--verbose", is_flag=True, default=False)
@@ -118,6 +124,8 @@ def main(
     baseline: str,
     mock: bool,
     run_eval: bool,
+    with_intentions: bool,
+    with_knowledge: bool,
     model: str,
     verbose: bool,
 ) -> None:
@@ -130,10 +138,22 @@ def main(
     if run_eval:
         _run_eval(mock=mock, model=model)
     else:
-        _run_single(task_id=task, mock=mock, model=model)
+        _run_single(
+            task_id=task,
+            mock=mock,
+            model=model,
+            with_intentions=with_intentions,
+            with_knowledge=with_knowledge
+        )
 
 
-def _run_single(task_id: str, mock: bool, model: str) -> None:
+def _run_single(
+    task_id: str,
+    mock: bool,
+    model: str,
+    with_intentions: bool = False,
+    with_knowledge: bool = False
+) -> None:
     console.print(f"[bold]SimLoop[/bold] — Baseline B0 — task: {task_id}  mock={mock}")
     try:
         task = _load_task(task_id)
@@ -142,6 +162,15 @@ def _run_single(task_id: str, mock: bool, model: str) -> None:
         sys.exit(1)
 
     state = run_baseline_b0(task=task, model=model, mock_mode=mock)
+
+    if with_intentions:
+        state = test_intention.run(state)
+        console.print(f"[cyan]TestIntentionAgent:[/cyan] Generated {len(state.test_intention.get('assertions', []))} intentions")
+
+    if with_knowledge:
+        state = knowledge.run(state)
+        console.print(f"[cyan]KnowledgeAgent:[/cyan] Retrieved SDK docs for {state.knowledge_context.get('sdk_version', 'unknown')}")
+
     _print_result(state)
     sys.exit(0 if state.passed else 1)
 
