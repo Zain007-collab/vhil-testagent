@@ -1,0 +1,25 @@
+{
+  "task_id": "case_001_led_blink",
+  "title": "LED Blink",
+  "description": "Blink an LED connected to pin 13 at 1 Hz (500 ms on, 500 ms off) indefinitely.",
+  "platform": "avr-atmega328p",
+  "clock_hz": 16000000,
+  "pins": [
+    {"pin": 13, "label": "LED", "direction": "output", "active_low": false}
+  ],
+  "components": [
+    {
+      "id": "led1",
+      "type": "led",
+      "connections": {"A": "13:A", "K": "GND:0"},
+      "properties": {"color": "red"}
+    }
+  ],
+  "behavioral_requirements": [
+    "LED on pin 13 must toggle between HIGH and LOW",
+    "Delay between transitions must be 500 ms",
+    "Loop must repeat indefinitely"
+  ],
+  "time_budget_ms": 5000,
+  "golden_sketch_path": "data/embedbench_samples/case_001_led_blink/golden_sketch.ino"
+}

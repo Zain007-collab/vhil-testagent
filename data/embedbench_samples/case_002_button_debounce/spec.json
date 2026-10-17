@@ -1,0 +1,33 @@
+{
+  "task_id": "case_002_button_debounce",
+  "title": "Button Debounce Toggle",
+  "description": "Toggle an LED on pin 13 each time a button on pin 2 is pressed. Debounce the button with a 50 ms software window so that contact bounce does not produce multiple toggles per press.",
+  "platform": "avr-atmega328p",
+  "clock_hz": 16000000,
+  "pins": [
+    {"pin": 2,  "label": "BUTTON", "direction": "input",  "active_low": true},
+    {"pin": 13, "label": "LED",    "direction": "output", "active_low": false}
+  ],
+  "components": [
+    {
+      "id": "btn1",
+      "type": "button",
+      "connections": {"1.l": "2:A", "2.l": "GND:0"},
+      "properties": {}
+    },
+    {
+      "id": "led1",
+      "type": "led",
+      "connections": {"A": "13:A", "K": "GND:0"},
+      "properties": {"color": "green"}
+    }
+  ],
+  "behavioral_requirements": [
+    "LED must toggle state on each confirmed button press",
+    "Debounce window must be at least 50 ms using millis()",
+    "Button input must be read with digitalRead",
+    "No blocking delay() in the main loop debounce path"
+  ],
+  "time_budget_ms": 10000,
+  "golden_sketch_path": "data/embedbench_samples/case_002_button_debounce/golden_sketch.ino"
+}
