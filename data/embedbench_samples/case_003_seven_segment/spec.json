@@ -1,0 +1,31 @@
+{
+  "task_id": "case_003_seven_segment",
+  "title": "ESP32 7-Segment Decimal Digit Display",
+  "description": "Drive a single-digit 7-segment display (common cathode) on ESP32 to count digits 0 through 9 cyclically every 1 second.",
+  "platform": "esp32",
+  "clock_hz": 240000000,
+  "pins": [
+    {"pin": 12, "label": "seg_a", "direction": "output", "active_low": false},
+    {"pin": 13, "label": "seg_b", "direction": "output", "active_low": false},
+    {"pin": 14, "label": "seg_c", "direction": "output", "active_low": false},
+    {"pin": 27, "label": "seg_d", "direction": "output", "active_low": false},
+    {"pin": 26, "label": "seg_e", "direction": "output", "active_low": false},
+    {"pin": 25, "label": "seg_f", "direction": "output", "active_low": false},
+    {"pin": 33, "label": "seg_g", "direction": "output", "active_low": false}
+  ],
+  "components": [
+    {
+      "id": "sevseg1",
+      "type": "7segment",
+      "properties": {"common": "cathode"}
+    }
+  ],
+  "behavioral_requirements": [
+    "Initialize GPIO pins 12, 13, 14, 27, 26, 25, and 33 as digital outputs.",
+    "Display digit 0 for 1000ms upon boot.",
+    "Increment displayed digit sequentially up to 9 with 1000ms dwell time per digit.",
+    "Wrap around from 9 back to 0."
+  ],
+  "time_budget_ms": 10000,
+  "golden_sketch_path": "data/embedbench_samples/case_003_seven_segment/golden_sketch.c"
+}
