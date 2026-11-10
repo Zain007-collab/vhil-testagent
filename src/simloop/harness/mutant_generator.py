@@ -86,6 +86,32 @@ def apply_delay_removal(code: str) -> list[FirmwareMutant]:
     return mutants
 
 
+def apply_debounce_removal(code: str) -> list[FirmwareMutant]:
+    """Operator 5: Bypass a time-based software debounce guard."""
+    pattern = re.compile(
+        r"(?m)^(?P<indent>[ \t]*)if\s*\("
+        r"(?=[^\n]*(?:\bmillis\s*\(|\bDEBOUNCE\b))"
+        r"[^\n]*\)\s*\{"
+    )
+    match = pattern.search(code)
+    if not match:
+        return []
+
+    mutated = (
+        code[:match.start()]
+        + f"{match.group('indent')}if (true) {{"
+        + code[match.end():]
+    )
+    return [
+        FirmwareMutant(
+            mutant_id="MUT_DEBOUNCE_1",
+            operator="debounce_removal",
+            description="Bypassed a time-based debounce condition",
+            mutated_code=mutated,
+        )
+    ]
+
+
 def apply_pin_swap(code: str) -> list[FirmwareMutant]:
     """Operator 4: Swap two pin identifiers to simulate incorrect hardware mapping."""
     mutants = []
@@ -113,4 +139,5 @@ def generate_mutants(source_code: str) -> list[FirmwareMutant]:
     mutants.extend(apply_boundary_shift(source_code))
     mutants.extend(apply_delay_removal(source_code))
     mutants.extend(apply_pin_swap(source_code))
+    mutants.extend(apply_debounce_removal(source_code))
     return mutants
