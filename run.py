@@ -169,7 +169,10 @@ def _run_single(
         console.print(f"[cyan]TestIntentionAgent:[/cyan] Generated {len(state.test_intention.get('assertions', []))} intentions")
 
     if with_knowledge:
-        state = knowledge.run(state)
+        try:
+            state = knowledge.run(state)
+        except ValueError as exc:
+            raise click.ClickException(str(exc)) from exc
         console.print(f"[cyan]KnowledgeAgent:[/cyan] Retrieved SDK docs for {state.knowledge_context.get('sdk_version', 'unknown')}")
 
     _print_result(state)

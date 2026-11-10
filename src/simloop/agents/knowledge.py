@@ -8,6 +8,7 @@ Directly targets the 41.9% ESP-IDF syntax error rate identified in the EmbedAgen
 from __future__ import annotations
 
 import logging
+from copy import deepcopy
 from typing import Any
 from simloop.state import AgentState, Platform
 
@@ -56,16 +57,21 @@ PINNED_SDK_DOCS: dict[str, dict[str, Any]] = {
         },
         "snippets": {
             "software_debounce": (
-                "// Non-blocking debounce snippet\n"
-                "static unsigned long last_debounce = 0;\n"
+                "// Place in loop(); BUTTON_PIN uses INPUT_PULLUP.\n"
+                "static int previous_reading = HIGH;\n"
+                "static int stable_state = HIGH;\n"
+                "static unsigned long last_change = 0;\n"
                 "int reading = digitalRead(BUTTON_PIN);\n"
-                "if ((millis() - last_debounce) > 50) {\n"
-                "    if (reading != button_state) {\n"
-                "        button_state = reading;\n"
-                "        // Handle state change\n"
+                "if (reading != previous_reading) {\n"
+                "    last_change = millis();\n"
+                "}\n"
+                "if (reading != stable_state && (millis() - last_change) >= 50) {\n"
+                "    stable_state = reading;\n"
+                "    if (stable_state == LOW) {\n"
+                "        // Handle confirmed press\n"
                 "    }\n"
-                "    last_debounce = millis();\n"
-                "}"
+                "}\n"
+                "previous_reading = reading;"
             ),
             "seven_segment_lut": (
                 "// Common Cathode 7-Segment Digit Map (A-G)\n"
@@ -106,14 +112,16 @@ PINNED_SDK_DOCS: dict[str, dict[str, Any]] = {
 def retrieve_documentation(platform: str, components: list[str]) -> dict[str, Any]:
     """Retrieve relevant version-pinned API docs, headers, and code snippets."""
     platform_key = platform.lower()
-    base_info = PINNED_SDK_DOCS.get(platform_key, PINNED_SDK_DOCS[Platform.AVR_ATMEGA328P.value])
+    if platform_key not in PINNED_SDK_DOCS:
+        raise ValueError(f"No knowledge available for platform: {platform}")
+    base_info = PINNED_SDK_DOCS[platform_key]
 
     docs = {
         "platform": platform_key,
         "sdk_version": base_info.get("version"),
-        "required_headers": base_info.get("headers", []),
-        "api_signatures": base_info.get("api_references", {}),
-        "guidelines": base_info.get("gotchas", []),
+        "required_headers": deepcopy(base_info.get("headers", [])),
+        "api_signatures": deepcopy(base_info.get("api_references", {})),
+        "guidelines": deepcopy(base_info.get("gotchas", [])),
         "snippets": {},
     }
 
@@ -131,7 +139,7 @@ def retrieve_documentation(platform: str, components: list[str]) -> dict[str, An
 
 
 def run(state: AgentState) -> AgentState:
-    """Populate state.knowledge_context from external pinned knowledge sources.
+    """Populate state.knowledge_context from the local curated knowledge table.
 
     Inputs:  state.task_spec (platform, components, requirements)
     Outputs: state.knowledge_context (dict with docs, examples, api_refs)

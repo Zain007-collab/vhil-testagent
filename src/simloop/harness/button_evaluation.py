@@ -13,6 +13,14 @@ BUTTON_STIMULI = [
 ]
 DURATION_MS = 1500
 
+RELEASE_BOUNCE_STIMULI = [
+    GpioEvent(time_us=time_ms * 1000, pin=2, value=value)
+    for time_ms, value in [
+        (0, 1), (200, 0), (249, 1), (400, 0), (600, 1),
+        (610, 0), (680, 1), (1000, 0), (1200, 1),
+    ]
+]
+
 
 @dataclass(frozen=True)
 class ButtonEvaluation:
@@ -23,6 +31,20 @@ class ButtonEvaluation:
 
 def evaluate_button(trace: list[GpioEvent], duration_ms: int) -> ButtonEvaluation:
     """Check two confirmed presses and short pre-press bounce pulses."""
+    return _evaluate(trace, duration_ms, (500, 1100), "two presses toggled once each; short pulses did not toggle")
+
+
+def evaluate_release_bounce(trace: list[GpioEvent], duration_ms: int) -> ButtonEvaluation:
+    """Check one 49 ms pulse and a release that is not stable before bouncing low."""
+    return _evaluate(
+        trace, duration_ms, (400, 1000),
+        "49 ms pulse ignored and release bounce did not cause an extra toggle",
+    )
+
+
+def _evaluate(
+    trace: list[GpioEvent], duration_ms: int, press_times_ms: tuple[int, int], success: str,
+) -> ButtonEvaluation:
     if duration_ms < DURATION_MS:
         return ButtonEvaluation(False, "simulation window is too short", 0)
     output = [event for event in trace if event.pin == 13]
@@ -37,7 +59,7 @@ def evaluate_button(trace: list[GpioEvent], duration_ms: int) -> ButtonEvaluatio
     transitions = [event for event in output if event.time_us >= 100_000]
     if len(transitions) != 2:
         return ButtonEvaluation(False, f"expected two LED transitions, observed {len(transitions)}", len(transitions))
-    for event, start_ms, expected in zip(transitions, (500, 1100), (1, 0)):
+    for event, start_ms, expected in zip(transitions, press_times_ms, (1, 0)):
         if event.value != expected or not (start_ms + 45) * 1000 <= event.time_us <= (start_ms + 120) * 1000:
             return ButtonEvaluation(False, "LED transition has wrong value or debounce timing", len(transitions))
-    return ButtonEvaluation(True, "two presses toggled once each; short pulses did not toggle", 2)
+    return ButtonEvaluation(True, success, 2)

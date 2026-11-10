@@ -8,12 +8,32 @@ stimulus sequences, component state expectations, and dwell-time assertions.
 from __future__ import annotations
 
 import logging
+from dataclasses import dataclass
 from typing import Any
 from pydantic import BaseModel, Field
 
 from simloop.state import AgentState, TaskSpec
 
 logger = logging.getLogger(__name__)
+
+@dataclass(frozen=True)
+class BlinkCheckIntention:
+    """Explicit parameters for the bounded Uno pin 13 blink check."""
+
+    dwell_ms: int = 500
+    tolerance_ms: int = 50
+    pin: int = 13
+    startup_exclusion_ms: int = 100
+    duration_ms: int = 2500
+    min_intervals: int = 3
+
+    def __post_init__(self) -> None:
+        if self.pin != 13:
+            raise ValueError("The local blink simulator observes only pin 13")
+        if self.dwell_ms <= 0 or self.tolerance_ms < 0:
+            raise ValueError("Blink dwell must be positive and tolerance nonnegative")
+        if self.duration_ms != 2500 or self.startup_exclusion_ms != 100 or self.min_intervals != 3:
+            raise ValueError("Only the fixed 2.5 s blink observation scenario is supported")
 
 
 class StimulusEvent(BaseModel):
@@ -122,14 +142,11 @@ def generate_intentions_from_spec(spec: TaskSpec) -> TestIntentionPlan:
 
     elif has_led:
         led = next(c for c in spec.components if c.type in ("led", "rgb-led"))
-        # Periodic blink expectation
-        plan.expectations.append(
-            ExpectedState(time_ms=1000, target_component=led.id, property_name="state", expected_value=1, dwell_time_ms=1000)
+        plan.assertions.append(
+            f"No executable LED behavior inferred for {led.id}; requirements need explicit validation"
         )
-        plan.expectations.append(
-            ExpectedState(time_ms=2000, target_component=led.id, property_name="state", expected_value=0, dwell_time_ms=1000)
-        )
-        plan.assertions.append(f"{led.id} blinks periodically at 1Hz (1s HIGH, 1s LOW)")
+        for idx, req in enumerate(spec.behavioral_requirements):
+            plan.assertions.append(f"Req #{idx + 1}: {req}")
 
     elif has_7seg:
         disp = next(c for c in spec.components if c.type in ("7segment", "seven-segment"))
