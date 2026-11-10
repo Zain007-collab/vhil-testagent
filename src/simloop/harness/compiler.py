@@ -1,8 +1,7 @@
-"""Compiler harness: wraps avr-gcc / arm-none-eabi-gcc with a mock fallback.
+"""Compiler harness: builds Arduino AVR firmware or runs an explicit mock check.
 
-When `mock_mode=True` (default when toolchain is absent), performs a
-Python-level syntax check rather than a real compilation, which is sufficient
-for end-to-end testing without a cross-compiler installed.
+When `mock_mode=True`, performs a limited Python-level check rather than a
+real compilation. A missing toolchain in real mode is reported as an error.
 """
 
 from __future__ import annotations
@@ -36,13 +35,29 @@ def compile_sketch(
     platform:
         Target microcontroller platform.
     mock_mode:
-        When True, run syntax-only validation; when False, invoke real gcc.
+        When True, run a limited source check; when False, invoke Arduino CLI.
     work_dir:
-        Optional directory for intermediate files.  A temp dir is used if None.
+        Existing directory in which to create a persistent, unique build
+        directory. Required for real builds; ignored in mock mode.
     """
-    if mock_mode or not _toolchain_available(platform):
+    if mock_mode:
         return _mock_compile(source_code)
-    return _real_compile(source_code, platform, work_dir)
+    if platform != Platform.AVR_ATMEGA328P:
+        return BuildResult(
+            status=BuildStatus.COMPILE_ERROR,
+            stderr=f"Real Arduino build is not supported for platform: {platform.value}",
+        )
+    if work_dir is None or not work_dir.is_dir():
+        return BuildResult(
+            status=BuildStatus.COMPILE_ERROR,
+            stderr="Real builds require an existing work_dir to preserve firmware artifacts",
+        )
+    if not _toolchain_available(platform):
+        return BuildResult(
+            status=BuildStatus.COMPILE_ERROR,
+            stderr="Compiler not found: arduino-cli (install Arduino AVR core 1.8.6)",
+        )
+    return _real_compile(source_code, work_dir)
 
 
 # ---------------------------------------------------------------------------
@@ -99,63 +114,46 @@ def _mock_compile(source_code: str) -> BuildResult:
 # Real compiler
 # ---------------------------------------------------------------------------
 
-_TOOLCHAIN_MAP: dict[Platform, str] = {
-    Platform.AVR_ATMEGA328P: "avr-gcc",
-    Platform.ARM_CORTEX_M4: "arm-none-eabi-gcc",
-    Platform.ESP32: "xtensa-esp32-elf-gcc",
-    Platform.RP2040: "arm-none-eabi-gcc",
-}
-
-_FLAGS_MAP: dict[Platform, list[str]] = {
-    Platform.AVR_ATMEGA328P: [
-        "-mmcu=atmega328p", "-DF_CPU=16000000UL", "-Os",
-        "-std=gnu++17", "-x", "c++",
-    ],
-    Platform.ARM_CORTEX_M4: [
-        "-mcpu=cortex-m4", "-mthumb", "-Os",
-        "-std=gnu++17", "-x", "c++",
-    ],
-    Platform.ESP32: [
-        "-mlongcalls", "-Os", "-std=gnu++17", "-x", "c++",
-    ],
-    Platform.RP2040: [
-        "-mcpu=cortex-m0plus", "-mthumb", "-Os",
-        "-std=gnu++17", "-x", "c++",
-    ],
-}
-
-
 def _toolchain_available(platform: Platform) -> bool:
-    compiler = _TOOLCHAIN_MAP.get(platform, "avr-gcc")
-    return shutil.which(compiler) is not None
+    return platform == Platform.AVR_ATMEGA328P and shutil.which("arduino-cli") is not None
 
 
 def _real_compile(
     source_code: str,
-    platform: Platform,
-    work_dir: Path | None,
+    work_dir: Path,
 ) -> BuildResult:
-    compiler = _TOOLCHAIN_MAP[platform]
-    flags = _FLAGS_MAP[platform]
-
-    with tempfile.TemporaryDirectory(dir=work_dir) as tmp:
-        src_path = Path(tmp) / "sketch.cpp"
-        obj_path = Path(tmp) / "sketch.o"
-        src_path.write_text(source_code, encoding="utf-8")
-
-        cmd = [compiler, *flags, "-c", str(src_path), "-o", str(obj_path)]
+    with tempfile.TemporaryDirectory() as tmp:
+        sketch_dir = Path(tmp) / "sketch"
+        sketch_dir.mkdir()
+        (sketch_dir / "sketch.ino").write_text(source_code, encoding="utf-8")
+        artifact_dir = Path(tempfile.mkdtemp(prefix="simloop-build-", dir=work_dir)).resolve()
+        cmd = [
+            "arduino-cli", "compile", "--fqbn", "arduino:avr:uno",
+            "--output-dir", str(artifact_dir), str(sketch_dir),
+        ]
         start = time.monotonic()
         try:
             proc = subprocess.run(
                 cmd,
                 capture_output=True,
                 text=True,
-                timeout=30,
+                timeout=120,
             )
             duration_ms = (time.monotonic() - start) * 1000
             if proc.returncode == 0:
+                hex_path = artifact_dir / "sketch.ino.hex"
+                elf_path = artifact_dir / "sketch.ino.elf"
+                if not hex_path.is_file() or not elf_path.is_file():
+                    return BuildResult(
+                        status=BuildStatus.COMPILE_ERROR,
+                        stdout=proc.stdout,
+                        stderr=f"Arduino CLI completed without expected HEX and ELF artifacts in {artifact_dir}",
+                        duration_ms=duration_ms,
+                    )
                 return BuildResult(
                     status=BuildStatus.SUCCESS,
+                    hex_path=str(hex_path),
+                    elf_path=str(elf_path),
                     stdout=proc.stdout,
                     stderr=proc.stderr,
                     duration_ms=duration_ms,
@@ -167,9 +165,9 @@ def _real_compile(
                 duration_ms=duration_ms,
             )
         except subprocess.TimeoutExpired:
-            return BuildResult(status=BuildStatus.TIMEOUT, stderr="Compiler timed out")
+            return BuildResult(status=BuildStatus.TIMEOUT, stderr="Arduino CLI timed out")
         except FileNotFoundError:
             return BuildResult(
                 status=BuildStatus.COMPILE_ERROR,
-                stderr=f"Compiler not found: {compiler}",
+                stderr="Compiler not found: arduino-cli",
             )

@@ -6,9 +6,6 @@ Usage examples
 # Run a single task with Baseline B0 in mock mode (no API keys needed)
 python run.py --task case_001_led_blink --baseline b0 --mock
 
-# Run against the real Anthropic API (set ANTHROPIC_API_KEY in env)
-python run.py --task case_002_button_debounce --baseline b0
-
 # Evaluate all sample tasks and print a summary table
 python run.py --eval --baseline b0 --mock
 """
@@ -73,9 +70,13 @@ def _print_result(state) -> None:
     console.print(f"Task:    {state.task_spec.task_id}")
     console.print(f"Phase:   {state.phase.value}")
     console.print(f"Verdict: {verdict_label}")
+    if state.error_message:
+        console.print(f"[red]Error:   {state.error_message}[/red]")
 
     if run:
         console.print(f"Sim:     {run.sim_status.value}  ({run.duration_ms:.1f} ms)")
+        if run.build_result.status.value != "success" and run.build_result.stderr:
+            console.print(f"[red]Build error: {run.build_result.stderr}[/red]")
         if run.assertions_passed:
             console.print("[green]  Passed:[/green]")
             for a in run.assertions_passed:
@@ -113,7 +114,7 @@ from simloop.agents import test_intention, knowledge
 @click.option("--eval", "run_eval", is_flag=True, default=False,
               help="Evaluate all sample tasks and print a summary table")
 @click.option("--with-intentions", is_flag=True, default=False,
-              help="Run TestIntentionAgent before code generation (Gap 2)")
+              help="Generate test intentions after the baseline run (Gap 2)")
 @click.option("--with-knowledge", is_flag=True, default=False,
               help="Run KnowledgeAgent to retrieve pinned SDK docs (Gap 3)")
 @click.option("--model", default="claude-sonnet-4-6", show_default=True,
@@ -191,16 +192,22 @@ def _run_eval(mock: bool, model: str) -> None:
     table.add_column("LLM Calls")
 
     passed_count = 0
+    had_error = False
     for d in task_dirs:
         task_id = d.name
         try:
             task = _load_task(task_id)
         except Exception as exc:
             table.add_row(task_id, "[red]ERROR[/red]", str(exc), "-", "-", "-")
+            had_error = True
             continue
 
         state = run_baseline_b0(task=task, model=model, mock_mode=mock)
         run = state.latest_run
+        if state.error_message:
+            table.add_row(task_id, "[red]ERROR[/red]", state.error_message, "-", "-", "0")
+            had_error = True
+            continue
 
         verdict = "[green]PASS[/green]" if state.passed else "[red]FAIL[/red]"
         sim = run.sim_status.value if run else "n/a"
@@ -213,6 +220,9 @@ def _run_eval(mock: bool, model: str) -> None:
             passed_count += 1
 
     console.print(table)
+    if had_error:
+        console.print("\n[red]pass@1 not calculated: one or more tasks had errors.[/red]")
+        sys.exit(1)
     console.print(f"\npass@1 = {passed_count}/{len(task_dirs)} = "
                   f"{100*passed_count/len(task_dirs):.1f}%")
 

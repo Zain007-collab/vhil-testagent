@@ -21,6 +21,7 @@ lib64/
 # Virtual environments
 .env
 .venv
+.venv-*/
 env/
 venv/
 ENV/
@@ -53,3 +54,6 @@ results/
 # OS
 .DS_Store
 Thumbs.db
+
+# Local working documents (not for GitHub)
+/local docs/

@@ -1,15 +1,13 @@
 """Wokwi simulation runner.
 
 Supports two modes:
-  - Live mode: calls the Wokwi REST API with a compiled hex and diagram.json,
-    polls for results, and parses the GPIO trace.
+  - Live mode: unavailable until simulator integration is verified.
   - Mock mode: generates a synthetic GPIO trace from the source code to enable
     fully offline end-to-end testing.
 """
 
 from __future__ import annotations
 
-import json
 import re
 import time
 from typing import Any
@@ -53,9 +51,9 @@ def run_simulation(
     mock_mode:
         Skip real API call; synthesise a trace from the source text.
     api_key:
-        Wokwi API key (required in live mode).
+        Reserved for future live integration.
     timeout_seconds:
-        Wall-clock budget for the simulation call.
+        Reserved for future live integration.
     """
     if build_result.status != BuildStatus.SUCCESS:
         return RunResult(
@@ -67,7 +65,12 @@ def run_simulation(
 
     if mock_mode:
         return _mock_simulate(task_spec, build_result, source_code)
-    return _live_simulate(task_spec, build_result, schematic, api_key, timeout_seconds)
+    return RunResult(
+        sim_status=SimStatus.ERROR,
+        build_result=build_result,
+        assertions_failed=["Live simulation is not yet implemented or verified"],
+        verdict=False,
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -193,124 +196,3 @@ def _check_requirement(
     # Default: presence of key term in source
     keyword = req.split()[0]
     return keyword in src_lower
-
-
-# ---------------------------------------------------------------------------
-# Live Wokwi API client
-# ---------------------------------------------------------------------------
-
-def _live_simulate(
-    task_spec: TaskSpec,
-    build_result: BuildResult,
-    schematic: Schematic,
-    api_key: str,
-    timeout_seconds: int,
-) -> RunResult:
-    try:
-        import httpx  # lazy import — not needed in mock mode
-    except ImportError:
-        return RunResult(
-            sim_status=SimStatus.ERROR,
-            build_result=build_result,
-            assertions_failed=["httpx not installed; cannot run live simulation"],
-        )
-
-    if not api_key:
-        return RunResult(
-            sim_status=SimStatus.ERROR,
-            build_result=build_result,
-            assertions_failed=["WOKWI_API_KEY not set; cannot run live simulation"],
-        )
-
-    diagram = _build_diagram(schematic, task_spec)
-    payload = {
-        "firmware": build_result.hex_path or "",
-        "diagram": diagram,
-        "timeoutMs": task_spec.time_budget_ms,
-    }
-
-    headers = {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"}
-    base_url = "https://wokwi.com/api/v1"
-
-    start = time.monotonic()
-    try:
-        with httpx.Client(timeout=timeout_seconds) as client:
-            resp = client.post(f"{base_url}/simulate", json=payload, headers=headers)
-            resp.raise_for_status()
-            job = resp.json()
-            job_id = job["id"]
-
-            # Poll until done
-            while True:
-                elapsed = time.monotonic() - start
-                if elapsed > timeout_seconds:
-                    return RunResult(
-                        sim_status=SimStatus.TIMEOUT,
-                        build_result=build_result,
-                        assertions_failed=["Simulation polling timed out"],
-                        duration_ms=elapsed * 1000,
-                    )
-                poll = client.get(
-                    f"{base_url}/simulate/{job_id}",
-                    headers=headers,
-                )
-                poll.raise_for_status()
-                data = poll.json()
-                if data.get("status") in ("done", "error", "timeout"):
-                    break
-                time.sleep(0.5)
-
-            return _parse_live_result(data, build_result, task_spec, start)
-
-    except Exception as exc:  # noqa: BLE001
-        return RunResult(
-            sim_status=SimStatus.ERROR,
-            build_result=build_result,
-            assertions_failed=[f"Simulation API error: {exc}"],
-            duration_ms=(time.monotonic() - start) * 1000,
-        )
-
-
-def _build_diagram(schematic: Schematic, task_spec: TaskSpec) -> dict[str, Any]:
-    if schematic.raw_json:
-        return json.loads(schematic.raw_json)
-    return {
-        "version": schematic.version,
-        "author": schematic.author,
-        "editor": schematic.editor,
-        "parts": schematic.parts,
-        "connections": schematic.connections,
-    }
-
-
-def _parse_live_result(
-    data: dict[str, Any],
-    build_result: BuildResult,
-    task_spec: TaskSpec,
-    start: float,
-) -> RunResult:
-    status_str = data.get("status", "error")
-    sim_status = {
-        "done": SimStatus.PASS,
-        "timeout": SimStatus.TIMEOUT,
-        "error": SimStatus.ERROR,
-    }.get(status_str, SimStatus.FAIL)
-
-    gpio_trace = [
-        GpioEvent(time_us=e["t"], pin=e["pin"], value=e["v"])
-        for e in data.get("gpioTrace", [])
-    ]
-
-    passed, failed = _evaluate_assertions(task_spec, gpio_trace, "")
-    verdict = sim_status == SimStatus.PASS and len(failed) == 0
-
-    return RunResult(
-        sim_status=sim_status,
-        build_result=build_result,
-        gpio_trace=gpio_trace,
-        serial_output=data.get("serialOutput", ""),
-        assertions_passed=passed,
-        assertions_failed=failed,
-        duration_ms=(time.monotonic() - start) * 1000,
-        verdict=verdict,
-    )

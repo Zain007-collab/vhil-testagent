@@ -202,6 +202,24 @@ def run_baseline_b0(
     wokwi_api_key = wokwi_api_key or os.environ.get("WOKWI_API_KEY", "")
 
     state = AgentState(task_spec=task)
+    if not mock_mode:
+        missing_keys = [
+            name for name, value in (
+                ("ANTHROPIC_API_KEY", api_key),
+                ("WOKWI_API_KEY", wokwi_api_key),
+            ) if not value
+        ]
+        if missing_keys:
+            state.error_message = f"Live mode requires: {', '.join(missing_keys)}."
+        else:
+            state.error_message = (
+                "Live execution is not yet implemented: the simulator integration "
+                "is not verified. Use --mock for offline smoke tests."
+            )
+        state.phase = AgentPhase.FAILED
+        logger.error("[B0] %s", state.error_message)
+        return state
+
     state.phase = AgentPhase.GENERATE
 
     # 1. Prompt construction
@@ -210,7 +228,7 @@ def run_baseline_b0(
 
     # 2. LLM call (or mock)
     try:
-        if mock_mode or not api_key:
+        if mock_mode:
             source, pt, ct = _mock_llm(prompt, task)
             logger.info("[B0] Mock LLM used (mock_mode=%s, api_key_set=%s)", mock_mode, bool(api_key))
         else:
@@ -229,7 +247,7 @@ def run_baseline_b0(
 
     # 3. Compile
     state.phase = AgentPhase.COMPILE
-    build_result = compile_sketch(source, task.platform, mock_mode=True)
+    build_result = compile_sketch(source, task.platform, mock_mode=mock_mode)
     logger.info("[B0] Build status: %s", build_result.status.value)
     if build_result.status != BuildStatus.SUCCESS:
         logger.warning("[B0] Compile errors:\n%s", build_result.stderr)
@@ -244,7 +262,7 @@ def run_baseline_b0(
         build_result=build_result,
         schematic=schematic,
         source_code=source,
-        mock_mode=mock_mode or not wokwi_api_key,
+        mock_mode=mock_mode,
         api_key=wokwi_api_key,
         timeout_seconds=wokwi_timeout,
     )
