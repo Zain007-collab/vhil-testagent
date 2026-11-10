@@ -168,3 +168,137 @@
   parsing, and is specific to the fixed 500 ms blink scenario. It does not
   repair compile errors, use an LLM, guarantee complete correctness, or
   constitute an E1–E6 evaluation.
+
+## 2026-11-11: Explicit blink verification intention
+
+- **Observed limitation:** The legacy intention agent inferred a 1 s HIGH and
+  1 s LOW blink solely from the presence of an LED, conflicting with the
+  500 ms sample and possibly unrelated LED tasks.
+- **Change:** Removed that fabricated LED expectation and retain the original
+  requirements as non-executable assertions. Added an explicit, validated
+  blink check intention; the simulator evaluator consumes its timing values
+  and records them with the result. CLI defaults remain unchanged.
+- **Measured effect:** With real AVR8js execution, the same 250 ms firmware
+  failed the default 500 ms check and passed an explicitly selected 250 ms
+  check with 20 ms tolerance. Tests also reject unsupported settings before
+  building and verify the legacy agent no longer claims the wrong timing.
+  The full suite passed 69 tests with real compiler and simulator enabled.
+- **Remaining limitation:** The intention is caller-specified, not extracted
+  from the task's natural language or proof of the complete requirements.
+  Other legacy intention branches remain heuristic and require validation.
+  The repair provider still targets only 500 ms.
+
+## 2026-11-11: Button release-bounce scenario
+
+- **Observed limitation:** The original button smoke scenario did not exercise
+  the debounce boundary or an unstable release.
+- **Change:** Added an opt-in 1.5 s scenario with a 49 ms pulse and a release
+  that is high for 10 ms before returning low for 70 ms. It expects two
+  confirmed press toggles and no extra toggle. The original scenario remains
+  the default for existing callers.
+- **Measured effect:** Real AVR8js execution of the supplied reference produced
+  LED transitions at 449.559, 659.482 and 1049.621 ms and failed the new
+  check (three transitions instead of two). A separate nonblocking test sketch
+  with stable-release debounce passed. The original reference still passes the
+  basic scenario. This highlights a reference-sketch limitation; it was not
+  silently changed to make the new check pass. The full suite passed 74 tests
+  with real compiler and simulator enabled.
+- **Remaining limitation:** The assertion permits 45–120 ms response and
+  tests only a single 49 ms pulse and one release pattern. It does not prove
+  the full 50 ms boundary, nonblocking implementation, or real circuit behavior.
+
+## 2026-11-11: Knowledge agent safety and debounce snippet
+
+- **Observed limitation:** Unknown platforms silently received AVR guidance.
+  The AVR debounce snippet updated its timer periodically rather than on
+  input changes, so it did not establish a stable debounce window.
+- **Change:** Unsupported platforms now raise an explicit error, reported by
+  the CLI, and retrieved mutable collections are independent copies. The
+  active-low AVR snippet now tracks raw input changes and stable press and
+  release states, with a placeholder for the confirmed-press action.
+- **Measured effect:** Tests embed the actual retrieved snippet into firmware,
+  add the LED toggle action, and compile and simulate it against both the
+  basic and release-bounce scenarios; both passed. Unsupported ARM and unknown
+  platforms are rejected. The complete suite passed 85 tests with real
+  compiler and simulator enabled.
+- **Remaining limitation:** The table is locally curated rather than live
+  documentation. Other entries are not validated by these tests, and two
+  scenarios cannot prove debounce correctness for all input timings. The
+  agent still runs after the baseline and does not influence generation.
+
+## 2026-11-11: Exploratory blink mutation experiment
+
+- **Observed limitation:** The previous smoke run tested only one button
+  mutant and did not produce a repeatable blink mutation set.
+- **Change:** Added a local development-only experiment that generates
+  mutations, compiles and simulates each candidate, and incrementally saves
+  source, hashes, traces, outcomes and elapsed times. Errors are recorded
+  separately from behavioral failures, and a bad reference makes the run
+  incomplete.
+- **Measured effect:** One real run passed the reference and observed
+  behavioral failures for all three generated blink mutants; no tool errors
+  occurred. The complete suite passed 89 tests with the real compiler and
+  simulator enabled.
+- **Remaining limitation:** One reference and three automatically generated
+  mutants are exploratory, not a representative benchmark, independently
+  validated fault set, held-out split, or completed E1–E6 evaluation.
+
+## 2026-11-11: Local model generation and feedback repair
+
+- **Observed limitation:** The prior automatic repair was a fixed textual
+  transformation, not model-based generation or general feedback repair.
+- **Change:** Added a local-only, digest-pinned Qwen2.5-Coder 3B provider for
+  the included blink task. It can start from a model-generated sketch or a
+  supplied sketch, with independently optional intention and knowledge
+  prompts. Recognized sketch-local compiler diagnostics and behavioral
+  failures can trigger another attempt; tool failures stop the run.
+- **Measured effect:** With local Ollama 0.40.15, Arduino CLI and AVR8js, a
+  generated blink passed on its first bounded check. A 250 ms candidate
+  failed at 250010 us, then a model revision passed. A separate missing
+  semicolon candidate failed compilation and the model revision compiled
+  and passed. Trajectories are saved locally, including model prompts,
+  responses, feedback, build results and traces. The full suite passed
+  104 tests with real Arduino and AVR8js enabled.
+- **Remaining limitation:** These are individual development demonstrations
+  on one task, not a measured general success rate or E1–E6 evaluation. The
+  explicit intention is not inferred from natural language; the provider
+  supports only the included blink task. Other compiler errors may not be
+  classified as sketch-local and stop instead of being retried.
+
+## 2026-11-11: Button agent and evaluation preparation
+
+- **Observed limitation:** The local-model workflow only ran blink; the
+  reference button firmware fails release-bounce verification.
+- **Change:** Added button generation/repair with both bounded button scenarios
+  required to pass. Failure feedback includes applied input and observed output
+  times. Added a repeatable, development-only matrix for single-shot and
+  component-disabled configurations, saving per-run trajectories.
+- **Measured effect:** With the reference as the initial button candidate,
+  the model made two revisions but all three attempts failed the release-bounce
+  check. Adding detailed trace feedback in a separate run still did not
+  repair it within three attempts. These failures are retained locally and
+  are not counted as successes.
+- **Benchmark preparation:** Pinned the upstream 126-case dataset by revision
+  and SHA-256 and generated a deterministic split of 26 development and 100
+  test identifiers. The upstream dataset card labels it Apache-2.0. No held-out
+  task has been evaluated and the two local samples are development only.
+- **Remaining limitation:** The matrix is exploratory, not E1–E6. The verifier
+  covers two fixed AVR scenarios, not arbitrary EmbedBench circuits or ESP32.
+  Button checks do not prove nonblocking implementation or all bounce cases.
+
+## 2026-11-11: Development matrix and saved evidence
+
+- **Observed limitation:** Earlier results were individual demonstrations,
+  with no controlled component comparisons or portable trajectory bundle.
+- **Change:** Ran three fixed-seed repeats for five configurations on each
+  of the two development samples, recording tool/source versions and
+  exporting redacted JSON trajectories and hashes.
+- **Measured effect:** All blink configurations passed 3/3 bounded runs.
+  Button single-shot and no-knowledge passed 0/3; button full, no-repair
+  and no-intention passed 3/3. No tool errors occurred. The evidence is in
+  `experiments/development-evidence/`. The full suite passed 113 tests with
+  real Arduino and AVR8js enabled.
+- **Remaining limitation:** Repeats use the same deterministic seed, the two
+  tasks were used during development, and the simulator covers only bounded
+  behavior. Other tests ran concurrently; elapsed times are not controlled.
+  These observations are not E1–E6 or evidence of benchmark-wide improvement.
