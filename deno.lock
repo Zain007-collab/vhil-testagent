@@ -1,0 +1,16 @@
+{
+  "version": "5",
+  "specifiers": {
+    "npm:avr8js@0.21.1": "0.21.1"
+  },
+  "npm": {
+    "avr8js@0.21.1": {
+      "integrity": "sha512-lS1vPaB0gB2GXoPrHFQOUG/5CRORjvnmjbs8SiPZdJpt4HkV0+v6HnNeXxo/X9lPqumqphls2Qyql8zsw9rBaw=="
+    }
+  },
+  "workspace": {
+    "dependencies": [
+      "npm:avr8js@0.21.1"
+    ]
+  }
+}

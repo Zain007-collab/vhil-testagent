@@ -1,0 +1,5 @@
+{
+  "imports": {
+    "avr8js": "npm:avr8js@0.21.1"
+  }
+}
