@@ -6,9 +6,9 @@ import hashlib
 import json
 import os
 from pathlib import Path
-from typing import Any, Protocol
+from typing import Any, Callable, Protocol
 
-from simloop.harness.avr_verification import SCENARIOS, verify_avr
+from simloop.harness.avr_verification import SCENARIOS, SourceCompilationError, verify_avr
 
 
 class CandidateProvider(Protocol):
@@ -44,12 +44,19 @@ def run_replay(
     provider_name: str = "user_supplied_candidates",
     scope: str = "bounded AVR scenarios only; no LLM generation or automatic repair",
     candidate_actions: dict[int, str] | None = None,
+    candidate_metadata: Callable[[], dict[str, Any]] | None = None,
+    retry_source_compile_errors: bool = False,
+    button_scenario: str = "basic",
 ) -> dict[str, Any]:
-    """Verify supplied drafts in order; retry only failed behavioral checks."""
+    """Verify drafts; optionally retry recognized source compilation errors."""
     if scenario not in SCENARIOS:
         raise ValueError(f"Unsupported scenario: {scenario}")
     if max_attempts < 1:
         raise ValueError("max_attempts must be at least one")
+    if button_scenario not in ("basic", "release_bounce", "both"):
+        raise ValueError(f"Unsupported button scenario: {button_scenario}")
+    if scenario != "button" and button_scenario != "basic":
+        raise ValueError("A button scenario requires the button verifier")
     if not run_dir.is_dir():
         raise ValueError("run_dir must be an existing directory")
     report_path = run_dir / "trajectory.json"
@@ -64,12 +71,15 @@ def run_replay(
         "scope": scope,
         "attempts": [],
     }
+    if scenario == "button":
+        report["button_scenario"] = button_scenario
     _save_report(report_path, report)
     feedback: str | None = None
 
     for index in range(1, max_attempts + 1):
         try:
             source = provider.next_candidate(feedback)
+            metadata = candidate_metadata() if source is not None and candidate_metadata else None
         except (OSError, ValueError, RuntimeError) as exc:
             report["status"] = "error"
             report["error"] = f"Candidate provider failed: {exc}"
@@ -90,10 +100,27 @@ def run_replay(
         }
         if candidate_actions and index in candidate_actions:
             attempt["action"] = candidate_actions[index]
+        if metadata is not None:
+            attempt["provider_metadata"] = metadata
         report["attempts"].append(attempt)
         _save_report(report_path, report)
         try:
-            result = verify_avr(source, scenario, run_dir, deno)
+            if button_scenario == "basic":
+                result = verify_avr(source, scenario, run_dir, deno)
+            else:
+                result = verify_avr(source, scenario, run_dir, deno, button_scenario=button_scenario)
+        except SourceCompilationError as exc:
+            if not retry_source_compile_errors:
+                attempt["status"] = "error"
+                attempt["error"] = str(exc)
+                report["status"] = "error"
+                report["error"] = str(exc)
+                break
+            attempt["status"] = "compile_failed"
+            attempt["build"] = exc.build.model_dump(mode="json")
+            feedback = f"Compilation failed:\n{exc.build.stderr}"
+            _save_report(report_path, report)
+            continue
         except (OSError, RuntimeError, ValueError) as exc:
             attempt["status"] = "error"
             attempt["error"] = str(exc)
