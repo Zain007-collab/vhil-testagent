@@ -1,0 +1,46 @@
+{
+  "kind": "local_avr_development_experiment",
+  "scenario": "button",
+  "provider": "ollama_qwen2_5_coder_3b",
+  "status": "attempt_limit_reached",
+  "max_attempts": 1,
+  "scope": "Exploratory development samples only; no held-out set, no base-paper reproduction; bounded simulation is not complete correctness. Fixed seed and temperature, not stochastic repeats.",
+  "attempts": [
+    {
+      "number": 1,
+      "feedback_from_previous_attempt": null,
+      "source": "#include <Arduino.h>\n\n// Pin definitions\nconst int buttonPin = 2;\nconst int ledPin = 13;\n\n// Debounce variables\nunsigned long lastDebounceTime = 0;\nunsigned long debounceDelay = 50;\n\nvoid setup() {\n  // Set LED pin as output\n  pinMode(ledPin, OUTPUT);\n  \n  // Set button pin as input with internal pull-up resistor\n  pinMode(buttonPin, INPUT_PULLUP);\n}\n\nvoid loop() {\n  // Read the button state\n  int buttonState = digitalRead(buttonPin);\n\n  // Check if the button state has changed\n  if (buttonState != lastButtonState) {\n    // Update the last button state\n    lastButtonState = buttonState;\n\n    // Check if the button was pressed (buttonState is LOW)\n    if (buttonState == LOW) {\n      // Debounce check\n      unsigned long currentTime = millis();\n      if (currentTime - lastDebounceTime > debounceDelay) {\n        // Toggle the LED state\n        digitalWrite(ledPin, !digitalRead(ledPin));\n        // Update the last debounce time\n        lastDebounceTime = currentTime;\n      }\n    }\n  }\n}",
+      "source_sha256": "e631b45ac5bd805109de308f52a6938c929cdbcf88f3d774216f88eb3d0ecc1e",
+      "status": "compile_failed",
+      "provider_metadata": {
+        "action": "generate",
+        "model": "qwen2.5-coder:3b",
+        "model_digest": "f72c60cabf6237b07f6e632b2c48d533cef25eda2efbd34bed21c5e9c01e6225",
+        "system": "Write complete Arduino Uno firmware. Return only source code, no markdown or explanation. The firmware must define setup() and loop().",
+        "prompt": "Generate Arduino firmware for the following hardware task.\n\n## Task: Button Debounce Toggle\nToggle an LED on pin 13 each time a button on pin 2 is pressed. Debounce the button with a 50 ms software window so that contact bounce does not produce multiple toggles per press.\n\n## Platform\n- MCU: avr-atmega328p\n- Clock: 16,000,000 Hz\n\n## Pin Mapping\n- Pin 2: BUTTON (input  active-low)\n- Pin 13: LED (output)\n\n## Behavioural Requirements\n- LED must toggle state on each confirmed button press\n- Debounce window must be at least 50 ms using millis()\n- Button input must be read with digitalRead\n- No blocking delay() in the main loop debounce path\n\nOutput only the complete .ino source code.",
+        "raw_response": "```cpp\n#include <Arduino.h>\n\n// Pin definitions\nconst int buttonPin = 2;\nconst int ledPin = 13;\n\n// Debounce variables\nunsigned long lastDebounceTime = 0;\nunsigned long debounceDelay = 50;\n\nvoid setup() {\n  // Set LED pin as output\n  pinMode(ledPin, OUTPUT);\n  \n  // Set button pin as input with internal pull-up resistor\n  pinMode(buttonPin, INPUT_PULLUP);\n}\n\nvoid loop() {\n  // Read the button state\n  int buttonState = digitalRead(buttonPin);\n\n  // Check if the button state has changed\n  if (buttonState != lastButtonState) {\n    // Update the last button state\n    lastButtonState = buttonState;\n\n    // Check if the button was pressed (buttonState is LOW)\n    if (buttonState == LOW) {\n      // Debounce check\n      unsigned long currentTime = millis();\n      if (currentTime - lastDebounceTime > debounceDelay) {\n        // Toggle the LED state\n        digitalWrite(ledPin, !digitalRead(ledPin));\n        // Update the last debounce time\n        lastDebounceTime = currentTime;\n      }\n    }\n  }\n}\n```",
+        "options": {
+          "temperature": 0,
+          "seed": 42,
+          "num_predict": 1024
+        },
+        "prompt_eval_count": 218,
+        "eval_count": 250,
+        "total_duration_ns": 14528455375,
+        "done_reason": "stop",
+        "with_knowledge": false,
+        "with_intention": false,
+        "scenario": "button"
+      },
+      "build": {
+        "status": "compile_error",
+        "hex_path": null,
+        "elf_path": null,
+        "stdout": "\n\u001b[92mUsed platform\u001b[0m \u001b[92mVersion\u001b[0m \u001b[90mPath\u001b[0m\n\u001b[93marduino:avr\u001b[0m   1.8.6   \u001b[90m<SESSION>/files/arduino/data/packages/arduino/hardware/avr/1.8.6\u001b[0m\n",
+        "stderr": "<TEMP>/tmpzwskvqfw/sketch/sketch.ino: In function 'void loop()':\n<TEMP>/tmpzwskvqfw/sketch/sketch.ino:24:22: error: 'lastButtonState' was not declared in this scope\n   if (buttonState != lastButtonState) {\n                      ^~~~~~~~~~~~~~~\n<TEMP>/tmpzwskvqfw/sketch/sketch.ino:24:22: note: suggested alternative: 'buttonState'\n   if (buttonState != lastButtonState) {\n                      ^~~~~~~~~~~~~~~\n                      buttonState\nError during build: exit status 1\n",
+        "duration_ms": 510.2950420114212
+      }
+    }
+  ],
+  "button_scenario": "both"
+}

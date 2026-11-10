@@ -1,0 +1,99 @@
+{
+  "kind": "local_avr_development_experiment",
+  "scenario": "blink",
+  "provider": "ollama_qwen2_5_coder_3b",
+  "status": "bounded_pass",
+  "max_attempts": 3,
+  "scope": "Exploratory development samples only; no held-out set, no base-paper reproduction; bounded simulation is not complete correctness. Fixed seed and temperature, not stochastic repeats.",
+  "attempts": [
+    {
+      "number": 1,
+      "feedback_from_previous_attempt": null,
+      "source": "void setup() {\n  pinMode(13, OUTPUT); // Set pin 13 as an output\n}\n\nvoid loop() {\n  digitalWrite(13, HIGH); // Turn on the LED\n  delay(500); // Wait for 500 ms\n  digitalWrite(13, LOW); // Turn off the LED\n  delay(500); // Wait for 500 ms\n}",
+      "source_sha256": "408e011103321b16aa5ac4403731f88649fca1051ada21d35838514eb7524c2e",
+      "status": "bounded_pass",
+      "provider_metadata": {
+        "action": "generate",
+        "model": "qwen2.5-coder:3b",
+        "model_digest": "f72c60cabf6237b07f6e632b2c48d533cef25eda2efbd34bed21c5e9c01e6225",
+        "system": "Write complete Arduino Uno firmware. Return only source code, no markdown or explanation. The firmware must define setup() and loop().",
+        "prompt": "Generate Arduino firmware for the following hardware task.\n\n## Task: LED Blink\nBlink an LED connected to pin 13 at 1 Hz (500 ms on, 500 ms off) indefinitely.\n\n## Platform\n- MCU: avr-atmega328p\n- Clock: 16,000,000 Hz\n\n## Pin Mapping\n- Pin 13: LED (output)\n\n## Behavioural Requirements\n- LED on pin 13 must toggle between HIGH and LOW\n- Delay between transitions must be 500 ms\n- Loop must repeat indefinitely\n\nOutput only the complete .ino source code.\n\nVerification intention: pin 13 should alternate every 500 ms within 50 ms tolerance during a 2500 ms bounded simulation.",
+        "raw_response": "```cpp\nvoid setup() {\n  pinMode(13, OUTPUT); // Set pin 13 as an output\n}\n\nvoid loop() {\n  digitalWrite(13, HIGH); // Turn on the LED\n  delay(500); // Wait for 500 ms\n  digitalWrite(13, LOW); // Turn off the LED\n  delay(500); // Wait for 500 ms\n}\n```",
+        "options": {
+          "temperature": 0,
+          "seed": 42,
+          "num_predict": 1024
+        },
+        "prompt_eval_count": 206,
+        "eval_count": 93,
+        "total_duration_ns": 4305122083,
+        "done_reason": "stop",
+        "with_knowledge": false,
+        "with_intention": true,
+        "scenario": "blink"
+      },
+      "result": {
+        "scope": "Uno pin 13 blink, 2500 ms run; first 100 ms excluded; not indefinite behavior",
+        "build": {
+          "status": "success",
+          "hex_path": "<RUN_DIR>/blink-no_knowledge-2/simloop-build-5oloyhk_/sketch.ino.hex",
+          "elf_path": "<RUN_DIR>/blink-no_knowledge-2/simloop-build-5oloyhk_/sketch.ino.elf",
+          "stdout": "Sketch uses 924 bytes (2%) of program storage space. Maximum is 32256 bytes.\nGlobal variables use 9 bytes (0%) of dynamic memory, leaving 2039 bytes for local variables. Maximum is 2048 bytes.\n",
+          "stderr": "",
+          "duration_ms": 450.60799999919254
+        },
+        "trace": {
+          "simulator": "avr8js",
+          "duration_ms": 2500,
+          "clock_hz": 16000000,
+          "events": [
+            {
+              "time_us": 11,
+              "pin": 13,
+              "value": 0
+            },
+            {
+              "time_us": 14,
+              "pin": 13,
+              "value": 1
+            },
+            {
+              "time_us": 500023,
+              "pin": 13,
+              "value": 0
+            },
+            {
+              "time_us": 1000031,
+              "pin": 13,
+              "value": 1
+            },
+            {
+              "time_us": 1500043,
+              "pin": 13,
+              "value": 0
+            },
+            {
+              "time_us": 2000054,
+              "pin": 13,
+              "value": 1
+            }
+          ],
+          "stimuli": []
+        },
+        "evaluation": {
+          "passed": true,
+          "reason": "observed dwell intervals within tolerance",
+          "transitions_checked": 3
+        },
+        "blink_intention": {
+          "dwell_ms": 500,
+          "tolerance_ms": 50,
+          "pin": 13,
+          "startup_exclusion_ms": 100,
+          "duration_ms": 2500,
+          "min_intervals": 3
+        }
+      }
+    }
+  ]
+}

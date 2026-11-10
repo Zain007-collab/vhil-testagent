@@ -1,0 +1,209 @@
+{
+  "kind": "local_avr_development_experiment",
+  "scenario": "button",
+  "provider": "ollama_qwen2_5_coder_3b",
+  "status": "bounded_pass",
+  "max_attempts": 3,
+  "scope": "Exploratory development samples only; no held-out set, no base-paper reproduction; bounded simulation is not complete correctness. Fixed seed and temperature, not stochastic repeats.",
+  "attempts": [
+    {
+      "number": 1,
+      "feedback_from_previous_attempt": null,
+      "source": "#include <Arduino.h>\n\n#define BUTTON_PIN 2\n#define LED_PIN 13\n\nvoid setup() {\n  pinMode(BUTTON_PIN, INPUT_PULLUP);\n  pinMode(LED_PIN, OUTPUT);\n}\n\nvoid loop() {\n  static int previous_reading = HIGH;\n  static int stable_state = HIGH;\n  static unsigned long last_change = 0;\n  int reading = digitalRead(BUTTON_PIN);\n\n  if (reading != previous_reading) {\n    last_change = millis();\n  }\n\n  if (reading != stable_state && (millis() - last_change) >= 50) {\n    stable_state = reading;\n    if (stable_state == LOW) {\n      digitalWrite(LED_PIN, !digitalRead(LED_PIN)); // Toggle LED\n    }\n  }\n\n  previous_reading = reading;\n}",
+      "source_sha256": "614cf62e97bcd67ef2fed07448e5cea8cd3bb5eb6a7d4bdbea94b451f826ddb7",
+      "status": "bounded_pass",
+      "provider_metadata": {
+        "action": "generate",
+        "model": "qwen2.5-coder:3b",
+        "model_digest": "f72c60cabf6237b07f6e632b2c48d533cef25eda2efbd34bed21c5e9c01e6225",
+        "system": "Write complete Arduino Uno firmware. Return only source code, no markdown or explanation. The firmware must define setup() and loop().",
+        "prompt": "Generate Arduino firmware for the following hardware task.\n\n## Task: Button Debounce Toggle\nToggle an LED on pin 13 each time a button on pin 2 is pressed. Debounce the button with a 50 ms software window so that contact bounce does not produce multiple toggles per press.\n\n## Platform\n- MCU: avr-atmega328p\n- Clock: 16,000,000 Hz\n\n## Pin Mapping\n- Pin 2: BUTTON (input  active-low)\n- Pin 13: LED (output)\n\n## Behavioural Requirements\n- LED must toggle state on each confirmed button press\n- Debounce window must be at least 50 ms using millis()\n- Button input must be read with digitalRead\n- No blocking delay() in the main loop debounce path\n\nOutput only the complete .ino source code.\n\nPlatform knowledge:\n{\"api_signatures\": {\"digitalRead\": \"int digitalRead(uint8_t pin);\", \"digitalWrite\": \"void digitalWrite(uint8_t pin, uint8_t val); // HIGH, LOW\", \"millis\": \"unsigned long millis(void);\", \"pinMode\": \"void pinMode(uint8_t pin, uint8_t mode); // INPUT, OUTPUT, INPUT_PULLUP\"}, \"guidelines\": [\"Pin D0 and D1 are reserved for Hardware Serial on ATmega328P (Uno/Nano).\", \"Internal pull-ups require pinMode(pin, INPUT_PULLUP).\"], \"platform\": \"avr-atmega328p\", \"required_headers\": [\"#include <Arduino.h>\"], \"sdk_version\": \"Arduino Core AVR v1.8.6 / avr-gcc 7.3.0\", \"snippets\": {\"software_debounce\": \"// Place in loop(); BUTTON_PIN uses INPUT_PULLUP.\\nstatic int previous_reading = HIGH;\\nstatic int stable_state = HIGH;\\nstatic unsigned long last_change = 0;\\nint reading = digitalRead(BUTTON_PIN);\\nif (reading != previous_reading) {\\n    last_change = millis();\\n}\\nif (reading != stable_state && (millis() - last_change) >= 50) {\\n    stable_state = reading;\\n    if (stable_state == LOW) {\\n        // Handle confirmed press\\n    }\\n}\\nprevious_reading = reading;\"}}",
+        "raw_response": "```cpp\n#include <Arduino.h>\n\n#define BUTTON_PIN 2\n#define LED_PIN 13\n\nvoid setup() {\n  pinMode(BUTTON_PIN, INPUT_PULLUP);\n  pinMode(LED_PIN, OUTPUT);\n}\n\nvoid loop() {\n  static int previous_reading = HIGH;\n  static int stable_state = HIGH;\n  static unsigned long last_change = 0;\n  int reading = digitalRead(BUTTON_PIN);\n\n  if (reading != previous_reading) {\n    last_change = millis();\n  }\n\n  if (reading != stable_state && (millis() - last_change) >= 50) {\n    stable_state = reading;\n    if (stable_state == LOW) {\n      digitalWrite(LED_PIN, !digitalRead(LED_PIN)); // Toggle LED\n    }\n  }\n\n  previous_reading = reading;\n}\n```",
+        "options": {
+          "temperature": 0,
+          "seed": 42,
+          "num_predict": 1024
+        },
+        "prompt_eval_count": 524,
+        "eval_count": 165,
+        "total_duration_ns": 7552702334,
+        "done_reason": "stop",
+        "with_knowledge": true,
+        "with_intention": false,
+        "scenario": "button"
+      },
+      "result": {
+        "scope": "Uno pin 2 active-low button and pin 13 LED; two bounded 1.5 s scenarios",
+        "build": {
+          "status": "success",
+          "hex_path": "<RUN_DIR>/button-no_intention-3/simloop-build-x1acwwr8/sketch.ino.hex",
+          "elf_path": "<RUN_DIR>/button-no_intention-3/simloop-build-x1acwwr8/sketch.ino.elf",
+          "stdout": "Sketch uses 1082 bytes (3%) of program storage space. Maximum is 32256 bytes.\nGlobal variables use 17 bytes (0%) of dynamic memory, leaving 2031 bytes for local variables. Maximum is 2048 bytes.\n",
+          "stderr": "",
+          "duration_ms": 447.5838750076946
+        },
+        "button_scenario": "both",
+        "checks": {
+          "basic": {
+            "trace": {
+              "simulator": "avr8js",
+              "duration_ms": 1500,
+              "clock_hz": 16000000,
+              "events": [
+                {
+                  "time_us": 19,
+                  "pin": 13,
+                  "value": 0
+                },
+                {
+                  "time_us": 549919,
+                  "pin": 13,
+                  "value": 1
+                },
+                {
+                  "time_us": 1149977,
+                  "pin": 13,
+                  "value": 0
+                }
+              ],
+              "stimuli": [
+                {
+                  "time_us": 0,
+                  "pin": 2,
+                  "value": 1
+                },
+                {
+                  "time_us": 200000,
+                  "pin": 2,
+                  "value": 0
+                },
+                {
+                  "time_us": 220000,
+                  "pin": 2,
+                  "value": 1
+                },
+                {
+                  "time_us": 240000,
+                  "pin": 2,
+                  "value": 0
+                },
+                {
+                  "time_us": 260000,
+                  "pin": 2,
+                  "value": 1
+                },
+                {
+                  "time_us": 500000,
+                  "pin": 2,
+                  "value": 0
+                },
+                {
+                  "time_us": 700000,
+                  "pin": 2,
+                  "value": 1
+                },
+                {
+                  "time_us": 1100000,
+                  "pin": 2,
+                  "value": 0
+                },
+                {
+                  "time_us": 1300000,
+                  "pin": 2,
+                  "value": 1
+                }
+              ]
+            },
+            "evaluation": {
+              "passed": true,
+              "reason": "two presses toggled once each; short pulses did not toggle",
+              "transitions_checked": 2
+            }
+          },
+          "release_bounce": {
+            "trace": {
+              "simulator": "avr8js",
+              "duration_ms": 1500,
+              "clock_hz": 16000000,
+              "events": [
+                {
+                  "time_us": 19,
+                  "pin": 13,
+                  "value": 0
+                },
+                {
+                  "time_us": 449563,
+                  "pin": 13,
+                  "value": 1
+                },
+                {
+                  "time_us": 1049629,
+                  "pin": 13,
+                  "value": 0
+                }
+              ],
+              "stimuli": [
+                {
+                  "time_us": 0,
+                  "pin": 2,
+                  "value": 1
+                },
+                {
+                  "time_us": 200000,
+                  "pin": 2,
+                  "value": 0
+                },
+                {
+                  "time_us": 249000,
+                  "pin": 2,
+                  "value": 1
+                },
+                {
+                  "time_us": 400000,
+                  "pin": 2,
+                  "value": 0
+                },
+                {
+                  "time_us": 600000,
+                  "pin": 2,
+                  "value": 1
+                },
+                {
+                  "time_us": 610000,
+                  "pin": 2,
+                  "value": 0
+                },
+                {
+                  "time_us": 680000,
+                  "pin": 2,
+                  "value": 1
+                },
+                {
+                  "time_us": 1000000,
+                  "pin": 2,
+                  "value": 0
+                },
+                {
+                  "time_us": 1200000,
+                  "pin": 2,
+                  "value": 1
+                }
+              ]
+            },
+            "evaluation": {
+              "passed": true,
+              "reason": "49 ms pulse ignored and release bounce did not cause an extra toggle",
+              "transitions_checked": 2
+            }
+          }
+        },
+        "evaluation": {
+          "passed": true,
+          "reason": "both button scenarios passed",
+          "transitions_checked": 4
+        }
+      }
+    }
+  ],
+  "button_scenario": "both"
+}
