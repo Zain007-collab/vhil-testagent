@@ -190,8 +190,8 @@ that test. Global time offsets or scalings did not fix this (best 69.7%).
 - **Labelled corpus.** The base paper released, for 10 models plus
   DeepSeek-R1 with retrieval, the generated programs and per-test Wokwi
   verdicts: 1,265 programs; plus 126 golden sketches (assumed to pass).
-  Code is extracted as in the base paper (last ```arduino block after the
-  reasoning).
+  Code is extracted as in the base paper (the last code block marked
+  `arduino`, after any reasoning text).
 - **Plans.** Tasks without inputs (51) are traced as one timeline sampled
   every 50 ms. Tasks with inputs (75) get one segment per test case: the
   inputs that test applies, parsed from state fields ("pressed twice",
