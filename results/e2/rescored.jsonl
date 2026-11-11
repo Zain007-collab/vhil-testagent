@@ -1,0 +1,1002 @@
+{"model": "DeepSeek-R1-Distill-Llama-70B", "id": 1, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "DeepSeek-R1-Distill-Llama-70B", "id": 4, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "DeepSeek-R1-Distill-Llama-70B", "id": 2, "vhil_status": "fail", "vhil_msg": [1, 1, 0, 0]}
+{"model": "DeepSeek-R1-Distill-Llama-70B", "id": 3, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "DeepSeek-R1-Distill-Llama-70B", "id": 0, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0, 0]}
+{"model": "DeepSeek-R1-Distill-Llama-70B", "id": 5, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "DeepSeek-R1-Distill-Llama-70B", "id": 6, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "DeepSeek-R1-Distill-Llama-70B", "id": 8, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "DeepSeek-R1-Distill-Llama-70B", "id": 9, "vhil_status": "fail", "vhil_msg": [1, 0, 0, 0]}
+{"model": "DeepSeek-R1-Distill-Llama-70B", "id": 10, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "DeepSeek-R1-Distill-Llama-70B", "id": 11, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "DeepSeek-R1-Distill-Llama-70B", "id": 12, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "DeepSeek-R1-Distill-Llama-70B", "id": 13, "vhil_status": "fail", "vhil_msg": [1, 1, 0]}
+{"model": "DeepSeek-R1-Distill-Llama-70B", "id": 14, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "DeepSeek-R1-Distill-Llama-70B", "id": 15, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "DeepSeek-R1-Distill-Llama-70B", "id": 17, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "DeepSeek-R1-Distill-Llama-70B", "id": 18, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "DeepSeek-R1-Distill-Llama-70B", "id": 19, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "DeepSeek-R1-Distill-Llama-70B", "id": 20, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "DeepSeek-R1-Distill-Llama-70B", "id": 21, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "DeepSeek-R1-Distill-Llama-70B", "id": 23, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "DeepSeek-R1-Distill-Llama-70B", "id": 24, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "DeepSeek-R1-Distill-Llama-70B", "id": 25, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "DeepSeek-R1-Distill-Llama-70B", "id": 26, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0, 0]}
+{"model": "DeepSeek-R1-Distill-Llama-70B", "id": 27, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "DeepSeek-R1-Distill-Llama-70B", "id": 28, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "DeepSeek-R1-Distill-Llama-70B", "id": 30, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1, 1]}
+{"model": "DeepSeek-R1-Distill-Llama-70B", "id": 31, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "DeepSeek-R1-Distill-Llama-70B", "id": 32, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "DeepSeek-R1-Distill-Llama-70B", "id": 33, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0, 0]}
+{"model": "DeepSeek-R1-Distill-Llama-70B", "id": 34, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0, 0]}
+{"model": "DeepSeek-R1-Distill-Llama-70B", "id": 37, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "DeepSeek-R1-Distill-Llama-70B", "id": 39, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "DeepSeek-R1-Distill-Llama-70B", "id": 40, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "DeepSeek-R1-Distill-Llama-70B", "id": 41, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "DeepSeek-R1-Distill-Llama-70B", "id": 42, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0, 0]}
+{"model": "DeepSeek-R1-Distill-Llama-70B", "id": 43, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "DeepSeek-R1-Distill-Llama-70B", "id": 45, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "DeepSeek-R1-Distill-Llama-70B", "id": 46, "vhil_status": "fail", "vhil_msg": [1, 0, 1]}
+{"model": "DeepSeek-R1-Distill-Llama-70B", "id": 47, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 1]}
+{"model": "DeepSeek-R1-Distill-Llama-70B", "id": 49, "vhil_status": "fail", "vhil_msg": [1, 0, 0]}
+{"model": "DeepSeek-R1-Distill-Llama-70B", "id": 50, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "DeepSeek-R1-Distill-Llama-70B", "id": 51, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1, 1]}
+{"model": "DeepSeek-R1-Distill-Llama-70B", "id": 53, "vhil_status": "fail", "vhil_msg": [0, 0, 1, 0]}
+{"model": "DeepSeek-R1-Distill-Llama-70B", "id": 54, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "DeepSeek-R1-Distill-Llama-70B", "id": 55, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "DeepSeek-R1-Distill-Llama-70B", "id": 56, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "DeepSeek-R1-Distill-Llama-70B", "id": 64, "vhil_status": "build_error", "vhil_msg": [0, 0, 0]}
+{"model": "DeepSeek-R1-Distill-Llama-70B", "id": 58, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "DeepSeek-R1-Distill-Llama-70B", "id": 61, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "DeepSeek-R1-Distill-Llama-70B", "id": 62, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "DeepSeek-R1-Distill-Llama-70B", "id": 63, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "DeepSeek-R1-Distill-Llama-70B", "id": 65, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "DeepSeek-R1-Distill-Llama-70B", "id": 66, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0, 1]}
+{"model": "DeepSeek-R1-Distill-Llama-70B", "id": 67, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "DeepSeek-R1-Distill-Llama-70B", "id": 68, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1, 1]}
+{"model": "DeepSeek-R1-Distill-Llama-70B", "id": 69, "vhil_status": "fail", "vhil_msg": [1, 0, 0, 1, 1]}
+{"model": "DeepSeek-R1-Distill-Llama-70B", "id": 70, "vhil_status": "fail", "vhil_msg": [0, 1, 0, 1, 0]}
+{"model": "DeepSeek-R1-Distill-Llama-70B", "id": 71, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 1]}
+{"model": "DeepSeek-R1-Distill-Llama-70B", "id": 72, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "DeepSeek-R1-Distill-Llama-70B", "id": 73, "vhil_status": "fail", "vhil_msg": [1, 0, 0, 0]}
+{"model": "DeepSeek-R1-Distill-Llama-70B", "id": 75, "vhil_status": "fail", "vhil_msg": [1, 1, 0, 1]}
+{"model": "DeepSeek-R1-Distill-Llama-70B", "id": 79, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0, 0]}
+{"model": "DeepSeek-R1-Distill-Llama-70B", "id": 80, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "DeepSeek-R1-Distill-Llama-70B", "id": 81, "vhil_status": "fail", "vhil_msg": [0, 0, 1]}
+{"model": "DeepSeek-R1-Distill-Llama-70B", "id": 83, "vhil_status": "fail", "vhil_msg": [1, 0, 0, 0]}
+{"model": "DeepSeek-R1-Distill-Llama-70B", "id": 84, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1, 1]}
+{"model": "DeepSeek-R1-Distill-Llama-70B", "id": 85, "vhil_status": "fail", "vhil_msg": [1, 1, 0, 1, 0]}
+{"model": "DeepSeek-R1-Distill-Llama-70B", "id": 87, "vhil_status": "fail", "vhil_msg": [1, 0, 0, 0]}
+{"model": "DeepSeek-R1-Distill-Llama-70B", "id": 88, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "DeepSeek-R1-Distill-Llama-70B", "id": 89, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "DeepSeek-R1-Distill-Llama-70B", "id": 91, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "DeepSeek-R1-Distill-Llama-70B", "id": 92, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "DeepSeek-R1-Distill-Llama-70B", "id": 94, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "DeepSeek-R1-Distill-Llama-70B", "id": 95, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0, 0]}
+{"model": "DeepSeek-R1-Distill-Llama-70B", "id": 102, "vhil_status": "build_error", "vhil_msg": [0, 0, 0, 0, 0]}
+{"model": "DeepSeek-R1-Distill-Llama-70B", "id": 96, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0, 0]}
+{"model": "DeepSeek-R1-Distill-Llama-70B", "id": 97, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "DeepSeek-R1-Distill-Llama-70B", "id": 99, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "DeepSeek-R1-Distill-Llama-70B", "id": 100, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "DeepSeek-R1-Distill-Llama-70B", "id": 103, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "DeepSeek-R1-Distill-Llama-70B", "id": 104, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "DeepSeek-R1-Distill-Llama-70B", "id": 107, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0, 0]}
+{"model": "DeepSeek-R1-Distill-Llama-70B", "id": 110, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "DeepSeek-R1-Distill-Llama-70B", "id": 111, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "DeepSeek-R1-Distill-Llama-70B", "id": 112, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "DeepSeek-R1-Distill-Llama-70B", "id": 113, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "DeepSeek-R1-Distill-Llama-70B", "id": 114, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "DeepSeek-R1-Distill-Llama-70B", "id": 115, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "DeepSeek-R1-Distill-Llama-70B", "id": 117, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1, 1]}
+{"model": "DeepSeek-R1-Distill-Llama-70B", "id": 118, "vhil_status": "fail", "vhil_msg": [0, 1, 0]}
+{"model": "DeepSeek-R1-Distill-Llama-70B", "id": 120, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "DeepSeek-R1-Distill-Llama-70B", "id": 125, "vhil_status": "build_error", "vhil_msg": [0, 0, 0, 0, 0]}
+{"model": "DeepSeek-R1-Distill-Llama-70B", "id": 121, "vhil_status": "fail", "vhil_msg": [1, 0, 0, 0]}
+{"model": "DeepSeek-R1-Distill-Llama-70B", "id": 122, "vhil_status": "fail", "vhil_msg": [1, 0, 0, 0]}
+{"model": "DeepSeek-R1-Distill-Llama-70B", "id": 123, "vhil_status": "fail", "vhil_msg": [1, 0, 0, 0]}
+{"model": "DeepSeek-R1-Distill-Llama-70B", "id": 124, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "DeepSeek-R1-Distill-Qwen-32B", "id": 0, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0, 0]}
+{"model": "DeepSeek-R1-Distill-Qwen-32B", "id": 1, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "DeepSeek-R1-Distill-Qwen-32B", "id": 2, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "DeepSeek-R1-Distill-Qwen-32B", "id": 3, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "DeepSeek-R1-Distill-Qwen-32B", "id": 4, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "DeepSeek-R1-Distill-Qwen-32B", "id": 5, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "DeepSeek-R1-Distill-Qwen-32B", "id": 6, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "DeepSeek-R1-Distill-Qwen-32B", "id": 8, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "DeepSeek-R1-Distill-Qwen-32B", "id": 9, "vhil_status": "fail", "vhil_msg": [1, 0, 0, 0]}
+{"model": "DeepSeek-R1-Distill-Qwen-32B", "id": 10, "vhil_status": "fail", "vhil_msg": [1, 1, 0, 1]}
+{"model": "DeepSeek-R1-Distill-Qwen-32B", "id": 11, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "DeepSeek-R1-Distill-Qwen-32B", "id": 12, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "DeepSeek-R1-Distill-Qwen-32B", "id": 15, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "DeepSeek-R1-Distill-Qwen-32B", "id": 17, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "DeepSeek-R1-Distill-Qwen-32B", "id": 20, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "DeepSeek-R1-Distill-Qwen-32B", "id": 21, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "DeepSeek-R1-Distill-Qwen-32B", "id": 23, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "DeepSeek-R1-Distill-Qwen-32B", "id": 24, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "DeepSeek-R1-Distill-Qwen-32B", "id": 25, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "DeepSeek-R1-Distill-Qwen-32B", "id": 27, "vhil_status": "fail", "vhil_msg": [0, 1, 1, 1]}
+{"model": "DeepSeek-R1-Distill-Qwen-32B", "id": 28, "vhil_status": "fail", "vhil_msg": [1, 1, 1, 0]}
+{"model": "DeepSeek-R1-Distill-Qwen-32B", "id": 30, "vhil_status": "fail", "vhil_msg": [1, 1, 0, 1, 0]}
+{"model": "DeepSeek-R1-Distill-Qwen-32B", "id": 32, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "DeepSeek-R1-Distill-Qwen-32B", "id": 34, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0, 0]}
+{"model": "DeepSeek-R1-Distill-Qwen-32B", "id": 39, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "DeepSeek-R1-Distill-Qwen-32B", "id": 40, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "DeepSeek-R1-Distill-Qwen-32B", "id": 43, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "DeepSeek-R1-Distill-Qwen-32B", "id": 45, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "DeepSeek-R1-Distill-Qwen-32B", "id": 46, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "DeepSeek-R1-Distill-Qwen-32B", "id": 49, "vhil_status": "fail", "vhil_msg": [1, 0, 0]}
+{"model": "DeepSeek-R1-Distill-Qwen-32B", "id": 50, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "DeepSeek-R1-Distill-Qwen-32B", "id": 51, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1, 1]}
+{"model": "DeepSeek-R1-Distill-Qwen-32B", "id": 53, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "DeepSeek-R1-Distill-Qwen-32B", "id": 54, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "DeepSeek-R1-Distill-Qwen-32B", "id": 55, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 1]}
+{"model": "DeepSeek-R1-Distill-Qwen-32B", "id": 56, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "DeepSeek-R1-Distill-Qwen-32B", "id": 58, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "DeepSeek-R1-Distill-Qwen-32B", "id": 61, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "DeepSeek-R1-Distill-Qwen-32B", "id": 62, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "DeepSeek-R1-Distill-Qwen-32B", "id": 63, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "DeepSeek-R1-Distill-Qwen-32B", "id": 64, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "DeepSeek-R1-Distill-Qwen-32B", "id": 65, "vhil_status": "fail", "vhil_msg": [1, 0, 0]}
+{"model": "DeepSeek-R1-Distill-Qwen-32B", "id": 66, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0, 1]}
+{"model": "DeepSeek-R1-Distill-Qwen-32B", "id": 67, "vhil_status": "fail", "vhil_msg": [0, 0, 1]}
+{"model": "DeepSeek-R1-Distill-Qwen-32B", "id": 69, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0, 1]}
+{"model": "DeepSeek-R1-Distill-Qwen-32B", "id": 70, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1, 1]}
+{"model": "DeepSeek-R1-Distill-Qwen-32B", "id": 71, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "DeepSeek-R1-Distill-Qwen-32B", "id": 72, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "DeepSeek-R1-Distill-Qwen-32B", "id": 73, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "DeepSeek-R1-Distill-Qwen-32B", "id": 75, "vhil_status": "fail", "vhil_msg": [1, 1, 0, 1]}
+{"model": "DeepSeek-R1-Distill-Qwen-32B", "id": 78, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0, 0]}
+{"model": "DeepSeek-R1-Distill-Qwen-32B", "id": 79, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0, 0]}
+{"model": "DeepSeek-R1-Distill-Qwen-32B", "id": 80, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "DeepSeek-R1-Distill-Qwen-32B", "id": 81, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "DeepSeek-R1-Distill-Qwen-32B", "id": 83, "vhil_status": "fail", "vhil_msg": [1, 0, 0, 0]}
+{"model": "DeepSeek-R1-Distill-Qwen-32B", "id": 84, "vhil_status": "fail", "vhil_msg": [1, 0, 1, 0, 1]}
+{"model": "DeepSeek-R1-Distill-Qwen-32B", "id": 85, "vhil_status": "fail", "vhil_msg": [1, 1, 0, 1, 0]}
+{"model": "DeepSeek-R1-Distill-Qwen-32B", "id": 88, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "DeepSeek-R1-Distill-Qwen-32B", "id": 89, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "DeepSeek-R1-Distill-Qwen-32B", "id": 90, "vhil_status": "fail", "vhil_msg": [0, 1, 1, 1]}
+{"model": "DeepSeek-R1-Distill-Qwen-32B", "id": 91, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "DeepSeek-R1-Distill-Qwen-32B", "id": 92, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "DeepSeek-R1-Distill-Qwen-32B", "id": 94, "vhil_status": "fail", "vhil_msg": [1, 0, 0]}
+{"model": "DeepSeek-R1-Distill-Qwen-32B", "id": 95, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1, 1]}
+{"model": "DeepSeek-R1-Distill-Qwen-32B", "id": 96, "vhil_status": "fail", "vhil_msg": [0, 0, 1, 1, 0]}
+{"model": "DeepSeek-R1-Distill-Qwen-32B", "id": 97, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "DeepSeek-R1-Distill-Qwen-32B", "id": 99, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "DeepSeek-R1-Distill-Qwen-32B", "id": 100, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "DeepSeek-R1-Distill-Qwen-32B", "id": 102, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0, 0]}
+{"model": "DeepSeek-R1-Distill-Qwen-32B", "id": 103, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "DeepSeek-R1-Distill-Qwen-32B", "id": 110, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "DeepSeek-R1-Distill-Qwen-32B", "id": 111, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "DeepSeek-R1-Distill-Qwen-32B", "id": 112, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "DeepSeek-R1-Distill-Qwen-32B", "id": 113, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "DeepSeek-R1-Distill-Qwen-32B", "id": 114, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "DeepSeek-R1-Distill-Qwen-32B", "id": 115, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "DeepSeek-R1-Distill-Qwen-32B", "id": 117, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1, 1]}
+{"model": "DeepSeek-R1-Distill-Qwen-32B", "id": 120, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "DeepSeek-R1-Distill-Qwen-32B", "id": 121, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "DeepSeek-R1-Distill-Qwen-32B", "id": 123, "vhil_status": "fail", "vhil_msg": [1, 0, 0, 0]}
+{"model": "Llama-3.3-70B-Instruct", "id": 0, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0, 0]}
+{"model": "Llama-3.3-70B-Instruct", "id": 1, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "Llama-3.3-70B-Instruct", "id": 2, "vhil_status": "fail", "vhil_msg": [0, 0, 1, 1]}
+{"model": "Llama-3.3-70B-Instruct", "id": 3, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "Llama-3.3-70B-Instruct", "id": 4, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "Llama-3.3-70B-Instruct", "id": 5, "vhil_status": "fail", "vhil_msg": [1, 0, 1]}
+{"model": "Llama-3.3-70B-Instruct", "id": 6, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "Llama-3.3-70B-Instruct", "id": 8, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "Llama-3.3-70B-Instruct", "id": 9, "vhil_status": "fail", "vhil_msg": [1, 0, 0, 0]}
+{"model": "Llama-3.3-70B-Instruct", "id": 10, "vhil_status": "fail", "vhil_msg": [1, 0, 0, 1]}
+{"model": "Llama-3.3-70B-Instruct", "id": 11, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "Llama-3.3-70B-Instruct", "id": 12, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "Llama-3.3-70B-Instruct", "id": 13, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "Llama-3.3-70B-Instruct", "id": 14, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "Llama-3.3-70B-Instruct", "id": 15, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "Llama-3.3-70B-Instruct", "id": 17, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "Llama-3.3-70B-Instruct", "id": 18, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "Llama-3.3-70B-Instruct", "id": 19, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "Llama-3.3-70B-Instruct", "id": 20, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "Llama-3.3-70B-Instruct", "id": 21, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "Llama-3.3-70B-Instruct", "id": 23, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "Llama-3.3-70B-Instruct", "id": 24, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "Llama-3.3-70B-Instruct", "id": 25, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "Llama-3.3-70B-Instruct", "id": 26, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1, 1]}
+{"model": "Llama-3.3-70B-Instruct", "id": 27, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "Llama-3.3-70B-Instruct", "id": 28, "vhil_status": "fail", "vhil_msg": [0, 1, 1, 1]}
+{"model": "Llama-3.3-70B-Instruct", "id": 30, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1, 1]}
+{"model": "Llama-3.3-70B-Instruct", "id": 31, "vhil_status": "fail", "vhil_msg": [0, 1, 0, 1]}
+{"model": "Llama-3.3-70B-Instruct", "id": 32, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "Llama-3.3-70B-Instruct", "id": 33, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0, 0]}
+{"model": "Llama-3.3-70B-Instruct", "id": 34, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0, 0]}
+{"model": "Llama-3.3-70B-Instruct", "id": 37, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "Llama-3.3-70B-Instruct", "id": 38, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "Llama-3.3-70B-Instruct", "id": 39, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "Llama-3.3-70B-Instruct", "id": 40, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "Llama-3.3-70B-Instruct", "id": 41, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "Llama-3.3-70B-Instruct", "id": 42, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0, 0]}
+{"model": "Llama-3.3-70B-Instruct", "id": 43, "vhil_status": "fail", "vhil_msg": [0, 0, 1]}
+{"model": "Llama-3.3-70B-Instruct", "id": 45, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "Llama-3.3-70B-Instruct", "id": 46, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "Llama-3.3-70B-Instruct", "id": 47, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 1]}
+{"model": "Llama-3.3-70B-Instruct", "id": 49, "vhil_status": "fail", "vhil_msg": [0, 0, 1]}
+{"model": "Llama-3.3-70B-Instruct", "id": 50, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "Llama-3.3-70B-Instruct", "id": 51, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1, 1]}
+{"model": "Llama-3.3-70B-Instruct", "id": 58, "vhil_status": "build_error", "vhil_msg": [0, 0, 0, 0]}
+{"model": "Llama-3.3-70B-Instruct", "id": 53, "vhil_status": "fail", "vhil_msg": [1, 0, 0, 0]}
+{"model": "Llama-3.3-70B-Instruct", "id": 54, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "Llama-3.3-70B-Instruct", "id": 55, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 1]}
+{"model": "Llama-3.3-70B-Instruct", "id": 56, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "Llama-3.3-70B-Instruct", "id": 61, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "Llama-3.3-70B-Instruct", "id": 62, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "Llama-3.3-70B-Instruct", "id": 63, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "Llama-3.3-70B-Instruct", "id": 64, "vhil_status": "fail", "vhil_msg": [1, 0, 0]}
+{"model": "Llama-3.3-70B-Instruct", "id": 65, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "Llama-3.3-70B-Instruct", "id": 66, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0, 0]}
+{"model": "Llama-3.3-70B-Instruct", "id": 67, "vhil_status": "fail", "vhil_msg": [0, 0, 1]}
+{"model": "Llama-3.3-70B-Instruct", "id": 68, "vhil_status": "fail", "vhil_msg": [1, 1, 1, 1, 0]}
+{"model": "Llama-3.3-70B-Instruct", "id": 69, "vhil_status": "fail", "vhil_msg": [0, 0, 1, 0, 1]}
+{"model": "Llama-3.3-70B-Instruct", "id": 70, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1, 1]}
+{"model": "Llama-3.3-70B-Instruct", "id": 71, "vhil_status": "fail", "vhil_msg": [1, 1, 0, 0]}
+{"model": "Llama-3.3-70B-Instruct", "id": 72, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "Llama-3.3-70B-Instruct", "id": 73, "vhil_status": "fail", "vhil_msg": [1, 0, 0, 0]}
+{"model": "Llama-3.3-70B-Instruct", "id": 75, "vhil_status": "fail", "vhil_msg": [1, 1, 0, 1]}
+{"model": "Llama-3.3-70B-Instruct", "id": 78, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0, 0]}
+{"model": "Llama-3.3-70B-Instruct", "id": 79, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0, 0]}
+{"model": "Llama-3.3-70B-Instruct", "id": 80, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "Llama-3.3-70B-Instruct", "id": 81, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "Llama-3.3-70B-Instruct", "id": 83, "vhil_status": "fail", "vhil_msg": [1, 1, 0, 0]}
+{"model": "Llama-3.3-70B-Instruct", "id": 84, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1, 1]}
+{"model": "Llama-3.3-70B-Instruct", "id": 85, "vhil_status": "fail", "vhil_msg": [1, 1, 1, 1, 0]}
+{"model": "Llama-3.3-70B-Instruct", "id": 87, "vhil_status": "fail", "vhil_msg": [1, 0, 0, 0]}
+{"model": "Llama-3.3-70B-Instruct", "id": 88, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "Llama-3.3-70B-Instruct", "id": 89, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "Llama-3.3-70B-Instruct", "id": 90, "vhil_status": "fail", "vhil_msg": [1, 1, 0, 0]}
+{"model": "Llama-3.3-70B-Instruct", "id": 91, "vhil_status": "fail", "vhil_msg": [0, 1, 1]}
+{"model": "Llama-3.3-70B-Instruct", "id": 92, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "Llama-3.3-70B-Instruct", "id": 94, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "Llama-3.3-70B-Instruct", "id": 95, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0, 0]}
+{"model": "Llama-3.3-70B-Instruct", "id": 96, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0, 0]}
+{"model": "Llama-3.3-70B-Instruct", "id": 97, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "Llama-3.3-70B-Instruct", "id": 99, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "Llama-3.3-70B-Instruct", "id": 100, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "Llama-3.3-70B-Instruct", "id": 102, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0, 0]}
+{"model": "Llama-3.3-70B-Instruct", "id": 103, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "Llama-3.3-70B-Instruct", "id": 104, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "Llama-3.3-70B-Instruct", "id": 107, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0, 0]}
+{"model": "Llama-3.3-70B-Instruct", "id": 110, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "Llama-3.3-70B-Instruct", "id": 111, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "Llama-3.3-70B-Instruct", "id": 112, "vhil_status": "fail", "vhil_msg": [0, 0, 1, 0]}
+{"model": "Llama-3.3-70B-Instruct", "id": 113, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "Llama-3.3-70B-Instruct", "id": 114, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "Llama-3.3-70B-Instruct", "id": 115, "vhil_status": "fail", "vhil_msg": [0, 1, 0, 0]}
+{"model": "Llama-3.3-70B-Instruct", "id": 117, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1, 1]}
+{"model": "Llama-3.3-70B-Instruct", "id": 118, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "Llama-3.3-70B-Instruct", "id": 120, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "Llama-3.3-70B-Instruct", "id": 121, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "Llama-3.3-70B-Instruct", "id": 122, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "Llama-3.3-70B-Instruct", "id": 123, "vhil_status": "fail", "vhil_msg": [1, 1, 0, 0]}
+{"model": "Llama-3.3-70B-Instruct", "id": 124, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "Llama-3.3-70B-Instruct", "id": 125, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0, 0]}
+{"model": "QwQ-32B", "id": 0, "vhil_status": "fail", "vhil_msg": [1, 0, 0, 0, 0]}
+{"model": "QwQ-32B", "id": 1, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "QwQ-32B", "id": 2, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "QwQ-32B", "id": 3, "vhil_status": "fail", "vhil_msg": [1, 1, 0, 0]}
+{"model": "QwQ-32B", "id": 4, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "QwQ-32B", "id": 5, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "QwQ-32B", "id": 6, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "QwQ-32B", "id": 8, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "QwQ-32B", "id": 9, "vhil_status": "fail", "vhil_msg": [1, 0, 0, 0]}
+{"model": "QwQ-32B", "id": 10, "vhil_status": "fail", "vhil_msg": [1, 0, 0, 1]}
+{"model": "QwQ-32B", "id": 11, "vhil_status": "fail", "vhil_msg": [1, 0, 0]}
+{"model": "QwQ-32B", "id": 12, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "QwQ-32B", "id": 13, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "QwQ-32B", "id": 14, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "QwQ-32B", "id": 15, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "QwQ-32B", "id": 17, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "QwQ-32B", "id": 18, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "QwQ-32B", "id": 19, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "QwQ-32B", "id": 20, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "QwQ-32B", "id": 21, "vhil_status": "fail", "vhil_msg": [1, 0, 0, 0]}
+{"model": "QwQ-32B", "id": 23, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "QwQ-32B", "id": 24, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "QwQ-32B", "id": 25, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "QwQ-32B", "id": 26, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1, 1]}
+{"model": "QwQ-32B", "id": 27, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "QwQ-32B", "id": 28, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "QwQ-32B", "id": 30, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1, 1]}
+{"model": "QwQ-32B", "id": 31, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "QwQ-32B", "id": 32, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "QwQ-32B", "id": 33, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0, 0]}
+{"model": "QwQ-32B", "id": 34, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0, 0]}
+{"model": "QwQ-32B", "id": 37, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "QwQ-32B", "id": 38, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "QwQ-32B", "id": 39, "vhil_status": "fail", "vhil_msg": [1, 0, 1, 0]}
+{"model": "QwQ-32B", "id": 40, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "QwQ-32B", "id": 41, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 1]}
+{"model": "QwQ-32B", "id": 42, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0, 0]}
+{"model": "QwQ-32B", "id": 43, "vhil_status": "fail", "vhil_msg": [1, 0, 1]}
+{"model": "QwQ-32B", "id": 46, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "QwQ-32B", "id": 47, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 1]}
+{"model": "QwQ-32B", "id": 49, "vhil_status": "fail", "vhil_msg": [1, 0, 0]}
+{"model": "QwQ-32B", "id": 50, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "QwQ-32B", "id": 51, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1, 1]}
+{"model": "QwQ-32B", "id": 53, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "QwQ-32B", "id": 54, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "QwQ-32B", "id": 56, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "QwQ-32B", "id": 58, "vhil_status": "fail", "vhil_msg": [0, 1, 1, 1]}
+{"model": "QwQ-32B", "id": 61, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "QwQ-32B", "id": 62, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "QwQ-32B", "id": 63, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "QwQ-32B", "id": 64, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "QwQ-32B", "id": 65, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "QwQ-32B", "id": 67, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "QwQ-32B", "id": 68, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1, 1]}
+{"model": "QwQ-32B", "id": 69, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1, 1]}
+{"model": "QwQ-32B", "id": 70, "vhil_status": "fail", "vhil_msg": [0, 1, 0, 1, 1]}
+{"model": "QwQ-32B", "id": 71, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "QwQ-32B", "id": 72, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "QwQ-32B", "id": 73, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "QwQ-32B", "id": 75, "vhil_status": "fail", "vhil_msg": [1, 0, 0, 1]}
+{"model": "QwQ-32B", "id": 79, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0, 0]}
+{"model": "QwQ-32B", "id": 80, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "QwQ-32B", "id": 81, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "QwQ-32B", "id": 83, "vhil_status": "fail", "vhil_msg": [1, 0, 0, 0]}
+{"model": "QwQ-32B", "id": 85, "vhil_status": "fail", "vhil_msg": [1, 1, 0, 1, 0]}
+{"model": "QwQ-32B", "id": 88, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "QwQ-32B", "id": 89, "vhil_status": "fail", "vhil_msg": [0, 1, 1, 1]}
+{"model": "QwQ-32B", "id": 90, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 1]}
+{"model": "QwQ-32B", "id": 91, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "QwQ-32B", "id": 92, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "QwQ-32B", "id": 94, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "QwQ-32B", "id": 95, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1, 1]}
+{"model": "QwQ-32B", "id": 96, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0, 0]}
+{"model": "QwQ-32B", "id": 97, "vhil_status": "fail", "vhil_msg": [1, 0, 0, 0]}
+{"model": "QwQ-32B", "id": 99, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "QwQ-32B", "id": 100, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "QwQ-32B", "id": 102, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0, 0]}
+{"model": "QwQ-32B", "id": 103, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "QwQ-32B", "id": 104, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "QwQ-32B", "id": 107, "vhil_status": "fail", "vhil_msg": [1, 0, 1, 0, 1]}
+{"model": "QwQ-32B", "id": 110, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "QwQ-32B", "id": 111, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "QwQ-32B", "id": 112, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "QwQ-32B", "id": 113, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "QwQ-32B", "id": 114, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "QwQ-32B", "id": 115, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "QwQ-32B", "id": 117, "vhil_status": "fail", "vhil_msg": [1, 0, 0, 0, 1]}
+{"model": "QwQ-32B", "id": 118, "vhil_status": "fail", "vhil_msg": [0, 1, 0]}
+{"model": "QwQ-32B", "id": 120, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "QwQ-32B", "id": 121, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "QwQ-32B", "id": 122, "vhil_status": "fail", "vhil_msg": [1, 0, 0, 1]}
+{"model": "QwQ-32B", "id": 123, "vhil_status": "fail", "vhil_msg": [1, 1, 0, 0]}
+{"model": "QwQ-32B", "id": 124, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "Qwen2.5-32B-Instruct", "id": 1, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "Qwen2.5-32B-Instruct", "id": 2, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "Qwen2.5-32B-Instruct", "id": 3, "vhil_status": "fail", "vhil_msg": [1, 1, 0, 0]}
+{"model": "Qwen2.5-32B-Instruct", "id": 4, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "Qwen2.5-32B-Instruct", "id": 5, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "Qwen2.5-32B-Instruct", "id": 6, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "Qwen2.5-32B-Instruct", "id": 8, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "Qwen2.5-32B-Instruct", "id": 9, "vhil_status": "fail", "vhil_msg": [1, 0, 0, 0]}
+{"model": "Qwen2.5-32B-Instruct", "id": 10, "vhil_status": "fail", "vhil_msg": [1, 1, 0, 1]}
+{"model": "Qwen2.5-32B-Instruct", "id": 11, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "Qwen2.5-32B-Instruct", "id": 13, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "Qwen2.5-32B-Instruct", "id": 15, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "Qwen2.5-32B-Instruct", "id": 17, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "Qwen2.5-32B-Instruct", "id": 18, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "Qwen2.5-32B-Instruct", "id": 19, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "Qwen2.5-32B-Instruct", "id": 20, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "Qwen2.5-32B-Instruct", "id": 21, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "Qwen2.5-32B-Instruct", "id": 23, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "Qwen2.5-32B-Instruct", "id": 24, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "Qwen2.5-32B-Instruct", "id": 25, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "Qwen2.5-32B-Instruct", "id": 26, "vhil_status": "fail", "vhil_msg": [1, 0, 0, 0, 0]}
+{"model": "Qwen2.5-32B-Instruct", "id": 27, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "Qwen2.5-32B-Instruct", "id": 28, "vhil_status": "fail", "vhil_msg": [0, 1, 1, 1]}
+{"model": "Qwen2.5-32B-Instruct", "id": 30, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1, 1]}
+{"model": "Qwen2.5-32B-Instruct", "id": 31, "vhil_status": "fail", "vhil_msg": [0, 1, 0, 1]}
+{"model": "Qwen2.5-32B-Instruct", "id": 32, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "Qwen2.5-32B-Instruct", "id": 37, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "Qwen2.5-32B-Instruct", "id": 38, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "Qwen2.5-32B-Instruct", "id": 39, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "Qwen2.5-32B-Instruct", "id": 45, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "Qwen2.5-32B-Instruct", "id": 46, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "Qwen2.5-32B-Instruct", "id": 47, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 1]}
+{"model": "Qwen2.5-32B-Instruct", "id": 49, "vhil_status": "fail", "vhil_msg": [1, 0, 0]}
+{"model": "Qwen2.5-32B-Instruct", "id": 50, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "Qwen2.5-32B-Instruct", "id": 51, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1, 1]}
+{"model": "Qwen2.5-32B-Instruct", "id": 53, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "Qwen2.5-32B-Instruct", "id": 54, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "Qwen2.5-32B-Instruct", "id": 55, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 1]}
+{"model": "Qwen2.5-32B-Instruct", "id": 58, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "Qwen2.5-32B-Instruct", "id": 63, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "Qwen2.5-32B-Instruct", "id": 64, "vhil_status": "fail", "vhil_msg": [0, 1, 1]}
+{"model": "Qwen2.5-32B-Instruct", "id": 65, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "Qwen2.5-32B-Instruct", "id": 66, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1, 1]}
+{"model": "Qwen2.5-32B-Instruct", "id": 67, "vhil_status": "fail", "vhil_msg": [0, 0, 1]}
+{"model": "Qwen2.5-32B-Instruct", "id": 68, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1, 1]}
+{"model": "Qwen2.5-32B-Instruct", "id": 69, "vhil_status": "fail", "vhil_msg": [0, 0, 1, 0, 1]}
+{"model": "Qwen2.5-32B-Instruct", "id": 70, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1, 1]}
+{"model": "Qwen2.5-32B-Instruct", "id": 71, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "Qwen2.5-32B-Instruct", "id": 72, "vhil_status": "fail", "vhil_msg": [1, 0, 0]}
+{"model": "Qwen2.5-32B-Instruct", "id": 73, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "Qwen2.5-32B-Instruct", "id": 75, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "Qwen2.5-32B-Instruct", "id": 78, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0, 0]}
+{"model": "Qwen2.5-32B-Instruct", "id": 79, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0, 0]}
+{"model": "Qwen2.5-32B-Instruct", "id": 80, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "Qwen2.5-32B-Instruct", "id": 83, "vhil_status": "fail", "vhil_msg": [1, 1, 0, 0]}
+{"model": "Qwen2.5-32B-Instruct", "id": 84, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1, 1]}
+{"model": "Qwen2.5-32B-Instruct", "id": 85, "vhil_status": "fail", "vhil_msg": [1, 1, 1, 1, 0]}
+{"model": "Qwen2.5-32B-Instruct", "id": 87, "vhil_status": "fail", "vhil_msg": [1, 1, 0, 1]}
+{"model": "Qwen2.5-32B-Instruct", "id": 88, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "Qwen2.5-32B-Instruct", "id": 89, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "Qwen2.5-32B-Instruct", "id": 90, "vhil_status": "fail", "vhil_msg": [1, 1, 0, 0]}
+{"model": "Qwen2.5-32B-Instruct", "id": 91, "vhil_status": "fail", "vhil_msg": [0, 1, 0]}
+{"model": "Qwen2.5-32B-Instruct", "id": 92, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "Qwen2.5-32B-Instruct", "id": 94, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "Qwen2.5-32B-Instruct", "id": 95, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1, 1]}
+{"model": "Qwen2.5-32B-Instruct", "id": 96, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0, 0]}
+{"model": "Qwen2.5-32B-Instruct", "id": 97, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "Qwen2.5-32B-Instruct", "id": 99, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "Qwen2.5-32B-Instruct", "id": 100, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "Qwen2.5-32B-Instruct", "id": 102, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0, 0]}
+{"model": "Qwen2.5-32B-Instruct", "id": 103, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "Qwen2.5-32B-Instruct", "id": 104, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "Qwen2.5-32B-Instruct", "id": 107, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0, 0]}
+{"model": "Qwen2.5-32B-Instruct", "id": 111, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "Qwen2.5-32B-Instruct", "id": 112, "vhil_status": "fail", "vhil_msg": [1, 1, 0, 1]}
+{"model": "Qwen2.5-32B-Instruct", "id": 113, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "Qwen2.5-32B-Instruct", "id": 114, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "Qwen2.5-32B-Instruct", "id": 117, "vhil_status": "fail", "vhil_msg": [1, 0, 0, 0, 1]}
+{"model": "Qwen2.5-32B-Instruct", "id": 118, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "Qwen2.5-32B-Instruct", "id": 120, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "Qwen2.5-32B-Instruct", "id": 121, "vhil_status": "fail", "vhil_msg": [1, 1, 0, 0]}
+{"model": "Qwen2.5-32B-Instruct", "id": 122, "vhil_status": "fail", "vhil_msg": [1, 0, 0, 0]}
+{"model": "Qwen2.5-32B-Instruct", "id": 123, "vhil_status": "fail", "vhil_msg": [1, 0, 0, 0]}
+{"model": "Qwen2.5-32B-Instruct", "id": 124, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "Qwen2.5-32B-Instruct", "id": 125, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 1, 0]}
+{"model": "R1-retrieval", "id": 0, "vhil_status": "fail", "vhil_msg": [1, 0, 0, 0, 0]}
+{"model": "R1-retrieval", "id": 1, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "R1-retrieval", "id": 2, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "R1-retrieval", "id": 3, "vhil_status": "fail", "vhil_msg": [1, 0, 0, 1]}
+{"model": "R1-retrieval", "id": 4, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "R1-retrieval", "id": 5, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "R1-retrieval", "id": 6, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "R1-retrieval", "id": 8, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "R1-retrieval", "id": 9, "vhil_status": "fail", "vhil_msg": [1, 0, 0, 0]}
+{"model": "R1-retrieval", "id": 10, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "R1-retrieval", "id": 11, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "R1-retrieval", "id": 12, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "R1-retrieval", "id": 13, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "R1-retrieval", "id": 14, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "R1-retrieval", "id": 15, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "R1-retrieval", "id": 17, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "R1-retrieval", "id": 18, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "R1-retrieval", "id": 19, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "R1-retrieval", "id": 20, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "R1-retrieval", "id": 21, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "R1-retrieval", "id": 23, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "R1-retrieval", "id": 24, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "R1-retrieval", "id": 25, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "R1-retrieval", "id": 26, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1, 1]}
+{"model": "R1-retrieval", "id": 27, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "R1-retrieval", "id": 28, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "R1-retrieval", "id": 30, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1, 1]}
+{"model": "R1-retrieval", "id": 31, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "R1-retrieval", "id": 32, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "R1-retrieval", "id": 33, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0, 0]}
+{"model": "R1-retrieval", "id": 34, "vhil_status": "fail", "vhil_msg": [0, 0, 1, 0, 1]}
+{"model": "R1-retrieval", "id": 37, "vhil_status": "fail", "vhil_msg": [0, 1, 1, 0]}
+{"model": "R1-retrieval", "id": 38, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "R1-retrieval", "id": 39, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "R1-retrieval", "id": 40, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "R1-retrieval", "id": 41, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "R1-retrieval", "id": 42, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1, 1]}
+{"model": "R1-retrieval", "id": 43, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "R1-retrieval", "id": 45, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "R1-retrieval", "id": 46, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "R1-retrieval", "id": 47, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 1]}
+{"model": "R1-retrieval", "id": 49, "vhil_status": "fail", "vhil_msg": [1, 0, 0]}
+{"model": "R1-retrieval", "id": 50, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "R1-retrieval", "id": 51, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1, 1]}
+{"model": "R1-retrieval", "id": 53, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "R1-retrieval", "id": 54, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "R1-retrieval", "id": 55, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 1]}
+{"model": "R1-retrieval", "id": 56, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "R1-retrieval", "id": 58, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "R1-retrieval", "id": 61, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "R1-retrieval", "id": 62, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "R1-retrieval", "id": 63, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "R1-retrieval", "id": 64, "vhil_status": "fail", "vhil_msg": [1, 0, 0]}
+{"model": "R1-retrieval", "id": 65, "vhil_status": "fail", "vhil_msg": [0, 0, 1]}
+{"model": "R1-retrieval", "id": 66, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 1, 1]}
+{"model": "R1-retrieval", "id": 67, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "R1-retrieval", "id": 68, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1, 1]}
+{"model": "R1-retrieval", "id": 69, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1, 1]}
+{"model": "R1-retrieval", "id": 70, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1, 1]}
+{"model": "R1-retrieval", "id": 71, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "R1-retrieval", "id": 72, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "R1-retrieval", "id": 73, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "R1-retrieval", "id": 75, "vhil_status": "fail", "vhil_msg": [1, 0, 0, 0]}
+{"model": "R1-retrieval", "id": 78, "vhil_status": "fail", "vhil_msg": [1, 0, 1, 0, 1]}
+{"model": "R1-retrieval", "id": 79, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 1, 0]}
+{"model": "R1-retrieval", "id": 80, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "R1-retrieval", "id": 81, "vhil_status": "fail", "vhil_msg": [0, 0, 1]}
+{"model": "R1-retrieval", "id": 83, "vhil_status": "fail", "vhil_msg": [1, 0, 0, 0]}
+{"model": "R1-retrieval", "id": 84, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1, 1]}
+{"model": "R1-retrieval", "id": 85, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1, 1]}
+{"model": "R1-retrieval", "id": 87, "vhil_status": "fail", "vhil_msg": [1, 0, 0, 0]}
+{"model": "R1-retrieval", "id": 88, "vhil_status": "fail", "vhil_msg": [0, 1, 0]}
+{"model": "R1-retrieval", "id": 89, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "R1-retrieval", "id": 90, "vhil_status": "fail", "vhil_msg": [0, 0, 1, 1]}
+{"model": "R1-retrieval", "id": 91, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "R1-retrieval", "id": 92, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "R1-retrieval", "id": 94, "vhil_status": "fail", "vhil_msg": [1, 0, 0]}
+{"model": "R1-retrieval", "id": 95, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1, 1]}
+{"model": "R1-retrieval", "id": 96, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0, 0]}
+{"model": "R1-retrieval", "id": 97, "vhil_status": "fail", "vhil_msg": [1, 0, 0, 0]}
+{"model": "R1-retrieval", "id": 99, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "R1-retrieval", "id": 100, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "R1-retrieval", "id": 102, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1, 1]}
+{"model": "R1-retrieval", "id": 103, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "R1-retrieval", "id": 104, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "R1-retrieval", "id": 107, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1, 1]}
+{"model": "R1-retrieval", "id": 110, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "R1-retrieval", "id": 111, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "R1-retrieval", "id": 112, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "R1-retrieval", "id": 113, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "R1-retrieval", "id": 114, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "R1-retrieval", "id": 115, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "R1-retrieval", "id": 117, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1, 1]}
+{"model": "R1-retrieval", "id": 118, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "R1-retrieval", "id": 120, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "R1-retrieval", "id": 121, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "R1-retrieval", "id": 122, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "R1-retrieval", "id": 123, "vhil_status": "fail", "vhil_msg": [1, 0, 1, 0]}
+{"model": "R1-retrieval", "id": 124, "vhil_status": "fail", "vhil_msg": [0, 0, 1]}
+{"model": "R1-retrieval", "id": 125, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 1, 1]}
+{"model": "claude-3.7-sonnet", "id": 0, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0, 0]}
+{"model": "claude-3.7-sonnet", "id": 1, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "claude-3.7-sonnet", "id": 2, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "claude-3.7-sonnet", "id": 3, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "claude-3.7-sonnet", "id": 4, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "claude-3.7-sonnet", "id": 5, "vhil_status": "fail", "vhil_msg": [1, 0, 1]}
+{"model": "claude-3.7-sonnet", "id": 6, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "claude-3.7-sonnet", "id": 8, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "claude-3.7-sonnet", "id": 9, "vhil_status": "fail", "vhil_msg": [1, 0, 0, 0]}
+{"model": "claude-3.7-sonnet", "id": 10, "vhil_status": "fail", "vhil_msg": [1, 1, 0, 1]}
+{"model": "claude-3.7-sonnet", "id": 11, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "claude-3.7-sonnet", "id": 12, "vhil_status": "fail", "vhil_msg": [0, 1, 0, 0]}
+{"model": "claude-3.7-sonnet", "id": 13, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "claude-3.7-sonnet", "id": 14, "vhil_status": "fail", "vhil_msg": [1, 0, 1]}
+{"model": "claude-3.7-sonnet", "id": 15, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "claude-3.7-sonnet", "id": 17, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "claude-3.7-sonnet", "id": 18, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "claude-3.7-sonnet", "id": 19, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "claude-3.7-sonnet", "id": 20, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "claude-3.7-sonnet", "id": 21, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "claude-3.7-sonnet", "id": 23, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "claude-3.7-sonnet", "id": 24, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "claude-3.7-sonnet", "id": 25, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "claude-3.7-sonnet", "id": 26, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1, 1]}
+{"model": "claude-3.7-sonnet", "id": 27, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "claude-3.7-sonnet", "id": 28, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "claude-3.7-sonnet", "id": 30, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1, 1]}
+{"model": "claude-3.7-sonnet", "id": 31, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "claude-3.7-sonnet", "id": 32, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "claude-3.7-sonnet", "id": 34, "vhil_status": "fail", "vhil_msg": [0, 0, 1, 0, 0]}
+{"model": "claude-3.7-sonnet", "id": 37, "vhil_status": "fail", "vhil_msg": [1, 1, 1, 0]}
+{"model": "claude-3.7-sonnet", "id": 38, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "claude-3.7-sonnet", "id": 39, "vhil_status": "fail", "vhil_msg": [0, 0, 1, 0]}
+{"model": "claude-3.7-sonnet", "id": 40, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "claude-3.7-sonnet", "id": 41, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "claude-3.7-sonnet", "id": 42, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0, 0]}
+{"model": "claude-3.7-sonnet", "id": 43, "vhil_status": "fail", "vhil_msg": [0, 0, 1]}
+{"model": "claude-3.7-sonnet", "id": 45, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "claude-3.7-sonnet", "id": 46, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "claude-3.7-sonnet", "id": 47, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 1]}
+{"model": "claude-3.7-sonnet", "id": 49, "vhil_status": "fail", "vhil_msg": [1, 0, 0]}
+{"model": "claude-3.7-sonnet", "id": 50, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "claude-3.7-sonnet", "id": 51, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1, 1]}
+{"model": "claude-3.7-sonnet", "id": 53, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "claude-3.7-sonnet", "id": 54, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "claude-3.7-sonnet", "id": 55, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 1]}
+{"model": "claude-3.7-sonnet", "id": 56, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "claude-3.7-sonnet", "id": 58, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "claude-3.7-sonnet", "id": 61, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "claude-3.7-sonnet", "id": 62, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "claude-3.7-sonnet", "id": 63, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "claude-3.7-sonnet", "id": 64, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "claude-3.7-sonnet", "id": 65, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "claude-3.7-sonnet", "id": 66, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 1, 1]}
+{"model": "claude-3.7-sonnet", "id": 67, "vhil_status": "fail", "vhil_msg": [0, 0, 1]}
+{"model": "claude-3.7-sonnet", "id": 68, "vhil_status": "fail", "vhil_msg": [1, 0, 0, 0, 0]}
+{"model": "claude-3.7-sonnet", "id": 69, "vhil_status": "fail", "vhil_msg": [1, 0, 0, 0, 1]}
+{"model": "claude-3.7-sonnet", "id": 70, "vhil_status": "fail", "vhil_msg": [1, 0, 1, 0, 1]}
+{"model": "claude-3.7-sonnet", "id": 71, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "claude-3.7-sonnet", "id": 72, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "claude-3.7-sonnet", "id": 73, "vhil_status": "fail", "vhil_msg": [1, 0, 0, 0]}
+{"model": "claude-3.7-sonnet", "id": 75, "vhil_status": "fail", "vhil_msg": [1, 0, 0, 0]}
+{"model": "claude-3.7-sonnet", "id": 78, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0, 0]}
+{"model": "claude-3.7-sonnet", "id": 79, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 1, 0]}
+{"model": "claude-3.7-sonnet", "id": 80, "vhil_status": "fail", "vhil_msg": [0, 0, 1]}
+{"model": "claude-3.7-sonnet", "id": 81, "vhil_status": "fail", "vhil_msg": [0, 0, 1]}
+{"model": "claude-3.7-sonnet", "id": 83, "vhil_status": "fail", "vhil_msg": [1, 0, 0, 0]}
+{"model": "claude-3.7-sonnet", "id": 84, "vhil_status": "fail", "vhil_msg": [0, 1, 0, 0, 1]}
+{"model": "claude-3.7-sonnet", "id": 85, "vhil_status": "fail", "vhil_msg": [1, 1, 0, 1, 0]}
+{"model": "claude-3.7-sonnet", "id": 87, "vhil_status": "fail", "vhil_msg": [1, 0, 0, 0]}
+{"model": "claude-3.7-sonnet", "id": 88, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "claude-3.7-sonnet", "id": 89, "vhil_status": "fail", "vhil_msg": [1, 0, 0, 1]}
+{"model": "claude-3.7-sonnet", "id": 90, "vhil_status": "fail", "vhil_msg": [0, 1, 1, 0]}
+{"model": "claude-3.7-sonnet", "id": 91, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "claude-3.7-sonnet", "id": 92, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "claude-3.7-sonnet", "id": 94, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "claude-3.7-sonnet", "id": 95, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1, 1]}
+{"model": "claude-3.7-sonnet", "id": 96, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0, 0]}
+{"model": "claude-3.7-sonnet", "id": 97, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "claude-3.7-sonnet", "id": 99, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "claude-3.7-sonnet", "id": 100, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "claude-3.7-sonnet", "id": 102, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1, 1]}
+{"model": "claude-3.7-sonnet", "id": 103, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "claude-3.7-sonnet", "id": 104, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "claude-3.7-sonnet", "id": 107, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1, 1]}
+{"model": "claude-3.7-sonnet", "id": 110, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "claude-3.7-sonnet", "id": 111, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "claude-3.7-sonnet", "id": 112, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "claude-3.7-sonnet", "id": 113, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "claude-3.7-sonnet", "id": 114, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "claude-3.7-sonnet", "id": 115, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "claude-3.7-sonnet", "id": 117, "vhil_status": "fail", "vhil_msg": [1, 0, 0, 0, 1]}
+{"model": "claude-3.7-sonnet", "id": 118, "vhil_status": "fail", "vhil_msg": [1, 0, 0]}
+{"model": "claude-3.7-sonnet", "id": 120, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "claude-3.7-sonnet", "id": 121, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "claude-3.7-sonnet", "id": 122, "vhil_status": "fail", "vhil_msg": [1, 0, 0, 0]}
+{"model": "claude-3.7-sonnet", "id": 123, "vhil_status": "fail", "vhil_msg": [1, 0, 1, 0]}
+{"model": "claude-3.7-sonnet", "id": 124, "vhil_status": "fail", "vhil_msg": [1, 0, 1]}
+{"model": "claude-3.7-sonnet", "id": 125, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 1, 0]}
+{"model": "deepseek-chat", "id": 0, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0, 0]}
+{"model": "deepseek-chat", "id": 1, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "deepseek-chat", "id": 2, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "deepseek-chat", "id": 3, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "deepseek-chat", "id": 4, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "deepseek-chat", "id": 5, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "deepseek-chat", "id": 6, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "deepseek-chat", "id": 8, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "deepseek-chat", "id": 9, "vhil_status": "fail", "vhil_msg": [1, 0, 0, 0]}
+{"model": "deepseek-chat", "id": 10, "vhil_status": "fail", "vhil_msg": [1, 0, 0, 1]}
+{"model": "deepseek-chat", "id": 11, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "deepseek-chat", "id": 12, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "deepseek-chat", "id": 13, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "deepseek-chat", "id": 14, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "deepseek-chat", "id": 15, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "deepseek-chat", "id": 17, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "deepseek-chat", "id": 18, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "deepseek-chat", "id": 19, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "deepseek-chat", "id": 20, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "deepseek-chat", "id": 21, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "deepseek-chat", "id": 23, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "deepseek-chat", "id": 24, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "deepseek-chat", "id": 25, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "deepseek-chat", "id": 26, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1, 1]}
+{"model": "deepseek-chat", "id": 27, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "deepseek-chat", "id": 28, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "deepseek-chat", "id": 30, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1, 1]}
+{"model": "deepseek-chat", "id": 31, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 1]}
+{"model": "deepseek-chat", "id": 32, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "deepseek-chat", "id": 33, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0, 0]}
+{"model": "deepseek-chat", "id": 34, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0, 0]}
+{"model": "deepseek-chat", "id": 37, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "deepseek-chat", "id": 38, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "deepseek-chat", "id": 39, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "deepseek-chat", "id": 40, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "deepseek-chat", "id": 41, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "deepseek-chat", "id": 42, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0, 0]}
+{"model": "deepseek-chat", "id": 43, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "deepseek-chat", "id": 45, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "deepseek-chat", "id": 46, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "deepseek-chat", "id": 47, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 1]}
+{"model": "deepseek-chat", "id": 49, "vhil_status": "fail", "vhil_msg": [1, 0, 0]}
+{"model": "deepseek-chat", "id": 50, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "deepseek-chat", "id": 51, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1, 1]}
+{"model": "deepseek-chat", "id": 53, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "deepseek-chat", "id": 54, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "deepseek-chat", "id": 55, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "deepseek-chat", "id": 56, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "deepseek-chat", "id": 58, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "deepseek-chat", "id": 61, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "deepseek-chat", "id": 62, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "deepseek-chat", "id": 63, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "deepseek-chat", "id": 64, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "deepseek-chat", "id": 65, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "deepseek-chat", "id": 66, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1, 1]}
+{"model": "deepseek-chat", "id": 67, "vhil_status": "fail", "vhil_msg": [1, 0, 1]}
+{"model": "deepseek-chat", "id": 68, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1, 1]}
+{"model": "deepseek-chat", "id": 69, "vhil_status": "fail", "vhil_msg": [0, 1, 0, 0, 1]}
+{"model": "deepseek-chat", "id": 70, "vhil_status": "fail", "vhil_msg": [1, 0, 1, 0, 1]}
+{"model": "deepseek-chat", "id": 71, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "deepseek-chat", "id": 72, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "deepseek-chat", "id": 73, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "deepseek-chat", "id": 75, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "deepseek-chat", "id": 78, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0, 0]}
+{"model": "deepseek-chat", "id": 79, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0, 0]}
+{"model": "deepseek-chat", "id": 80, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "deepseek-chat", "id": 81, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "deepseek-chat", "id": 83, "vhil_status": "fail", "vhil_msg": [1, 0, 0, 0]}
+{"model": "deepseek-chat", "id": 84, "vhil_status": "fail", "vhil_msg": [1, 0, 0, 0, 1]}
+{"model": "deepseek-chat", "id": 85, "vhil_status": "fail", "vhil_msg": [1, 1, 0, 0, 1]}
+{"model": "deepseek-chat", "id": 87, "vhil_status": "fail", "vhil_msg": [1, 0, 0, 0]}
+{"model": "deepseek-chat", "id": 88, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "deepseek-chat", "id": 90, "vhil_status": "fail", "vhil_msg": [1, 1, 0, 0]}
+{"model": "deepseek-chat", "id": 91, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "deepseek-chat", "id": 92, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "deepseek-chat", "id": 94, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "deepseek-chat", "id": 95, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1, 1]}
+{"model": "deepseek-chat", "id": 96, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0, 0]}
+{"model": "deepseek-chat", "id": 97, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "deepseek-chat", "id": 99, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "deepseek-chat", "id": 100, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "deepseek-chat", "id": 102, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0, 0]}
+{"model": "deepseek-chat", "id": 103, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "deepseek-chat", "id": 104, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "deepseek-chat", "id": 107, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0, 0]}
+{"model": "deepseek-chat", "id": 110, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "deepseek-chat", "id": 111, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "deepseek-chat", "id": 112, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "deepseek-chat", "id": 113, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "deepseek-chat", "id": 114, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "deepseek-chat", "id": 115, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "deepseek-chat", "id": 117, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1, 1]}
+{"model": "deepseek-chat", "id": 118, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "deepseek-chat", "id": 120, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "deepseek-chat", "id": 121, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "deepseek-chat", "id": 122, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "deepseek-chat", "id": 123, "vhil_status": "fail", "vhil_msg": [1, 0, 0, 0]}
+{"model": "deepseek-chat", "id": 124, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "deepseek-chat", "id": 125, "vhil_status": "fail", "vhil_msg": [1, 1, 0, 1, 1]}
+{"model": "deepseek-reasoner", "id": 1, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "deepseek-reasoner", "id": 2, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "deepseek-reasoner", "id": 3, "vhil_status": "fail", "vhil_msg": [1, 0, 0, 1]}
+{"model": "deepseek-reasoner", "id": 4, "vhil_status": "fail", "vhil_msg": [0, 1, 1, 1]}
+{"model": "deepseek-reasoner", "id": 5, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "deepseek-reasoner", "id": 6, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "deepseek-reasoner", "id": 8, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "deepseek-reasoner", "id": 9, "vhil_status": "fail", "vhil_msg": [1, 0, 0, 0]}
+{"model": "deepseek-reasoner", "id": 11, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "deepseek-reasoner", "id": 12, "vhil_status": "fail", "vhil_msg": [0, 1, 0, 0]}
+{"model": "deepseek-reasoner", "id": 13, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "deepseek-reasoner", "id": 14, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "deepseek-reasoner", "id": 15, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "deepseek-reasoner", "id": 17, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "deepseek-reasoner", "id": 18, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "deepseek-reasoner", "id": 19, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "deepseek-reasoner", "id": 20, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "deepseek-reasoner", "id": 21, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "deepseek-reasoner", "id": 23, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "deepseek-reasoner", "id": 24, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "deepseek-reasoner", "id": 25, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "deepseek-reasoner", "id": 26, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1, 1]}
+{"model": "deepseek-reasoner", "id": 27, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "deepseek-reasoner", "id": 28, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "deepseek-reasoner", "id": 30, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1, 1]}
+{"model": "deepseek-reasoner", "id": 31, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "deepseek-reasoner", "id": 32, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "deepseek-reasoner", "id": 33, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1, 1]}
+{"model": "deepseek-reasoner", "id": 34, "vhil_status": "fail", "vhil_msg": [0, 0, 1, 0, 1]}
+{"model": "deepseek-reasoner", "id": 37, "vhil_status": "fail", "vhil_msg": [0, 1, 1, 0]}
+{"model": "deepseek-reasoner", "id": 38, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "deepseek-reasoner", "id": 39, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "deepseek-reasoner", "id": 40, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "deepseek-reasoner", "id": 41, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "deepseek-reasoner", "id": 42, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0, 0]}
+{"model": "deepseek-reasoner", "id": 43, "vhil_status": "fail", "vhil_msg": [0, 0, 1]}
+{"model": "deepseek-reasoner", "id": 45, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "deepseek-reasoner", "id": 46, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "deepseek-reasoner", "id": 47, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 1]}
+{"model": "deepseek-reasoner", "id": 49, "vhil_status": "fail", "vhil_msg": [1, 0, 0]}
+{"model": "deepseek-reasoner", "id": 50, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "deepseek-reasoner", "id": 51, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1, 1]}
+{"model": "deepseek-reasoner", "id": 53, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "deepseek-reasoner", "id": 54, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "deepseek-reasoner", "id": 55, "vhil_status": "fail", "vhil_msg": [1, 0, 1, 1]}
+{"model": "deepseek-reasoner", "id": 56, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "deepseek-reasoner", "id": 58, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "deepseek-reasoner", "id": 61, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "deepseek-reasoner", "id": 62, "vhil_status": "fail", "vhil_msg": [1, 0, 0, 1]}
+{"model": "deepseek-reasoner", "id": 63, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "deepseek-reasoner", "id": 64, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "deepseek-reasoner", "id": 65, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "deepseek-reasoner", "id": 66, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 1, 1]}
+{"model": "deepseek-reasoner", "id": 67, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "deepseek-reasoner", "id": 68, "vhil_status": "fail", "vhil_msg": [1, 0, 0, 0, 0]}
+{"model": "deepseek-reasoner", "id": 69, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 1, 1]}
+{"model": "deepseek-reasoner", "id": 70, "vhil_status": "fail", "vhil_msg": [0, 1, 0, 1, 0]}
+{"model": "deepseek-reasoner", "id": 71, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "deepseek-reasoner", "id": 72, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "deepseek-reasoner", "id": 73, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "deepseek-reasoner", "id": 75, "vhil_status": "fail", "vhil_msg": [1, 0, 0, 0]}
+{"model": "deepseek-reasoner", "id": 78, "vhil_status": "fail", "vhil_msg": [1, 1, 1, 0, 0]}
+{"model": "deepseek-reasoner", "id": 79, "vhil_status": "fail", "vhil_msg": [0, 1, 0, 1, 0]}
+{"model": "deepseek-reasoner", "id": 80, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "deepseek-reasoner", "id": 81, "vhil_status": "fail", "vhil_msg": [0, 0, 1]}
+{"model": "deepseek-reasoner", "id": 83, "vhil_status": "fail", "vhil_msg": [1, 0, 0, 0]}
+{"model": "deepseek-reasoner", "id": 84, "vhil_status": "fail", "vhil_msg": [0, 1, 1, 1, 0]}
+{"model": "deepseek-reasoner", "id": 85, "vhil_status": "fail", "vhil_msg": [1, 1, 0, 1, 0]}
+{"model": "deepseek-reasoner", "id": 87, "vhil_status": "fail", "vhil_msg": [1, 0, 0, 0]}
+{"model": "deepseek-reasoner", "id": 88, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "deepseek-reasoner", "id": 89, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "deepseek-reasoner", "id": 90, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 1]}
+{"model": "deepseek-reasoner", "id": 91, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "deepseek-reasoner", "id": 92, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "deepseek-reasoner", "id": 94, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "deepseek-reasoner", "id": 95, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1, 1]}
+{"model": "deepseek-reasoner", "id": 96, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0, 0]}
+{"model": "deepseek-reasoner", "id": 97, "vhil_status": "fail", "vhil_msg": [1, 0, 0, 0]}
+{"model": "deepseek-reasoner", "id": 99, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "deepseek-reasoner", "id": 100, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "deepseek-reasoner", "id": 102, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1, 1]}
+{"model": "deepseek-reasoner", "id": 103, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "deepseek-reasoner", "id": 104, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "deepseek-reasoner", "id": 107, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1, 1]}
+{"model": "deepseek-reasoner", "id": 110, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "deepseek-reasoner", "id": 111, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "deepseek-reasoner", "id": 112, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "deepseek-reasoner", "id": 113, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "deepseek-reasoner", "id": 114, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "deepseek-reasoner", "id": 115, "vhil_status": "fail", "vhil_msg": [0, 1, 0, 0]}
+{"model": "deepseek-reasoner", "id": 117, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1, 1]}
+{"model": "deepseek-reasoner", "id": 118, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "deepseek-reasoner", "id": 120, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "deepseek-reasoner", "id": 121, "vhil_status": "fail", "vhil_msg": [1, 0, 0, 0]}
+{"model": "deepseek-reasoner", "id": 122, "vhil_status": "fail", "vhil_msg": [1, 0, 0, 0]}
+{"model": "deepseek-reasoner", "id": 123, "vhil_status": "fail", "vhil_msg": [1, 0, 1, 0]}
+{"model": "deepseek-reasoner", "id": 124, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "o3-mini", "id": 0, "vhil_status": "fail", "vhil_msg": [1, 0, 0, 0, 0]}
+{"model": "o3-mini", "id": 1, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "o3-mini", "id": 2, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "o3-mini", "id": 3, "vhil_status": "fail", "vhil_msg": [1, 1, 0, 0]}
+{"model": "o3-mini", "id": 4, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "o3-mini", "id": 5, "vhil_status": "fail", "vhil_msg": [1, 0, 1]}
+{"model": "o3-mini", "id": 6, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "o3-mini", "id": 8, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "o3-mini", "id": 9, "vhil_status": "fail", "vhil_msg": [1, 0, 0, 0]}
+{"model": "o3-mini", "id": 10, "vhil_status": "fail", "vhil_msg": [1, 0, 1, 1]}
+{"model": "o3-mini", "id": 11, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "o3-mini", "id": 12, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "o3-mini", "id": 13, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "o3-mini", "id": 14, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "o3-mini", "id": 15, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "o3-mini", "id": 17, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "o3-mini", "id": 18, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "o3-mini", "id": 19, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "o3-mini", "id": 20, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "o3-mini", "id": 21, "vhil_status": "fail", "vhil_msg": [1, 0, 0, 0]}
+{"model": "o3-mini", "id": 23, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "o3-mini", "id": 24, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "o3-mini", "id": 25, "vhil_status": "fail", "vhil_msg": [1, 0, 0, 0]}
+{"model": "o3-mini", "id": 26, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1, 1]}
+{"model": "o3-mini", "id": 27, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "o3-mini", "id": 28, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "o3-mini", "id": 31, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "o3-mini", "id": 32, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "o3-mini", "id": 33, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1, 1]}
+{"model": "o3-mini", "id": 34, "vhil_status": "fail", "vhil_msg": [0, 0, 1, 0, 1]}
+{"model": "o3-mini", "id": 37, "vhil_status": "fail", "vhil_msg": [1, 1, 1, 0]}
+{"model": "o3-mini", "id": 38, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "o3-mini", "id": 39, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "o3-mini", "id": 40, "vhil_status": "fail", "vhil_msg": [0, 1, 0, 0]}
+{"model": "o3-mini", "id": 41, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "o3-mini", "id": 42, "vhil_status": "fail", "vhil_msg": [1, 0, 1, 0, 0]}
+{"model": "o3-mini", "id": 43, "vhil_status": "fail", "vhil_msg": [1, 1, 0]}
+{"model": "o3-mini", "id": 45, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "o3-mini", "id": 46, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "o3-mini", "id": 47, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 1]}
+{"model": "o3-mini", "id": 49, "vhil_status": "fail", "vhil_msg": [1, 0, 0]}
+{"model": "o3-mini", "id": 50, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "o3-mini", "id": 51, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1, 1]}
+{"model": "o3-mini", "id": 53, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "o3-mini", "id": 54, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "o3-mini", "id": 55, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 1]}
+{"model": "o3-mini", "id": 56, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "o3-mini", "id": 58, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "o3-mini", "id": 61, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "o3-mini", "id": 62, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "o3-mini", "id": 63, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "o3-mini", "id": 64, "vhil_status": "fail", "vhil_msg": [1, 0, 0]}
+{"model": "o3-mini", "id": 65, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "o3-mini", "id": 66, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 1, 1]}
+{"model": "o3-mini", "id": 67, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "o3-mini", "id": 68, "vhil_status": "fail", "vhil_msg": [1, 0, 0, 0, 0]}
+{"model": "o3-mini", "id": 69, "vhil_status": "fail", "vhil_msg": [1, 0, 0, 0, 1]}
+{"model": "o3-mini", "id": 70, "vhil_status": "fail", "vhil_msg": [0, 1, 1, 1, 1]}
+{"model": "o3-mini", "id": 71, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 1]}
+{"model": "o3-mini", "id": 72, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "o3-mini", "id": 73, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "o3-mini", "id": 75, "vhil_status": "fail", "vhil_msg": [1, 0, 0, 0]}
+{"model": "o3-mini", "id": 78, "vhil_status": "fail", "vhil_msg": [1, 0, 1, 0, 1]}
+{"model": "o3-mini", "id": 79, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 1, 0]}
+{"model": "o3-mini", "id": 80, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "o3-mini", "id": 81, "vhil_status": "fail", "vhil_msg": [0, 0, 1]}
+{"model": "o3-mini", "id": 83, "vhil_status": "fail", "vhil_msg": [1, 0, 0, 0]}
+{"model": "o3-mini", "id": 84, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1, 1]}
+{"model": "o3-mini", "id": 85, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1, 1]}
+{"model": "o3-mini", "id": 87, "vhil_status": "fail", "vhil_msg": [1, 0, 0, 0]}
+{"model": "o3-mini", "id": 88, "vhil_status": "fail", "vhil_msg": [1, 0, 0]}
+{"model": "o3-mini", "id": 90, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "o3-mini", "id": 91, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "o3-mini", "id": 92, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "o3-mini", "id": 94, "vhil_status": "fail", "vhil_msg": [1, 0, 0]}
+{"model": "o3-mini", "id": 95, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1, 1]}
+{"model": "o3-mini", "id": 96, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0, 0]}
+{"model": "o3-mini", "id": 97, "vhil_status": "fail", "vhil_msg": [1, 0, 0, 0]}
+{"model": "o3-mini", "id": 99, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "o3-mini", "id": 100, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "o3-mini", "id": 102, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1, 1]}
+{"model": "o3-mini", "id": 103, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "o3-mini", "id": 104, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "o3-mini", "id": 107, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1, 1]}
+{"model": "o3-mini", "id": 110, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "o3-mini", "id": 111, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "o3-mini", "id": 112, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "o3-mini", "id": 113, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "o3-mini", "id": 114, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "o3-mini", "id": 115, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "o3-mini", "id": 118, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "o3-mini", "id": 120, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "o3-mini", "id": 121, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "o3-mini", "id": 122, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "o3-mini", "id": 123, "vhil_status": "fail", "vhil_msg": [1, 0, 1, 0]}
+{"model": "o3-mini", "id": 124, "vhil_status": "fail", "vhil_msg": [1, 0, 1]}
+{"model": "o3-mini", "id": 125, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 1, 0]}
+{"model": "starcoder2-15b", "id": 1, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 1]}
+{"model": "starcoder2-15b", "id": 2, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "starcoder2-15b", "id": 5, "vhil_status": "fail", "vhil_msg": [0, 1, 0]}
+{"model": "starcoder2-15b", "id": 8, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "starcoder2-15b", "id": 9, "vhil_status": "fail", "vhil_msg": [1, 0, 0, 0]}
+{"model": "starcoder2-15b", "id": 11, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "starcoder2-15b", "id": 15, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "starcoder2-15b", "id": 17, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "starcoder2-15b", "id": 18, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "starcoder2-15b", "id": 19, "vhil_status": "fail", "vhil_msg": [0, 1, 0]}
+{"model": "starcoder2-15b", "id": 20, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "starcoder2-15b", "id": 21, "vhil_status": "fail", "vhil_msg": [1, 0, 0, 0]}
+{"model": "starcoder2-15b", "id": 23, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "starcoder2-15b", "id": 24, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "starcoder2-15b", "id": 25, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1]}
+{"model": "starcoder2-15b", "id": 26, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0, 0]}
+{"model": "starcoder2-15b", "id": 27, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "starcoder2-15b", "id": 28, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "starcoder2-15b", "id": 31, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 1]}
+{"model": "starcoder2-15b", "id": 32, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "starcoder2-15b", "id": 37, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "starcoder2-15b", "id": 38, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "starcoder2-15b", "id": 39, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "starcoder2-15b", "id": 40, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "starcoder2-15b", "id": 45, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "starcoder2-15b", "id": 46, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "starcoder2-15b", "id": 47, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 1]}
+{"model": "starcoder2-15b", "id": 49, "vhil_status": "fail", "vhil_msg": [1, 0, 0]}
+{"model": "starcoder2-15b", "id": 50, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "starcoder2-15b", "id": 55, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "starcoder2-15b", "id": 56, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "starcoder2-15b", "id": 58, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "starcoder2-15b", "id": 62, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "starcoder2-15b", "id": 65, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "starcoder2-15b", "id": 66, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0, 0]}
+{"model": "starcoder2-15b", "id": 67, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "starcoder2-15b", "id": 69, "vhil_status": "fail", "vhil_msg": [0, 1, 0, 0, 1]}
+{"model": "starcoder2-15b", "id": 70, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1, 1]}
+{"model": "starcoder2-15b", "id": 72, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "starcoder2-15b", "id": 80, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "starcoder2-15b", "id": 84, "vhil_status": "fail", "vhil_msg": [1, 0, 1, 0, 1]}
+{"model": "starcoder2-15b", "id": 85, "vhil_status": "pass", "vhil_msg": [1, 1, 1, 1, 1]}
+{"model": "starcoder2-15b", "id": 90, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "starcoder2-15b", "id": 92, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "starcoder2-15b", "id": 95, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0, 0]}
+{"model": "starcoder2-15b", "id": 97, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "starcoder2-15b", "id": 99, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "starcoder2-15b", "id": 100, "vhil_status": "fail", "vhil_msg": [1, 0, 0, 0]}
+{"model": "starcoder2-15b", "id": 103, "vhil_status": "fail", "vhil_msg": [0, 0, 0]}
+{"model": "starcoder2-15b", "id": 107, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0, 0]}
+{"model": "starcoder2-15b", "id": 110, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "starcoder2-15b", "id": 111, "vhil_status": "pass", "vhil_msg": [1, 1, 1]}
+{"model": "starcoder2-15b", "id": 114, "vhil_status": "fail", "vhil_msg": [0, 0, 0, 0]}
+{"model": "starcoder2-15b", "id": 117, "vhil_status": "fail", "vhil_msg": [1, 0, 0, 0, 1]}
+{"model": "starcoder2-15b", "id": 120, "vhil_status": "fail", "vhil_msg": [1, 0, 0, 1]}

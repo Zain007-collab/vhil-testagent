@@ -1,0 +1,162 @@
+{
+ "task_id": 85,
+ "status": "done",
+ "config": "single_shot",
+ "final_code": "// Pin definitions based on the provided connections\nconst int PIN_BTN1 = 2;       // btn1 connected to digital pin 2\nconst int PIN_BTN2 = 3;       // btn2 connected to digital pin 3\nconst int PIN_RGB_R = 4;      // rgb1 Red pin connected to PWM pin 4\nconst int PIN_RGB_G = 5;      // rgb1 Green pin connected to PWM pin 5\nconst int PIN_RGB_B = 6;      // rgb1 Blue pin connected to PWM pin 6\nconst int PIN_POT_SIG = A3;   // pot1 SIG connected to analog pin A3\n\n// Color modes\nenum ColorMode {\n  MODE_OFF,\n  MODE_PRIMARY,   // Red -> Green -> Blue -> Red\n  MODE_SECONDARY  // Yellow -> Cyan -> Magenta -> Yellow\n};\n\nColorMode currentMode = MODE_PRIMARY;\nint primaryIndex = 0;   // 0: Red, 1: Green, 2: Blue\nint secondaryIndex = 0; // 0: Yellow, 1: Cyan, 2: Magenta\n\n// Debounce variables\nunsigned long lastDebounceTime1 = 0;\nunsigned long lastDebounceTime2 = 0;\nconst unsigned long debounceDelay = 50; // 50ms debounce time\n\nint lastBtn1State = HIGH;\nint lastBtn2State = HIGH;\nint btn1State = HIGH;\nint btn2State = HIGH;\n\nvoid setup() {\n  // Configure button pins with internal pull-up resistors\n  pinMode(PIN_BTN1, INPUT_PULLUP);\n  pinMode(PIN_BTN2, INPUT_PULLUP);\n\n  // Configure RGB LED pins as outputs\n  pinMode(PIN_RGB_R, OUTPUT);\n  pinMode(PIN_RGB_G, OUTPUT);\n  pinMode(PIN_RGB_B, OUTPUT);\n\n  // Initialization: RGB LED initialized to red\n  currentMode = MODE_PRIMARY;\n  primaryIndex = 0;   // Red\n  secondaryIndex = 0;\n}\n\nvoid loop() {\n  // Read potentiometer value (0 to 1023) and map to brightness (0 to 255)\n  int potValue = analogRead(PIN_POT_SIG);\n  int brightness = map(potValue, 0, 1023, 0, 255);\n\n  // Handle Button 1 with debouncing\n  int reading1 = digitalRead(PIN_BTN1);\n  if (reading1 != lastBtn1State) {\n    lastDebounceTime1 = millis();\n  }\n  if ((millis() - lastDebounceTime1) > debounceDelay) {\n    if (reading1 != btn1State) {\n      btn1State = reading1;\n      // Button press detected (FALLING edge since INPUT_PULLUP)\n      if (btn1State == LOW) {\n        if (currentMode == MODE_SECONDARY) {\n          // Rule: If in second mode and btn1 is pressed, turn off\n          currentMode = MODE_OFF;\n        } else {\n          // Cycle through primary colors: Red -> Green -> Blue -> Red\n          currentMode = MODE_PRIMARY;\n          primaryIndex = (primaryIndex + 1) % 3;\n        }\n      }\n    }\n  }\n  lastBtn1State = reading1;\n\n  // Handle Button 2 with debouncing\n  int reading2 = digitalRead(PIN_BTN2);\n  if (reading2 != lastBtn2State) {\n    lastDebounceTime2 = millis();\n  }\n  if ((millis() - lastDebounceTime2) > debounceDelay) {\n    if (reading2 != btn2State) {\n      btn2State = reading2;\n      // Button press detected (FALLING edge since INPUT_PULLUP)\n      if (btn2State == LOW) {\n        if (currentMode == MODE_PRIMARY) {\n          // Rule: If in first mode and btn2 is pressed, turn off\n          currentMode = MODE_OFF;\n        } else {\n          // Cycle through secondary colors: Yellow -> Cyan -> Magenta -> Yellow\n          currentMode = MODE_SECONDARY;\n          secondaryIndex = (secondaryIndex + 1) % 3;\n        }\n      }\n    }\n  }\n  lastBtn2State = reading2;\n\n  // Apply colors and brightness to the RGB LED based on current state\n  int rVal = 0, gVal = 0, bVal = 0;\n\n  switch (currentMode) {\n    case MODE_OFF:\n      rVal = 0;\n      gVal = 0;\n      bVal = 0;\n      break;\n\n    case MODE_PRIMARY:\n      if (primaryIndex == 0) {\n        // Red\n        rVal = brightness;\n        gVal = 0;\n        bVal = 0;\n      } else if (primaryIndex == 1) {\n        // Green\n        rVal = 0;\n        gVal = brightness;\n        bVal = 0;\n      } else if (primaryIndex == 2) {\n        // Blue\n        rVal = 0;\n        gVal = 0;\n        bVal = brightness;\n      }\n      break;\n\n    case MODE_SECONDARY:\n      if (secondaryIndex == 0) {\n        // Yellow (Red + Green)\n        rVal = brightness;\n        gVal = brightness;\n        bVal = 0;\n      } else if (secondaryIndex == 1) {\n        // Cyan (Green + Blue)\n        rVal = 0;\n        gVal = brightness;\n        bVal = brightness;\n      } else if (secondaryIndex == 2) {\n        // Magenta (Red + Blue)\n        rVal = brightness;\n        gVal = 0;\n        bVal = brightness;\n      }\n      break;\n  }\n\n  // Write PWM values to RGB LED (Common Cathode)\n  analogWrite(PIN_RGB_R, rVal);\n  analogWrite(PIN_RGB_G, gVal);\n  analogWrite(PIN_RGB_B, bVal);\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 1283,
+ "output_tokens": 1405,
+ "thought_tokens": 0,
+ "llm_latency_s": 11.691,
+ "wall_s": 13.05,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true,
+ "hidden": {
+  "status": "pass",
+  "msg": [
+   1,
+   1,
+   1,
+   1,
+   1
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": true,
+    "checks": [
+     {
+      "t": 1.0,
+      "expect": {
+       "rgb1": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "observed": {
+       "t": 1.0,
+       "rgb1": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": true,
+    "checks": [
+     {
+      "t": 2.153,
+      "expect": {
+       "rgb1": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "observed": {
+       "t": 2.153,
+       "rgb1": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": true,
+    "checks": [
+     {
+      "t": 3.806,
+      "expect": {
+       "rgb1": [
+        0.0,
+        0.0,
+        1.0
+       ]
+      },
+      "observed": {
+       "t": 3.806,
+       "rgb1": [
+        0.0,
+        0.0,
+        1.0
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 4,
+    "passed": true,
+    "checks": [
+     {
+      "t": 5.459,
+      "expect": {
+       "rgb1": [
+        1.0,
+        0.0,
+        0.0
+       ]
+      },
+      "observed": {
+       "t": 5.459,
+       "rgb1": [
+        1.0,
+        0.0,
+        0.0
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 5,
+    "passed": true,
+    "checks": [
+     {
+      "t": 7.112,
+      "expect": {
+       "rgb1": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "observed": {
+       "t": 7.112,
+       "rgb1": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   }
+  ]
+ }
+}

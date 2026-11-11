@@ -1,0 +1,93 @@
+{
+ "task_id": 124,
+ "status": "done",
+ "config": "single_shot",
+ "final_code": "// Pin definitions based on the provided connections\nconst int ledPin = 2;       // led1:A connected to mega:2\nconst int btn1Pin = 3;      // btn1:1.l connected to mega:3\nconst int btn2Pin = 4;      // btn2:1.l connected to mega:4\n\nconst int srDS = A0;        // sr1:DS connected to mega:A0\nconst int srSTCP = A1;      // sr1:STCP connected to mega:A1\nconst int srSHCP = A2;      // sr1:SHCP connected to mega:A2\n\n// 74HC595 bit patterns for digits 0-9 on a common anode 7-segment display (active LOW for segments)\n// Assuming Q0-Q6 map to segments A-G respectively.\n// A=Q0, B=Q1, C=Q2, D=Q3, E=Q4, F=Q5, G=Q6\n// For Common Anode, 0 turns the segment ON, 1 turns it OFF.\nconst byte digitPatterns[10] = {\n  0b00000011, // 0: A, B, C, D, E, F ON (Q6-Q0: 00000011 -> wait, let's map properly)\n  // Let's explicitly define bit values where bit 0 = Q0 (A), bit 1 = Q1 (B), etc.\n  // 0: A,B,C,D,E,F ON, G OFF -> Q0-Q5 LOW, Q6 HIGH -> ~0b01000000 = 0b10111111? \n  // Easier: define segments as active LOW.\n  // 0 -> segments A,B,C,D,E,F active -> binary: 0b01000000 (if Q6 is G) -> let's invert logic or use standard byte.\n  // Since COM.1 is connected to VCC (via MR/VCC setup), common anode means segment pin LOW = ON.\n  // 0: A,B,C,D,E,F ON -> Q0,Q1,Q2,Q3,Q4,Q5 = 0, Q6 = 1 -> 0b01000000 (64) -> Wait, MSB or LSB first? \n  // ShiftOut sends MSB first typically. Let's use standard shiftOut logic.\n};\n\n// Let's define exact segment bitmasks (assuming standard shiftOut sends Q7 down to Q0 or Q0 to Q7):\n// We will write a custom shift function or use standard shiftOut with LSB/MSB awareness.\n// Q0=A, Q1=B, Q2=C, Q3=D, Q4=E, Q5=F, Q6=G\n// For Common Anode (LOW = ON):\n// 0: A,B,C,D,E,F ON -> Q0..Q5 = 0, Q6 = 1, Q7 = 1 -> Byte = 0b01000000 (if Q0 is LSB) -> Let's verify:\n// Bit 0 (Q0): 0 (ON)\n// Bit 1 (Q1): 0 (ON)\n// Bit 2 (Q2): 0 (ON)\n// Bit 3 (Q3): 0 (ON)\n// Bit 4 (Q4): 0 (ON)\n// Bit 5 (Q5): 0 (ON)\n// Bit 6 (Q6): 1 (OFF)\n// Bit 7 (Q7): 1 (Unused)\n// Value = 0b01000000 (64) -> Wait! Binary literal: \n// Bit mapping from right to left (LSB to MSB): Q7 Q6 Q5 Q4 Q3 Q2 Q1 Q0\n// We want Q6=1, Q5=0, Q4=0, Q3=0, Q2=0, Q1=0, Q0=0 -> 0b01000000 = 64. \n// But wait, if Q6=1 (G OFF) and Q5..Q0=0 (A-F ON), binary is 0b01000000.\nconst byte numTable[10] = {\n  0b01000000, // 0: A,B,C,D,E,F ON (Q6 HIGH, Q0-Q5 LOW) -> 64\n  0b01111001, // 1: B,C ON (Q0,3,4,5,6 HIGH, Q1,Q2 LOW) -> let's use exact inversion:\n  // Let's define active segments directly:\n  // 0: 0b01000000 -> 64\n  // 1: 0b01111001 -> 121\n  // 2: 0b00100100 -> 36\n  // 3: 0b00110000 -> 48\n  // 4: 0b00011001 -> 25\n  // 5: 0b00010010 -> 18\n  // 6: 0b00000010 -> 2\n  // 7: 0b01111000 -> 120\n  // 8: 0b00000000 -> 0\n  // 9: 0b00010000 -> 16\n};\n\n// Safer approach: calculate or use standard values for common anode where 0=ON, 1=OFF.\n// Q0=A, Q1=B, Q2=C, Q3=D, Q4=E, Q5=F, Q6=G\n// 0: A,B,C,D,E,F -> ~(01111111) = 10000000? No.\n// Let's write out each explicitly (0 = Segment ON, 1 = Segment OFF):\n// Q7 Q6(G) Q5(F) Q4(E) Q3(D) Q2(C) Q1(B) Q0(A)\nbyte getSegments(int num) {\n  switch(num) {\n    //        G F E D C B A  (Q7 is 1)\n    case 0: return 0b11000000; // G=1, F=0, E=0, D=0, C=0, B=0, A=0 -> 192\n    case 1: return 0b11111001; // B, C ON -> 249\n    case 2: return 0b10100100; // A,B,G,E,D ON -> 164\n    case 3: return 0b10110000; // A,B,G,C,D ON -> 176\n    case 4: return 0b10011001; // F,G,B,C ON -> 153\n    case 5: return 0b10010010; // A,F,G,C,D ON -> 146\n    case 6: return 0b10000010; // A,F,E,D,C,G ON -> 130\n    case 7: return 0b11111000; // A,B,C ON -> 248\n    case 8: return 0b10000000; // All segments ON -> 128\n    case 9: return 0b10010000; // All except E,F -> 144\n    default: return 0b11000000;\n  }\n}\n\nint currentNumber = 0;\n\n// Debounce variables\nunsigned long lastDebounceTime1 = 0;\nunsigned long lastDebounceTime2 = 0;\nunsigned long debounceDelay = 50; // 50ms debounce\n\nint lastButtonState1 = HIGH;\nint lastButtonState2 = HIGH;\nint buttonState1 = HIGH;\nint buttonState2 = HIGH;\n\nvoid setup() {\n  pinMode(ledPin, OUTPUT);\n  pinMode(btn1Pin, INPUT_PULLUP);\n  pinMode(btn2Pin, INPUT_PULLUP);\n\n  pinMode(srDS, OUTPUT);\n  pinMode(srSTCP, OUTPUT);\n  pinMode(srSHCP, OUTPUT);\n\n  // Initialize display and LED\n  updateDisplayAndLED();\n}\n\nvoid loop() {\n  // Read buttons (INPUT_PULLUP: LOW = pressed, HIGH = released)\n  int reading1 = digitalRead(btn1Pin);\n  int reading2 = digitalRead(btn2Pin);\n\n  // Debounce Button 1 (Increment)\n  if (reading1 != lastButtonState1) {\n    lastDebounceTime1 = millis();\n  }\n  if ((millis() - lastDebounceTime1) > debounceDelay) {\n    if (reading1 != buttonState1) {\n      buttonState1 = reading1;\n      if (buttonState1 == LOW) {\n        // Button 1 pressed\n        currentNumber++;\n        if (currentNumber > 9) {\n          currentNumber = 0;\n        }\n        updateDisplayAndLED();\n      }\n    }\n  }\n  lastButtonState1 = reading1;\n\n  // Debounce Button 2 (Decrement)\n  if (reading2 != lastButtonState2) {\n    lastDebounceTime2 = millis();\n  }\n  if ((millis() - lastDebounceTime2) > debounceDelay) {\n    if (reading2 != buttonState2) {\n      buttonState2 = reading2;\n      if (buttonState2 == LOW) {\n        // Button 2 pressed\n        currentNumber--;\n        if (currentNumber < 0) {\n          currentNumber = 9;\n        }\n        updateDisplayAndLED();\n      }\n    }\n  }\n  lastButtonState2 = reading2;\n}\n\nvoid updateDisplayAndLED() {\n  // Update 7-segment display via 74HC595 shift register\n  byte segments = getSegments(currentNumber);\n  \n  digitalWrite(srSTCP, LOW);\n  shiftOut(srDS, srSHCP, MSBFIRST, segments);\n  digitalWrite(srSTCP, HIGH);\n\n  // Update LED state based on parity (Even = ON, Odd = OFF)\n  if (currentNumber % 2 == 0) {\n    digitalWrite(ledPin, HIGH); // Turn on LED for even numbers\n  } else {\n    digitalWrite(ledPin, LOW);  // Turn off LED for odd numbers\n  }\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 1538,
+ "output_tokens": 2595,
+ "thought_tokens": 0,
+ "llm_latency_s": 15.198,
+ "wall_s": 16.55,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true,
+ "hidden": {
+  "status": "fail",
+  "msg": [
+   1,
+   0,
+   1
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": true,
+    "checks": [
+     {
+      "t": 0.5,
+      "expect": {
+       "led1": "on",
+       "sevseg1": "0"
+      },
+      "observed": {
+       "t": 0.5,
+       "led1": 1.0,
+       "sevseg1": "0"
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": false,
+    "checks": [
+     {
+      "t": 2.259,
+      "expect": {
+       "led1": "on",
+       "sevseg1": "0"
+      },
+      "observed": {
+       "t": 2.259,
+       "led1": 0.0,
+       "sevseg1": "3"
+      },
+      "passed": false,
+      "failed": [
+       "led1",
+       "sevseg1"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": true,
+    "checks": [
+     {
+      "t": 5.668,
+      "expect": {
+       "led1": "on",
+       "sevseg1": "0"
+      },
+      "observed": {
+       "t": 5.668,
+       "led1": 1.0,
+       "sevseg1": "0"
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,240 @@
+{
+ "task_id": 87,
+ "status": "done",
+ "config": "single_shot",
+ "final_code": "// Pin definitions based on the provided connections\nconst int PIN_BTN1 = 2; // Red intensity button\nconst int PIN_BTN2 = 3; // Green intensity button\nconst int PIN_BTN3 = 4; // Blue intensity button\n\nconst int PIN_RGB_R = 5;\nconst int PIN_RGB_G = 6;\nconst int PIN_RGB_B = 7;\n\n// Bar graph pins (A1 to A8 connected to digital pins 8 to 13, 44, 45)\nconst int barPins[8] = {8, 9, 10, 11, 12, 13, 44, 45};\n\n// Intensity levels (0 - 255)\nint redIntensity = 0;\nint greenIntensity = 0;\nint blueIntensity = 0;\n\n// Tracks which color was most recently adjusted: 0 = None, 1 = Red, 2 = Green, 3 = Blue\nint activeColor = 0;\n\n// Debounce variables\nunsigned long lastDebounceTime1 = 0;\nunsigned long lastDebounceTime2 = 0;\nunsigned long lastDebounceTime3 = 0;\nconst unsigned long debounceDelay = 50; // 50ms debounce time\n\n// Button state tracking\nint lastBtn1State = HIGH;\nint lastBtn2State = HIGH;\nint lastBtn3State = HIGH;\n\nvoid setup() {\n  // Initialize pushbuttons with internal pull-up resistors\n  pinMode(PIN_BTN1, INPUT_PULLUP);\n  pinMode(PIN_BTN2, INPUT_PULLUP);\n  pinMode(PIN_BTN3, INPUT_PULLUP);\n\n  // Initialize RGB LED pins as outputs\n  pinMode(PIN_RGB_R, OUTPUT);\n  pinMode(PIN_RGB_G, OUTPUT);\n  pinMode(PIN_RGB_B, OUTPUT);\n\n  // Initialize bar graph pins as outputs\n  for (int i = 0; i < 8; i++) {\n    pinMode(barPins[i], OUTPUT);\n    digitalWrite(barPins[i], LOW);\n  }\n\n  // Rule 1: Ensure RGB LED and Bar Graph are OFF at start\n  updateRGB();\n  updateBarGraph(0);\n}\n\nvoid loop() {\n  unsigned long currentTime = millis();\n\n  // Read button states (active LOW)\n  int reading1 = digitalRead(PIN_BTN1);\n  int reading2 = digitalRead(PIN_BTN2);\n  int reading3 = digitalRead(PIN_BTN3);\n\n  // --- Button 1 (Red) ---\n  if (reading1 != lastBtn1State) {\n    lastDebounceTime1 = currentTime;\n  }\n  if ((currentTime - lastDebounceTime1) > debounceDelay) {\n    // Detect falling edge (button press)\n    if (reading1 == LOW && lastBtn1State == HIGH) {\n      redIntensity += 32;\n      if (redIntensity > 255) {\n        redIntensity = 0;\n      }\n      activeColor = 1;\n      updateRGB();\n      updateBarGraph(redIntensity);\n    }\n  }\n  lastBtn1State = reading1;\n\n  // --- Button 2 (Green) ---\n  if (reading2 != lastBtn2State) {\n    lastDebounceTime2 = currentTime;\n  }\n  if ((currentTime - lastDebounceTime2) > debounceDelay) {\n    if (reading2 == LOW && lastBtn2State == HIGH) {\n      greenIntensity += 32;\n      if (greenIntensity > 255) {\n        greenIntensity = 0;\n      }\n      activeColor = 2;\n      updateRGB();\n      updateBarGraph(greenIntensity);\n    }\n  }\n  lastBtn2State = reading2;\n\n  // --- Button 3 (Blue) ---\n  if (reading3 != lastBtn3State) {\n    lastDebounceTime3 = currentTime;\n  }\n  if ((currentTime - lastDebounceTime3) > debounceDelay) {\n    if (reading3 == LOW && lastBtn3State == HIGH) {\n      blueIntensity += 32;\n      if (blueIntensity > 255) {\n        blueIntensity = 0;\n      }\n      activeColor = 3;\n      updateRGB();\n      updateBarGraph(blueIntensity);\n    }\n  }\n  lastBtn3State = reading3;\n}\n\n// Updates the RGB LED with current intensities\nvoid updateRGB() {\n  analogWrite(PIN_RGB_R, redIntensity);\n  analogWrite(PIN_RGB_G, greenIntensity);\n  analogWrite(PIN_RGB_B, blueIntensity);\n}\n\n// Updates the bar graph based on the given intensity (0 - 255)\n// 32 per LED -> 8 LEDs total (32*8 = 256, maps roughly to increments of 32)\nvoid updateBarGraph(int intensity) {\n  // Calculate how many LEDs should be lit (0 to 8)\n  int ledsToLight = intensity / 32;\n  \n  for (int i = 0; i < 8; i++) {\n    if (i < ledsToLight) {\n      digitalWrite(barPins[i], HIGH);\n    } else {\n      digitalWrite(barPins[i], LOW);\n    }\n  }\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 1516,
+ "output_tokens": 1248,
+ "thought_tokens": 0,
+ "llm_latency_s": 106.255,
+ "wall_s": 107.56,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true,
+ "hidden": {
+  "status": "fail",
+  "msg": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": true,
+    "checks": [
+     {
+      "t": 1.0,
+      "expect": {
+       "rgb1": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "bargraph1": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "observed": {
+       "t": 1.0,
+       "rgb1": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "bargraph1": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": false,
+    "checks": [
+     {
+      "t": 4.521,
+      "expect": {
+       "rgb1": [
+        0.878,
+        0.0,
+        0.0
+       ],
+       "bargraph1": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0
+       ]
+      },
+      "observed": {
+       "t": 4.521,
+       "rgb1": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "bargraph1": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "passed": false,
+      "failed": [
+       "rgb1",
+       "bargraph1"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": false,
+    "checks": [
+     {
+      "t": 10.442,
+      "expect": {
+       "rgb1": [
+        0.878,
+        0.878,
+        0.0
+       ],
+       "bargraph1": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0
+       ]
+      },
+      "observed": {
+       "t": 10.442,
+       "rgb1": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "bargraph1": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "passed": false,
+      "failed": [
+       "rgb1",
+       "bargraph1"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 4,
+    "passed": false,
+    "checks": [
+     {
+      "t": 16.913,
+      "expect": {
+       "rgb1": [
+        0.878,
+        0.878,
+        0.878
+       ],
+       "bargraph1": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0
+       ]
+      },
+      "observed": {
+       "t": 16.913,
+       "rgb1": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "bargraph1": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "passed": false,
+      "failed": [
+       "rgb1",
+       "bargraph1"
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

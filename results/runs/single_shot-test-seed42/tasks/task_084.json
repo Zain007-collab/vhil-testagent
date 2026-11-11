@@ -1,0 +1,172 @@
+{
+ "task_id": 84,
+ "status": "done",
+ "config": "single_shot",
+ "final_code": "// Pin Definitions based on Connections\nconst int PIN_BTN1 = 2;\nconst int PIN_BTN2 = 3;\n\nconst int PIN_RED = 4;\nconst int PIN_GREEN = 5;\nconst int PIN_BLUE = 6;\n\nconst int PIN_POT1 = A3;\nconst int PIN_POT2 = A4;\nconst int PIN_POT3 = A5;\n\n// System States\nint currentMode = 0; // 0: Off, 1: Mode 1 (Red), 2: Mode 2 (Green), 3: Mode 3 (Blue), 4: Mode 4 (RGB)\n\n// Debounce parameters\nunsigned long lastDebounceTime1 = 0;\nunsigned long lastDebounceTime2 = 0;\nconst unsigned long debounceDelay = 50; // 50ms debounce time\n\nint lastButtonState1 = HIGH;\nint lastButtonState2 = HIGH;\nint buttonState1 = HIGH;\nint buttonState2 = HIGH;\n\nvoid setup() {\n  // Initialize LED pins as outputs\n  pinMode(PIN_RED, OUTPUT);\n  pinMode(PIN_GREEN, OUTPUT);\n  pinMode(PIN_BLUE, OUTPUT);\n\n  // Initialize button pins with internal pull-up resistors\n  pinMode(PIN_BTN1, INPUT_PULLUP);\n  pinMode(PIN_BTN2, INPUT_PULLUP);\n\n  // Initialization Rule: RGB LED should be off upon powering on or resetting\n  turnOffLED();\n  currentMode = 0;\n}\n\nvoid loop() {\n  // Read potentiometer values (0 to 1023), mapped to PWM range (0 to 255)\n  int potVal1 = analogRead(PIN_POT1);\n  int potVal2 = analogRead(PIN_POT2);\n  int potVal3 = analogRead(PIN_POT3);\n\n  int redVal = map(potVal1, 0, 1023, 0, 255);\n  int greenVal = map(potVal2, 0, 1023, 0, 255);\n  int blueVal = map(potVal3, 0, 1023, 0, 255);\n\n  // Handle Button 1 with debouncing (Cycles through modes 1 to 4)\n  int reading1 = digitalRead(PIN_BTN1);\n  if (reading1 != lastButtonState1) {\n    lastDebounceTime1 = millis();\n  }\n\n  if ((millis() - lastDebounceTime1) > debounceDelay) {\n    if (reading1 != buttonState1) {\n      buttonState1 = reading1;\n      // Button press detected (LOW because of INPUT_PULLUP)\n      if (buttonState1 == LOW) {\n        currentMode++;\n        if (currentMode > 4) {\n          currentMode = 1; // Loop back to Mode 1\n        }\n      }\n    }\n  }\n  lastButtonState1 = reading1;\n\n  // Handle Button 2 with debouncing (Resets LED to off and mode to 1)\n  int reading2 = digitalRead(PIN_BTN2);\n  if (reading2 != lastButtonState2) {\n    lastDebounceTime2 = millis();\n  }\n\n  if ((millis() - lastDebounceTime2) > debounceDelay) {\n    if (reading2 != buttonState2) {\n      buttonState2 = reading2;\n      // Button press detected\n      if (buttonState2 == LOW) {\n        currentMode = 0; // Off\n      }\n    }\n  }\n  lastButtonState2 = reading2;\n\n  // Update Display based on current mode and potentiometer values\n  updateLED(currentMode, redVal, greenVal, blueVal);\n}\n\nvoid turnOffLED() {\n  analogWrite(PIN_RED, 0);\n  analogWrite(PIN_GREEN, 0);\n  analogWrite(PIN_BLUE, 0);\n}\n\nvoid updateLED(int mode, int r, int g, int b) {\n  switch (mode) {\n    case 0: // Off\n      turnOffLED();\n      break;\n    case 1: // Mode 1: Only red component active\n      analogWrite(PIN_RED, r);\n      analogWrite(PIN_GREEN, 0);\n      analogWrite(PIN_BLUE, 0);\n      break;\n    case 2: // Mode 2: Only green component active\n      analogWrite(PIN_RED, 0);\n      analogWrite(PIN_GREEN, g);\n      analogWrite(PIN_BLUE, 0);\n      break;\n    case 3: // Mode 3: Only blue component active\n      analogWrite(PIN_RED, 0);\n      analogWrite(PIN_GREEN, 0);\n      analogWrite(PIN_BLUE, b);\n      break;\n    case 4: // Mode 4: All three components active\n      analogWrite(PIN_RED, r);\n      analogWrite(PIN_GREEN, g);\n      analogWrite(PIN_BLUE, b);\n      break;\n    default:\n      turnOffLED();\n      break;\n  }\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 1364,
+ "output_tokens": 1195,
+ "thought_tokens": 0,
+ "llm_latency_s": 12.309,
+ "wall_s": 13.83,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true,
+ "hidden": {
+  "status": "fail",
+  "msg": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": false,
+    "checks": [
+     {
+      "t": 1.5,
+      "expect": {
+       "rgb1": [
+        1.0,
+        0.0,
+        0.0
+       ]
+      },
+      "observed": {
+       "t": 1.5,
+       "rgb1": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "passed": false,
+      "failed": [
+       "rgb1"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": false,
+    "checks": [
+     {
+      "t": 2.703,
+      "expect": {
+       "rgb1": [
+        0.0,
+        1.0,
+        0.0
+       ]
+      },
+      "observed": {
+       "t": 2.703,
+       "rgb1": [
+        1.0,
+        0.0,
+        0.0
+       ]
+      },
+      "passed": false,
+      "failed": [
+       "rgb1"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": false,
+    "checks": [
+     {
+      "t": 4.356,
+      "expect": {
+       "rgb1": [
+        0.0,
+        0.0,
+        1.0
+       ]
+      },
+      "observed": {
+       "t": 4.356,
+       "rgb1": [
+        0.0,
+        1.0,
+        0.0
+       ]
+      },
+      "passed": false,
+      "failed": [
+       "rgb1"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 4,
+    "passed": false,
+    "checks": [
+     {
+      "t": 6.009,
+      "expect": {
+       "rgb1": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      },
+      "observed": {
+       "t": 6.009,
+       "rgb1": [
+        0.0,
+        0.0,
+        1.0
+       ]
+      },
+      "passed": false,
+      "failed": [
+       "rgb1"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 5,
+    "passed": false,
+    "checks": [
+     {
+      "t": 7.762,
+      "expect": {
+       "rgb1": [
+        1.0,
+        0.0,
+        0.0
+       ]
+      },
+      "observed": {
+       "t": 7.762,
+       "rgb1": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "passed": false,
+      "failed": [
+       "rgb1"
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

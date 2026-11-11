@@ -1,0 +1,141 @@
+{
+ "task_id": 90,
+ "status": "done",
+ "config": "single_shot",
+ "final_code": "#include <Servo.h>\n\n// Define pins based on connections\nconst int led1Pin = 2;\nconst int led2Pin = 3;\nconst int led3Pin = 4;\nconst int servo1Pin = 5;\nconst int servo2Pin = 6;\n\nServo servo1;\nServo servo2;\n\nvoid setup() {\n  // Initialize LED pins as outputs\n  pinMode(led1Pin, OUTPUT);\n  pinMode(led2Pin, OUTPUT);\n  pinMode(led3Pin, OUTPUT);\n\n  // Initialize all LEDs to OFF\n  digitalWrite(led1Pin, LOW);\n  digitalWrite(led2Pin, LOW);\n  digitalWrite(led3Pin, LOW);\n\n  // Attach servos\n  servo1.attach(servo1Pin);\n  servo2.attach(servo2Pin);\n\n  // Initial positions: Servo1 at 0 degrees, Servo2 at 180 degrees\n  servo1.write(0);\n  servo2.write(180);\n}\n\nvoid loop() {\n  // --- Phase 1: Servo1 moves from 0 to 180 degrees (increment by 30 every 2 seconds) ---\n  digitalWrite(led1Pin, HIGH); // LED1 on while Servo1 is moving\n  digitalWrite(led2Pin, LOW);\n  digitalWrite(led3Pin, LOW);\n\n  // Start at 0, move in steps of 30 up to 180\n  for (int angle = 0; angle <= 180; angle += 30) {\n    servo1.write(angle);\n    delay(2000); // stay for 2 seconds\n  }\n  digitalWrite(led1Pin, LOW); // Servo1 finished moving\n\n  // --- Phase 2: Servo2 moves from 180 to 0 degrees (decrement by 30 every 2 seconds) ---\n  digitalWrite(led1Pin, LOW);\n  digitalWrite(led2Pin, HIGH); // LED2 on while Servo2 is moving\n  digitalWrite(led3Pin, LOW);\n\n  // Start at 180, move in steps of -30 down to 0\n  for (int angle = 180; angle >= 0; angle -= 30) {\n    servo2.write(angle);\n    delay(2000); // stay for 2 seconds\n  }\n  digitalWrite(led2Pin, LOW); // Servo2 finished moving\n\n  // --- Phase 3: Both servos at target positions, LED3 lights up for 2 seconds ---\n  digitalWrite(led1Pin, LOW);\n  digitalWrite(led2Pin, LOW);\n  digitalWrite(led3Pin, HIGH); // LED3 on when both reach target\n  delay(2000);\n  digitalWrite(led3Pin, LOW);\n\n  // --- Reset for next cycle ---\n  servo1.write(0);\n  servo2.write(180);\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 1065,
+ "output_tokens": 680,
+ "thought_tokens": 0,
+ "llm_latency_s": 9.715,
+ "wall_s": 11.71,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true,
+ "hidden": {
+  "status": "fail",
+  "msg": [
+   1,
+   1,
+   0,
+   0
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": true,
+    "checks": [
+     {
+      "t": 0.7,
+      "expect": {
+       "led1": "on",
+       "led2": "off",
+       "led3": "off",
+       "servo1": 0.0,
+       "servo2": 180.0
+      },
+      "observed": {
+       "t": 0.7,
+       "led1": 1.0,
+       "led2": 0.0,
+       "led3": 0.0,
+       "servo1": 0.0,
+       "servo2": 180.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": true,
+    "checks": [
+     {
+      "t": 9.0,
+      "expect": {
+       "led1": "on",
+       "led2": "off",
+       "led3": "off",
+       "servo1": 119.97,
+       "servo2": 180.0
+      },
+      "observed": {
+       "t": 9.0,
+       "led1": 1.0,
+       "led2": 0.0,
+       "led3": 0.0,
+       "servo1": 120.0,
+       "servo2": 180.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": false,
+    "checks": [
+     {
+      "t": 17.0,
+      "expect": {
+       "led1": "off",
+       "led2": "on",
+       "led3": "off",
+       "servo1": 180.0,
+       "servo2": 119.97
+      },
+      "observed": {
+       "t": 17.0,
+       "led1": 0.0,
+       "led2": 1.0,
+       "led3": 0.0,
+       "servo1": 180.0,
+       "servo2": 149.9
+      },
+      "passed": false,
+      "failed": [
+       "servo2"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 4,
+    "passed": false,
+    "checks": [
+     {
+      "t": 25.0,
+      "expect": {
+       "led1": "off",
+       "led2": "off",
+       "led3": "on",
+       "servo1": 180.0,
+       "servo2": 0.0
+      },
+      "observed": {
+       "t": 25.0,
+       "led1": 0.0,
+       "led2": 1.0,
+       "led3": 0.0,
+       "servo1": 180.0,
+       "servo2": 30.0
+      },
+      "passed": false,
+      "failed": [
+       "led2",
+       "led3",
+       "servo2"
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

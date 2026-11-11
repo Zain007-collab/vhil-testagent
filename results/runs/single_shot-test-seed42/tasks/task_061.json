@@ -1,0 +1,123 @@
+{
+ "task_id": 61,
+ "status": "done",
+ "config": "single_shot",
+ "final_code": "// Pin definitions based on the provided connections\nconst int pinRed = 2;       // mega:2 to rgb1:R (PWM)\nconst int pinGreen = 3;     // mega:3 to rgb1:G (PWM)\nconst int pinBlue = 4;      // mega:4 to rgb1:B (PWM)\n\nconst int pinDS = A0;       // mega:A0 to sr1:DS (Data)\nconst int pinSTCP = A1;     // mega:A1 to sr1:STCP (Latch)\nconst int pinSHCP = A2;     // mega:A2 to sr1:SHCP (Clock)\n\nconst int pinPot1 = A3;     // mega:A3 to pot1:SIG\nconst int pinPot2 = A4;     // mega:A4 to pot2:SIG\n\n// 7-segment bit patterns for digits 0-9 (Common Anode assumed based on connections to VCC through shift register)\n// Q0=A, Q1=B, Q2=C, Q3=D, Q4=E, Q5=F, Q6=G, Q7=DP\n// For a common anode display, a LOW (0) turns the segment ON, and HIGH (1) turns it OFF.\n// Let's verify standard segments mapping (A-G):\n// 0: A,B,C,D,E,F ON -> 0x03 (binary: 00000011 -> wait, let's map carefully)\n// If Q0-Q6 map to segments A-G:\nbyte digitPatterns[10] = {\n  0b11000000, // 0: A, B, C, D, E, F ON (G is Q6, DP is Q7) -> 0xC0 (depending on active level)\n  0b11111001, // 1: B, C ON\n  0b10100100, // 2: A, B, D, E, G ON\n  0b10110000, // 3: A, B, C, D, G ON\n  0b10011001, // 4: B, C, F, G ON\n  0b10010010, // 5: A, C, D, F, G ON\n  0b10000010, // 6: A, C, D, E, F, G ON\n  0b11111000, // 7: A, B, C ON\n  0b10000000, // 8: All segments ON\n  0b10010000  // 9: A, B, C, D, F, G ON\n};\n\n// Alternative bit patterns if segments are active HIGH (depends on 74HC595 sink/source capability, \n// usually shift registers source current so common anode requires inverted logic or common cathode requires direct logic).\n// Let's define active-low standard mapping for common anode:\n// Bits: [DP, G, F, E, D, C, B, A] -> [Q7, Q6, Q5, Q4, Q3, Q2, Q1, Q0]\n// 0: A,B,C,D,E,F ON -> Q0..Q5 LOW, Q6,Q7 HIGH -> 0b11000000\n// 1: B,C ON -> Q1,Q2 LOW -> 0b11111001\n// 2: A,B,G,E,D ON -> Q0,Q1,Q6,Q4,Q3 LOW -> 0b10100100\n// 3: A,B,G,C,D ON -> Q0,Q1,Q6,Q2,Q3 LOW -> 0b10110000\n// 4: F,G,B,C ON -> Q5,Q6,Q1,Q2 LOW -> 0b10011001\n// 5: A,F,G,C,D ON -> Q0,Q5,Q6,Q2,Q3 LOW -> 0b10010010\n// 6: A,F,E,D,C,G ON -> Q0,Q5,Q4,Q3,Q2,Q6 LOW -> 0b10000010\n// 7: A,B,C ON -> Q0,Q1,Q2 LOW -> 0b11111000\n// 8: All segments ON -> Q0..Q6 LOW -> 0b10000000\n// 9: A,B,C,D,F,G ON -> Q0,Q1,Q2,Q3,Q5,Q6 LOW -> 0b10010000\n\nvoid setup() {\n  // Initialize RGB LED pins as outputs\n  pinMode(pinRed, OUTPUT);\n  pinMode(pinGreen, OUTPUT);\n  pinMode(pinBlue, OUTPUT);\n\n  // Initialize Shift Register pins as outputs\n  pinMode(pinDS, OUTPUT);\n  pinMode(pinSTCP, OUTPUT);\n  pinMode(pinSHCP, OUTPUT);\n\n  // Initialize Potentiometer pins as inputs\n  pinMode(pinPot1, INPUT);\n  pinMode(pinPot2, INPUT);\n\n  // Initialization requirement: RGB LED off, 7-segment display shows \"0\"\n  analogWrite(pinRed, 0);\n  analogWrite(pinGreen, 0);\n  analogWrite(pinBlue, 0);\n  \n  updateShiftRegister(digitPatterns[0]);\n}\n\nvoid loop() {\n  // Read potentiometer values (0 to 1023)\n  int valPot1 = analogRead(pinPot1);\n  int valPot2 = analogRead(pinPot2);\n\n  // Map pot1 to Red and Green components (0 to 255)\n  int redValue = map(valPot1, 0, 1023, 0, 255);\n  int greenValue = map(valPot1, 0, 1023, 0, 255);\n\n  // Map pot2 to Blue component (0 to 255)\n  int blueValue = map(valPot2, 0, 1023, 0, 255);\n\n  // Write values to RGB LED\n  analogWrite(pinRed, redValue);\n  analogWrite(pinGreen, greenValue);\n  analogWrite(pinBlue, blueValue);\n\n  // Calculate average brightness and scale to 0-9\n  float avgBrightness = (redValue + greenValue + blueValue) / 3.0;\n  int displayNum = round(avgBrightness / 28.33);\n  \n  // Constrain displayNum to valid range [0, 9]\n  displayNum = constrain(displayNum, 0, 9);\n\n  // Update 7-segment display via shift register\n  updateShiftRegister(digitPatterns[displayNum]);\n\n  // Small delay for stability\n  delay(50);\n}\n\n// Function to shift out data to the 74HC595 shift register\nvoid updateShiftRegister(byte data) {\n  digitalWrite(pinSTCP, LOW);\n  shiftOut(pinDS, pinSHCP, MSBFIRST, data);\n  digitalWrite(pinSTCP, HIGH);\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 1552,
+ "output_tokens": 1750,
+ "thought_tokens": 0,
+ "llm_latency_s": 18.268,
+ "wall_s": 19.57,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true,
+ "hidden": {
+  "status": "pass",
+  "msg": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": true,
+    "checks": [
+     {
+      "t": 0.5,
+      "expect": {
+       "sevseg1": "0"
+      },
+      "observed": {
+       "t": 0.5,
+       "rgb1": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "sevseg1": "0"
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": true,
+    "checks": [
+     {
+      "t": 3.0,
+      "expect": {
+       "sevseg1": "0"
+      },
+      "observed": {
+       "t": 3.0,
+       "rgb1": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "sevseg1": "0"
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": true,
+    "checks": [
+     {
+      "t": 5.5,
+      "expect": {
+       "sevseg1": "0"
+      },
+      "observed": {
+       "t": 5.5,
+       "rgb1": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "sevseg1": "0"
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 4,
+    "passed": true,
+    "checks": [
+     {
+      "t": 8.0,
+      "expect": {
+       "sevseg1": "0"
+      },
+      "observed": {
+       "t": 8.0,
+       "rgb1": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "sevseg1": "0"
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   }
+  ]
+ }
+}

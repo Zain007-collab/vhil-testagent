@@ -1,0 +1,126 @@
+{
+ "task_id": 32,
+ "status": "done",
+ "config": "single_shot",
+ "final_code": "#include <Servo.h>\n\n// Define servo objects\nServo servo1;\nServo servo2;\n\n// Define pins based on the connection mapping\nconst int potPin = A3;\nconst int servo1Pin = 2;\nconst int servo2Pin = 3;\n\n// Array for LED bar graph anode pins (A1 to A10 connected to digital pins 4 to 13)\nconst int ledPins[10] = {4, 5, 6, 7, 8, 9, 10, 11, 12, 13};\n\nvoid setup() {\n  // Attach servos to their respective PWM pins\n  servo1.attach(servo1Pin);\n  servo2.attach(servo2Pin);\n\n  // Initialize LED pins as outputs\n  for (int i = 0; i < 10; i++) {\n    pinMode(ledPins[i], OUTPUT);\n    digitalWrite(ledPins[i], LOW); // Ensure all LEDs are off initially\n  }\n\n  // Set initial positions according to the rules (servo1 = 0\u00b0, servo2 = 180\u00b0)\n  servo1.write(0);\n  servo2.write(180);\n}\n\nvoid loop() {\n  // Read the slide potentiometer value (0 - 1023)\n  int potValue = analogRead(potPin);\n\n  // Map potentiometer value to servo1 angle (0\u00b0 to 180\u00b0)\n  int angle1 = map(potValue, 0, 1023, 0, 180);\n  \n  // Map potentiometer value to servo2 angle in the opposite direction (180\u00b0 to 0\u00b0)\n  int angle2 = map(potValue, 0, 1023, 180, 0);\n\n  // Write angles to the servos\n  servo1.write(angle1);\n  servo2.write(angle2);\n\n  // Map potentiometer value to the number of active LEDs (0 to 10)\n  int numActiveLEDs = map(potValue, 0, 1023, 0, 10);\n\n  // Control the LED bar graph sequentially\n  for (int i = 0; i < 10; i++) {\n    if (i < numActiveLEDs) {\n      digitalWrite(ledPins[i], HIGH); // Turn on LED\n    } else {\n      digitalWrite(ledPins[i], LOW);  // Turn off LED\n    }\n  }\n\n  // Small delay for stability and smooth operation\n  delay(15);\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 1454,
+ "output_tokens": 594,
+ "thought_tokens": 0,
+ "llm_latency_s": 55.343,
+ "wall_s": 56.65,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true,
+ "hidden": {
+  "status": "pass",
+  "msg": [
+   1,
+   1,
+   1
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": true,
+    "checks": [
+     {
+      "t": 0.5,
+      "expect": {
+       "servo1": 0.0,
+       "servo2": 180.0
+      },
+      "observed": {
+       "t": 0.5,
+       "servo1": 0.0,
+       "servo2": 180.0,
+       "bargraph1": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": true,
+    "checks": [
+     {
+      "t": 1.75,
+      "expect": {
+       "servo1": 180.0,
+       "servo2": 0.0
+      },
+      "observed": {
+       "t": 1.75,
+       "servo1": 180.0,
+       "servo2": 0.0,
+       "bargraph1": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": true,
+    "checks": [
+     {
+      "t": 3.25,
+      "expect": {
+       "servo1": 0.0,
+       "servo2": 180.0
+      },
+      "observed": {
+       "t": 3.25,
+       "servo1": 0.0,
+       "servo2": 180.0,
+       "bargraph1": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   }
+  ]
+ }
+}

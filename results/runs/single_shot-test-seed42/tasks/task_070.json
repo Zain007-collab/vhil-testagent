@@ -1,0 +1,128 @@
+{
+ "task_id": 70,
+ "status": "done",
+ "config": "single_shot",
+ "final_code": "#include <Servo.h>\n\n// Define component pins based on connections\nconst int btn1Pin = 2;\nconst int btn2Pin = 3;\nconst int btn3Pin = 4;\n\nconst int pot1Pin = A3;\nconst int pot2Pin = A4;\nconst int pot3Pin = A5;\n\nconst int servoPin = 5;\n\n// Create servo object\nServo servo1;\n\n// State variable to keep track of the active potentiometer\n// 0 = none/default, 1 = pot1, 2 = pot2, 3 = pot3\nint activePot = 0;\n\n// Variables for button debouncing\nunsigned long lastDebounceTime1 = 0;\nunsigned long lastDebounceTime2 = 0;\nunsigned long lastDebounceTime3 = 0;\nconst unsigned long debounceDelay = 50; // 50ms debounce time\n\n// Previous button states for edge detection\nint lastBtn1State = HIGH;\nint lastBtn2State = HIGH;\nint lastBtn3State = HIGH;\n\nvoid setup() {\n  // Initialize push buttons as inputs with internal pull-up resistors\n  pinMode(btn1Pin, INPUT_PULLUP);\n  pinMode(btn2Pin, INPUT_PULLUP);\n  pinMode(btn3Pin, INPUT_PULLUP);\n\n  // Attach the servo motor\n  servo1.attach(servoPin);\n\n  // Initialization: Upon powering on or resetting, the servo motor should be at 0 degrees\n  servo1.write(0);\n}\n\nvoid loop() {\n  unsigned long currentTime = millis();\n\n  // Read current states of buttons (active LOW)\n  int reading1 = digitalRead(btn1Pin);\n  int reading2 = digitalRead(btn2Pin);\n  int reading3 = digitalRead(btn3Pin);\n\n  // --- Button 1 Check ---\n  if (reading1 != lastBtn1State) {\n    lastDebounceTime1 = currentTime;\n  }\n  if ((currentTime - lastDebounceTime1) > debounceDelay) {\n    // If the button state has settled and it is pressed (LOW)\n    if (reading1 == LOW && lastBtn1State == HIGH) {\n      activePot = 1;\n    }\n  }\n  lastBtn1State = reading1;\n\n  // --- Button 2 Check ---\n  if (reading2 != lastBtn2State) {\n    lastDebounceTime2 = currentTime;\n  }\n  if ((currentTime - lastDebounceTime2) > debounceDelay) {\n    if (reading2 == LOW && lastBtn2State == HIGH) {\n      activePot = 2;\n    }\n  }\n  lastBtn2State = reading2;\n\n  // --- Button 3 Check ---\n  if (reading3 != lastBtn3State) {\n    lastDebounceTime3 = currentTime;\n  }\n  if ((currentTime - lastDebounceTime3) > debounceDelay) {\n    if (reading3 == LOW && lastBtn3State == HIGH) {\n      activePot = 3;\n    }\n  }\n  lastBtn3State = reading3;\n\n  // --- Servo Control based on Active Potentiometer ---\n  int potValue = 0;\n  int angle = 0;\n\n  if (activePot == 1) {\n    potValue = analogRead(pot1Pin);\n    angle = map(potValue, 0, 1023, 0, 180);\n    servo1.write(angle);\n  } else if (activePot == 2) {\n    potValue = analogRead(pot2Pin);\n    angle = map(potValue, 0, 1023, 0, 180);\n    servo1.write(angle);\n  } else if (activePot == 3) {\n    potValue = analogRead(pot3Pin);\n    angle = map(potValue, 0, 1023, 0, 180);\n    servo1.write(angle);\n  }\n\n  // Small delay for stability\n  delay(15);\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 1378,
+ "output_tokens": 938,
+ "thought_tokens": 0,
+ "llm_latency_s": 18.482,
+ "wall_s": 19.82,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true,
+ "hidden": {
+  "status": "fail",
+  "msg": [
+   0,
+   1,
+   0,
+   1,
+   0
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": false,
+    "checks": [
+     {
+      "t": 0.503,
+      "expect": {
+       "servo1": 180.0
+      },
+      "observed": {
+       "t": 0.503,
+       "servo1": 0.0
+      },
+      "passed": false,
+      "failed": [
+       "servo1"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": true,
+    "checks": [
+     {
+      "t": 1.806,
+      "expect": {
+       "servo1": 0.0
+      },
+      "observed": {
+       "t": 1.806,
+       "servo1": 0.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": false,
+    "checks": [
+     {
+      "t": 3.556,
+      "expect": {
+       "servo1": 180.0
+      },
+      "observed": {
+       "t": 3.556,
+       "servo1": 0.0
+      },
+      "passed": false,
+      "failed": [
+       "servo1"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 4,
+    "passed": true,
+    "checks": [
+     {
+      "t": 5.159,
+      "expect": {
+       "servo1": 0.0
+      },
+      "observed": {
+       "t": 5.159,
+       "servo1": 0.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 5,
+    "passed": false,
+    "checks": [
+     {
+      "t": 6.709,
+      "expect": {
+       "servo1": 180.0
+      },
+      "observed": {
+       "t": 6.709,
+       "servo1": 0.0
+      },
+      "passed": false,
+      "failed": [
+       "servo1"
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

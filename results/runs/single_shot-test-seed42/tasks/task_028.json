@@ -1,0 +1,229 @@
+{
+ "task_id": 28,
+ "status": "done",
+ "config": "single_shot",
+ "final_code": "#include <Servo.h>\n\n// Define Servo objects\nServo servo1;\nServo servo2;\nServo servo3;\n\n// Define LED bar graph anode pins (A1 to A10 based on connections)\nconst int ledPins[10] = {5, 6, 7, 8, 9, 10, 11, 12, 13, 44};\n\nvoid setup() {\n  // Attach servos to their respective digital PWM pins on Arduino Mega\n  servo1.attach(2);\n  servo2.attach(3);\n  servo3.attach(4);\n\n  // Initialize all LED pins as OUTPUT\n  for (int i = 0; i < 10; i++) {\n    pinMode(ledPins[i], OUTPUT);\n    digitalWrite(ledPins[i], LOW); // Ensure all LEDs start OFF\n  }\n\n  // Rule 1: All servos start at 0\u00b0 (neutral position)\n  servo1.write(0);\n  servo2.write(0);\n  servo3.write(0);\n  \n  // Allow time for servos to reach initial position\n  delay(1000);\n}\n\nvoid loop() {\n  // -------------------------------------------------------------\n  // Phase 1: Servo1 to 180\u00b0, First 3 LEDs (pins 5, 6, 7) ON\n  // -------------------------------------------------------------\n  servo1.write(180);\n  for (int i = 0; i < 3; i++) {\n    digitalWrite(ledPins[i], HIGH);\n  }\n  delay(2000); // Keep state for 2 seconds\n\n  // -------------------------------------------------------------\n  // Phase 2: Servo2 to 180\u00b0, Next 3 LEDs (pins 8, 9, 10 -> total 6) ON\n  // -------------------------------------------------------------\n  servo2.write(180);\n  for (int i = 3; i < 6; i++) {\n    digitalWrite(ledPins[i], HIGH);\n  }\n  delay(2000); // Keep state for 2 seconds\n\n  // -------------------------------------------------------------\n  // Phase 3: Servo3 to 180\u00b0, Final 4 LEDs (pins 11, 12, 13, 44 -> total 10) ON\n  // -------------------------------------------------------------\n  servo3.write(180);\n  for (int i = 6; i < 10; i++) {\n    digitalWrite(ledPins[i], HIGH);\n  }\n  delay(2000); // Keep state for 2 seconds\n\n  // -------------------------------------------------------------\n  // Reset: All servos to 0\u00b0, all LEDs OFF\n  // -------------------------------------------------------------\n  servo1.write(0);\n  servo2.write(0);\n  servo3.write(0);\n  \n  for (int i = 0; i < 10; i++) {\n    digitalWrite(ledPins[i], LOW);\n  }\n  \n  delay(2000); // Pause for 2 seconds before restarting the sequence\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 1426,
+ "output_tokens": 732,
+ "thought_tokens": 0,
+ "llm_latency_s": 2.783,
+ "wall_s": 3.92,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true,
+ "hidden": {
+  "status": "fail",
+  "msg": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": false,
+    "checks": [
+     {
+      "t": 2.5,
+      "expect": {
+       "servo1": 180.0,
+       "servo2": 180.0,
+       "servo3": 0.0,
+       "bargraph1": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "observed": {
+       "t": 2.5,
+       "servo1": 180.0,
+       "servo2": 0.0,
+       "servo3": 0.0,
+       "bargraph1": [
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "passed": false,
+      "failed": [
+       "servo2",
+       "bargraph1"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": false,
+    "checks": [
+     {
+      "t": 4.5,
+      "expect": {
+       "servo1": 180.0,
+       "servo2": 180.0,
+       "servo3": 180.0,
+       "bargraph1": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+       ]
+      },
+      "observed": {
+       "t": 4.5,
+       "servo1": 180.0,
+       "servo2": 180.0,
+       "servo3": 0.0,
+       "bargraph1": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "passed": false,
+      "failed": [
+       "servo3",
+       "bargraph1"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": false,
+    "checks": [
+     {
+      "t": 6.5,
+      "expect": {
+       "servo1": 0.0,
+       "servo2": 0.0,
+       "servo3": 0.0,
+       "bargraph1": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "observed": {
+       "t": 6.5,
+       "servo1": 180.0,
+       "servo2": 180.0,
+       "servo3": 180.0,
+       "bargraph1": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+       ]
+      },
+      "passed": false,
+      "failed": [
+       "servo1",
+       "servo2",
+       "servo3",
+       "bargraph1"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 4,
+    "passed": false,
+    "checks": [
+     {
+      "t": 8.5,
+      "expect": {
+       "servo1": 180.0,
+       "servo2": 0.0,
+       "servo3": 0.0,
+       "bargraph1": [
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "observed": {
+       "t": 8.5,
+       "servo1": 0.0,
+       "servo2": 0.0,
+       "servo3": 0.0,
+       "bargraph1": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "passed": false,
+      "failed": [
+       "servo1",
+       "bargraph1"
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

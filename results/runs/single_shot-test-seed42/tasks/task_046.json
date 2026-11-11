@@ -1,0 +1,126 @@
+{
+ "task_id": 46,
+ "status": "done",
+ "config": "single_shot",
+ "final_code": "#include <Servo.h>\n\n// Define pins based on the connection specifications\nconst int pinRed = 2;\nconst int pinGreen = 3;\nconst int pinBlue = 4;\n\nconst int pinServo1 = 5;\nconst int pinServo2 = 6;\nconst int pinServo3 = 7;\n\n// Create Servo objects\nServo servo1;\nServo servo2;\nServo servo3;\n\n// Helper function to set RGB LED color (assuming Common Cathode, HIGH for ON, LOW for OFF)\nvoid setColor(bool red, bool green, bool blue) {\n  digitalWrite(pinRed, red ? HIGH : LOW);\n  digitalWrite(pinGreen, green ? HIGH : LOW);\n  digitalWrite(pinBlue, blue ? HIGH : LOW);\n}\n\n// Helper function to constrain servo angles to standard 0-180 limits if needed, \n// though standard servos take 0-180. The prompt mentions angles up to 225\u00b0; \n// standard Servo library handles angles 0-180, so we constrain to 180 max where necessary.\nint safeAngle(int angle) {\n  if (angle > 180) return 180;\n  if (angle < 0) return 0;\n  return angle;\n}\n\nvoid setup() {\n  // Initialize RGB LED pins as outputs\n  pinMode(pinRed, OUTPUT);\n  pinMode(pinGreen, OUTPUT);\n  pinMode(pinBlue, OUTPUT);\n\n  // Attach servo motors to their respective PWM pins\n  servo1.attach(pinServo1);\n  servo2.attach(pinServo2);\n  servo3.attach(pinServo3);\n}\n\nvoid loop() {\n  // 1. Red: servo1 = 0\u00b0, servo2 = 90\u00b0, servo3 = 180\u00b0\n  setColor(true, false, false);\n  servo1.write(0);\n  servo2.write(90);\n  servo3.write(180);\n  delay(2000);\n\n  // 2. Green: servo1 = 90\u00b0, servo2 = 180\u00b0, servo3 = 0\u00b0\n  setColor(false, true, false);\n  servo1.write(90);\n  servo2.write(180);\n  servo3.write(0);\n  delay(2000);\n\n  // 3. Blue: servo1 = 180\u00b0, servo2 = 0\u00b0, servo3 = 90\u00b0\n  setColor(false, false, true);\n  servo1.write(180);\n  servo2.write(0);\n  servo3.write(90);\n  delay(2000);\n\n  // 4. Yellow (Red + Green): servo1 = 45\u00b0, servo2 = 135\u00b0, servo3 = 225\u00b0 (max 180\u00b0)\n  setColor(true, true, false);\n  servo1.write(45);\n  servo2.write(135);\n  servo3.write(safeAngle(225));\n  delay(2000);\n\n  // 5. Cyan (Green + Blue): servo1 = 135\u00b0, servo2 = 225\u00b0 (max 180\u00b0), servo3 = 45\u00b0\n  setColor(false, true, true);\n  servo1.write(135);\n  servo2.write(safeAngle(225));\n  servo3.write(45);\n  delay(2000);\n\n  // 6. Magenta (Red + Blue): servo1 = 225\u00b0 (max 180\u00b0), servo2 = 45\u00b0, servo3 = 135\u00b0\n  setColor(true, false, true);\n  servo1.write(safeAngle(225));\n  servo2.write(45);\n  servo3.write(135);\n  delay(2000);\n\n  // 7. White (Red + Green + Blue): servo1 = 0\u00b0, servo2 = 90\u00b0, servo3 = 180\u00b0\n  setColor(true, true, true);\n  servo1.write(0);\n  servo2.write(90);\n  servo3.write(180);\n  delay(2000);\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 1249,
+ "output_tokens": 1002,
+ "thought_tokens": 0,
+ "llm_latency_s": 26.522,
+ "wall_s": 27.84,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true,
+ "hidden": {
+  "status": "pass",
+  "msg": [
+   1,
+   1,
+   1
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": true,
+    "checks": [
+     {
+      "t": 2.3,
+      "expect": {
+       "rgb1": [
+        0.0,
+        1.0,
+        0.0
+       ],
+       "servo1": 90.0,
+       "servo2": 180.0,
+       "servo3": 0.0
+      },
+      "observed": {
+       "t": 2.3,
+       "rgb1": [
+        0.0,
+        1.0,
+        0.0
+       ],
+       "servo1": 90.0,
+       "servo2": 180.0,
+       "servo3": 0.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": true,
+    "checks": [
+     {
+      "t": 6.3,
+      "expect": {
+       "rgb1": [
+        1.0,
+        1.0,
+        0.0
+       ],
+       "servo1": 45.0,
+       "servo2": 135.0,
+       "servo3": 180.0
+      },
+      "observed": {
+       "t": 6.3,
+       "rgb1": [
+        1.0,
+        1.0,
+        0.0
+       ],
+       "servo1": 45.0,
+       "servo2": 135.0,
+       "servo3": 180.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": true,
+    "checks": [
+     {
+      "t": 10.3,
+      "expect": {
+       "rgb1": [
+        1.0,
+        0.0,
+        1.0
+       ],
+       "servo1": 180.0,
+       "servo2": 45.0,
+       "servo3": 135.0
+      },
+      "observed": {
+       "t": 10.3,
+       "rgb1": [
+        1.0,
+        0.0,
+        1.0
+       ],
+       "servo1": 180.0,
+       "servo2": 45.0,
+       "servo3": 135.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   }
+  ]
+ }
+}

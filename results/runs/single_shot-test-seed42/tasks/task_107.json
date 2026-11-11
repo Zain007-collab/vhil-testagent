@@ -1,0 +1,262 @@
+{
+ "task_id": 107,
+ "status": "done",
+ "config": "single_shot",
+ "final_code": "// Pin definitions based on the circuit connections\nconst int led1Pin = 2;   // Even parity LED\nconst int led2Pin = 3;   // Odd parity LED\n\n// Shift register pins connected to Arduino Mega\nconst int srDS = A0;     // Serial Data\nconst int srSTCP = A1;   // Latch / Store Clock\nconst int srSHCP = A2;   // Shift Clock\n\n// Bar graph pins connected to Arduino Mega (A1 to A10 correspond to pins 4 to 13)\nconst int barGraphStartPin = 4; \nconst int totalBarPins = 10;\n\n// Segment encoding for common anode 7-segment display via 74HC595 (Q0-Q6 -> A-G)\n// For a Common Anode display, a LOW (0) turns on the segment and a HIGH (1) turns it off.\n// Bits: [Not Used(7)][G(6)][F(5)][E(4)][D(3)][C(2)][B(1)][A(0)]\nconst byte digitSegments[10] = {\n  0b11000000, // 0: A, B, C, D, E, F ON (LOW)\n  0b11111001, // 1: B, C ON\n  0b10100100, // 2: A, B, D, E, G ON\n  0b10110000, // 3: A, B, C, D, G ON\n  0b10011001, // 4: B, C, F, G ON\n  0b10010010, // 5: A, C, D, F, G ON\n  0b10000010, // 6: A, C, D, E, F, G ON\n  0b11111000, // 7: A, B, C ON\n  0b10000000, // 8: All segments ON\n  0b10010000  // 9: A, B, C, D, F, G ON\n};\n\nvoid setup() {\n  // Initialize LED pins\n  pinMode(led1Pin, OUTPUT);\n  pinMode(led2Pin, OUTPUT);\n\n  // Initialize Shift Register control pins\n  pinMode(srDS, OUTPUT);\n  pinMode(srSTCP, OUTPUT);\n  pinMode(srSHCP, OUTPUT);\n\n  // Initialize Bar Graph pins as outputs\n  for (int i = 0; i < totalBarPins; i++) {\n    pinMode(barGraphStartPin + i, OUTPUT);\n  }\n\n  // Initial State: \n  // - 7-segment shows \"0\"\n  // - Bar graph fully off\n  // - Both LEDs off\n  updateDisplay(0);\n}\n\nvoid loop() {\n  // Cycle through numbers 0 to 9\n  for (int currentNum = 0; currentNum <= 9; currentNum++) {\n    updateDisplay(currentNum);\n    delay(2000); // Display each number for exactly 2 seconds\n  }\n}\n\n// Function to update all components simultaneously for the current number\nvoid updateDisplay(int num) {\n  // 1. Update 7-Segment Display using the shift register\n  digitalWrite(srSTCP, LOW);\n  shiftOut(srDS, srSHCP, MSBFIRST, digitSegments[num]);\n  digitalWrite(srSTCP, HIGH);\n\n  // 2. Update LED Bar Graph (light up segments equal to current number)\n  for (int i = 0; i < totalBarPins; i++) {\n    if (i < num) {\n      digitalWrite(barGraphStartPin + i, HIGH); // Turn on segment\n    } else {\n      digitalWrite(barGraphStartPin + i, LOW);  // Turn off segment\n    }\n  }\n\n  // 3. Update Parity LEDs\n  if (num % 2 == 0) {\n    // Even number\n    digitalWrite(led1Pin, HIGH); // led1 ON\n    digitalWrite(led2Pin, LOW);  // led2 OFF\n  } else {\n    // Odd number\n    digitalWrite(led1Pin, LOW);  // led1 OFF\n    digitalWrite(led2Pin, HIGH); // led2 ON\n  }\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 1834,
+ "output_tokens": 1024,
+ "thought_tokens": 0,
+ "llm_latency_s": 18.948,
+ "wall_s": 20.34,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true,
+ "hidden": {
+  "status": "pass",
+  "msg": [
+   1,
+   1,
+   1,
+   1,
+   1
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": true,
+    "checks": [
+     {
+      "t": 2.25,
+      "expect": {
+       "sevseg1": "1",
+       "bargraph1": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       "led1": "off",
+       "led2": "on"
+      },
+      "observed": {
+       "t": 2.25,
+       "led1": 0.0,
+       "led2": 1.0,
+       "sevseg1": "1",
+       "bargraph1": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": true,
+    "checks": [
+     {
+      "t": 5.8,
+      "expect": {
+       "sevseg1": "2",
+       "bargraph1": [
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       "led1": "on",
+       "led2": "off"
+      },
+      "observed": {
+       "t": 5.8,
+       "led1": 1.0,
+       "led2": 0.0,
+       "sevseg1": "2",
+       "bargraph1": [
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": true,
+    "checks": [
+     {
+      "t": 9.8,
+      "expect": {
+       "sevseg1": "4",
+       "bargraph1": [
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       "led1": "on",
+       "led2": "off"
+      },
+      "observed": {
+       "t": 9.8,
+       "led1": 1.0,
+       "led2": 0.0,
+       "sevseg1": "4",
+       "bargraph1": [
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 4,
+    "passed": true,
+    "checks": [
+     {
+      "t": 11.8,
+      "expect": {
+       "sevseg1": "5",
+       "bargraph1": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       "led1": "off",
+       "led2": "on"
+      },
+      "observed": {
+       "t": 11.8,
+       "led1": 0.0,
+       "led2": 1.0,
+       "sevseg1": "5",
+       "bargraph1": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 5,
+    "passed": true,
+    "checks": [
+     {
+      "t": 17.8,
+      "expect": {
+       "sevseg1": "8",
+       "bargraph1": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0
+       ],
+       "led1": "on",
+       "led2": "off"
+      },
+      "observed": {
+       "t": 17.8,
+       "led1": 1.0,
+       "led2": 0.0,
+       "sevseg1": "8",
+       "bargraph1": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   }
+  ]
+ }
+}

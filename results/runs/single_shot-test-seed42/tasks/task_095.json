@@ -1,0 +1,252 @@
+{
+ "task_id": 95,
+ "status": "done",
+ "config": "single_shot",
+ "final_code": "// Define pin mappings for LEDs and Bar Graph segments\nconst int led1Pin = 2;\nconst int led2Pin = 3;\n\n// Bar graph pins correspond to digital pins 4 through 13\nconst int barGraphStartPin = 4;\nconst int numSegments = 10;\n\nvoid setup() {\n  // Initialize individual LED pins as outputs\n  pinMode(led1Pin, OUTPUT);\n  pinMode(led2Pin, OUTPUT);\n\n  // Initialize bar graph pins as outputs\n  for (int i = 0; i < numSegments; i++) {\n    pinMode(barGraphStartPin + i, OUTPUT);\n  }\n\n  // Ensure all LEDs and bar graph segments are off initially\n  digitalWrite(led1Pin, LOW);\n  digitalWrite(led2Pin, LOW);\n  for (int i = 0; i < numSegments; i++) {\n    digitalWrite(barGraphStartPin + i, LOW);\n  }\n}\n\nvoid loop() {\n  // Loop through each segment of the bar graph (A1 to A10)\n  for (int i = 0; i < numSegments; i++) {\n    // Turn on the current bar graph segment\n    digitalWrite(barGraphStartPin + i, HIGH);\n\n    // Blink individual LEDs alternately every 2000ms step\n    if (i % 2 == 0) {\n      digitalWrite(led1Pin, HIGH);\n      digitalWrite(led2Pin, LOW);\n    } else {\n      digitalWrite(led1Pin, LOW);\n      digitalWrite(led2Pin, HIGH);\n    }\n\n    // Wait for 2000 milliseconds per segment\n    delay(2000);\n  }\n\n  // After all segments are lit, turn off all segments before restarting the animation\n  for (int i = 0; i < numSegments; i++) {\n    digitalWrite(barGraphStartPin + i, LOW);\n  }\n  \n  // Turn off individual LEDs as well during reset (optional, or let them continue blinking)\n  digitalWrite(led1Pin, LOW);\n  digitalWrite(led2Pin, LOW);\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 1169,
+ "output_tokens": 826,
+ "thought_tokens": 0,
+ "llm_latency_s": 90.858,
+ "wall_s": 92.26,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true,
+ "hidden": {
+  "status": "pass",
+  "msg": [
+   1,
+   1,
+   1,
+   1,
+   1
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": true,
+    "checks": [
+     {
+      "t": 2.25,
+      "expect": {
+       "led1": "off",
+       "led2": "on",
+       "bargraph1": [
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "observed": {
+       "t": 2.25,
+       "led1": 0.0,
+       "led2": 1.0,
+       "bargraph1": [
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": true,
+    "checks": [
+     {
+      "t": 4.25,
+      "expect": {
+       "led1": "on",
+       "led2": "off",
+       "bargraph1": [
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "observed": {
+       "t": 4.25,
+       "led1": 1.0,
+       "led2": 0.0,
+       "bargraph1": [
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": true,
+    "checks": [
+     {
+      "t": 6.25,
+      "expect": {
+       "led1": "off",
+       "led2": "on",
+       "bargraph1": [
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "observed": {
+       "t": 6.25,
+       "led1": 0.0,
+       "led2": 1.0,
+       "bargraph1": [
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 4,
+    "passed": true,
+    "checks": [
+     {
+      "t": 8.25,
+      "expect": {
+       "led1": "on",
+       "led2": "off",
+       "bargraph1": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "observed": {
+       "t": 8.25,
+       "led1": 1.0,
+       "led2": 0.0,
+       "bargraph1": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 5,
+    "passed": true,
+    "checks": [
+     {
+      "t": 10.25,
+      "expect": {
+       "led1": "off",
+       "led2": "on",
+       "bargraph1": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "observed": {
+       "t": 10.25,
+       "led1": 0.0,
+       "led2": 1.0,
+       "bargraph1": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,207 @@
+{
+ "task_id": 45,
+ "status": "done",
+ "config": "single_shot",
+ "final_code": "#include <Servo.h>\n\n// Define pins for RGB LED 1\nconst int rgb1_r = 2;\nconst int rgb1_g = 3;\nconst int rgb1_b = 4;\n\n// Define pins for RGB LED 2\nconst int rgb2_r = 5;\nconst int rgb2_g = 6;\nconst int rgb2_b = 7;\n\n// Define pins for RGB LED 3\nconst int rgb3_r = 8;\nconst int rgb3_g = 9;\nconst int rgb3_b = 10;\n\n// Define pins for Servos\nconst int servo1_pin = 11;\nconst int servo2_pin = 12;\nconst int servo3_pin = 13;\n\nServo servo1;\nServo servo2;\nServo servo3;\n\n// Helper function to set a single RGB LED color\nvoid setRGBColor(int rPin, int gPin, int bPin, bool red, bool green, bool blue) {\n  // Assuming common cathode (HIGH = ON, LOW = OFF)\n  digitalWrite(rPin, red ? HIGH : LOW);\n  digitalWrite(gPin, green ? HIGH : LOW);\n  digitalWrite(bPin, blue ? HIGH : LOW);\n}\n\n// Set all three RGB LEDs to the same color state\nvoid setAllRGB(bool red, bool green, bool blue) {\n  setRGBColor(rgb1_r, rgb1_g, rgb1_b, red, green, blue);\n  setRGBColor(rgb2_r, rgb2_g, rgb2_b, red, green, blue);\n  setRGBColor(rgb3_r, rgb3_g, rgb3_b, red, green, blue);\n}\n\n// Function to update color and servo positions based on sequence step\nvoid displayStep(bool r, bool g, bool b, int angle1, int angle2, int angle3) {\n  setAllRGB(r, g, b);\n  servo1.write(angle1);\n  servo2.write(angle2);\n  servo3.write(angle3);\n}\n\nvoid setup() {\n  // Initialize RGB LED pins as outputs\n  pinMode(rgb1_r, OUTPUT);\n  pinMode(rgb1_g, OUTPUT);\n  pinMode(rgb1_b, OUTPUT);\n  \n  pinMode(rgb2_r, OUTPUT);\n  pinMode(rgb2_g, OUTPUT);\n  pinMode(rgb2_b, OUTPUT);\n  \n  pinMode(rgb3_r, OUTPUT);\n  pinMode(rgb3_g, OUTPUT);\n  pinMode(rgb3_b, OUTPUT);\n\n  // Initialize Servos\n  servo1.attach(servo1_pin);\n  servo2.attach(servo2_pin);\n  servo3.attach(servo3_pin);\n\n  // Initialization requirement: All LEDs off, servos at 0 degrees\n  setAllRGB(false, false, false);\n  servo1.write(0);\n  servo2.write(0);\n  servo3.write(0);\n  \n  delay(1000); // Brief pause after reset before sequence starts\n}\n\nvoid loop() {\n  // 1. Red: Servo1 at 0\u00b0, Servo2 at 45\u00b0, Servo3 at 90\u00b0\n  displayStep(true, false, false, 0, 45, 90);\n  delay(2000);\n\n  // 2. Green: Servo1 at 45\u00b0, Servo2 at 90\u00b0, Servo3 at 135\u00b0\n  displayStep(false, true, false, 45, 90, 135);\n  delay(2000);\n\n  // 3. Blue: Servo1 at 90\u00b0, Servo2 at 135\u00b0, Servo3 at 180\u00b0\n  displayStep(false, false, true, 90, 135, 180);\n  delay(2000);\n\n  // 4. Yellow: Servo1 at 135\u00b0, Servo2 at 180\u00b0, Servo3 at 0\u00b0 (Yellow = Red + Green)\n  displayStep(true, true, false, 135, 180, 0);\n  delay(2000);\n\n  // 5. Cyan: Servo1 at 180\u00b0, Servo2 at 0\u00b0, Servo3 at 45\u00b0 (Cyan = Green + Blue)\n  displayStep(false, true, true, 180, 0, 45);\n  delay(2000);\n\n  // 6. Magenta: Servo1 at 0\u00b0, Servo2 at 45\u00b0, Servo3 at 90\u00b0 (Magenta = Red + Blue)\n  displayStep(true, false, true, 0, 45, 90);\n  delay(2000);\n\n  // 7. White: Servo1 at 90\u00b0, Servo2 at 135\u00b0, Servo3 at 180\u00b0 (White = Red + Green + Blue)\n  displayStep(true, true, true, 90, 135, 180);\n  delay(2000);\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 1272,
+ "output_tokens": 1205,
+ "thought_tokens": 0,
+ "llm_latency_s": 15.791,
+ "wall_s": 17.13,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true,
+ "hidden": {
+  "status": "fail",
+  "msg": [
+   0,
+   0,
+   0
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": false,
+    "checks": [
+     {
+      "t": 2.25,
+      "expect": {
+       "rgb1": [
+        0.0,
+        1.0,
+        0.0
+       ],
+       "rgb2": [
+        0.0,
+        1.0,
+        0.0
+       ],
+       "rgb3": [
+        0.0,
+        1.0,
+        0.0
+       ],
+       "servo1": 45.0,
+       "servo2": 90.0,
+       "servo3": 135.0
+      },
+      "observed": {
+       "t": 2.25,
+       "rgb1": [
+        1.0,
+        0.0,
+        0.0
+       ],
+       "rgb2": [
+        1.0,
+        0.0,
+        0.0
+       ],
+       "rgb3": [
+        1.0,
+        0.0,
+        0.0
+       ],
+       "servo1": 0.0,
+       "servo2": 45.0,
+       "servo3": 90.0
+      },
+      "passed": false,
+      "failed": [
+       "rgb1",
+       "rgb2",
+       "rgb3",
+       "servo1",
+       "servo2",
+       "servo3"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": false,
+    "checks": [
+     {
+      "t": 8.4,
+      "expect": {
+       "rgb1": [
+        0.0,
+        1.0,
+        1.0
+       ],
+       "rgb2": [
+        0.0,
+        1.0,
+        1.0
+       ],
+       "rgb3": [
+        0.0,
+        1.0,
+        1.0
+       ],
+       "servo1": 180.0,
+       "servo2": 0.0,
+       "servo3": 45.0
+      },
+      "observed": {
+       "t": 8.4,
+       "rgb1": [
+        1.0,
+        1.0,
+        0.0
+       ],
+       "rgb2": [
+        1.0,
+        1.0,
+        0.0
+       ],
+       "rgb3": [
+        1.0,
+        1.0,
+        0.0
+       ],
+       "servo1": 135.0,
+       "servo2": 180.0,
+       "servo3": 0.0
+      },
+      "passed": false,
+      "failed": [
+       "rgb1",
+       "rgb2",
+       "rgb3",
+       "servo1",
+       "servo2",
+       "servo3"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": false,
+    "checks": [
+     {
+      "t": 16.5,
+      "expect": {
+       "rgb1": [
+        0.0,
+        1.0,
+        0.0
+       ],
+       "rgb2": [
+        0.0,
+        1.0,
+        0.0
+       ],
+       "rgb3": [
+        0.0,
+        1.0,
+        0.0
+       ],
+       "servo1": 45.0,
+       "servo2": 90.0,
+       "servo3": 135.0
+      },
+      "observed": {
+       "t": 16.5,
+       "rgb1": [
+        1.0,
+        0.0,
+        0.0
+       ],
+       "rgb2": [
+        1.0,
+        0.0,
+        0.0
+       ],
+       "rgb3": [
+        1.0,
+        0.0,
+        0.0
+       ],
+       "servo1": 0.0,
+       "servo2": 45.0,
+       "servo3": 90.0
+      },
+      "passed": false,
+      "failed": [
+       "rgb1",
+       "rgb2",
+       "rgb3",
+       "servo1",
+       "servo2",
+       "servo3"
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

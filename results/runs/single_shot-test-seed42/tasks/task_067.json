@@ -1,0 +1,95 @@
+{
+ "task_id": 67,
+ "status": "done",
+ "config": "single_shot",
+ "final_code": "#include <Servo.h>\n\n// Define pin connections based on the wiring specification\nconst int btnPin = 2;\nconst int servo1Pin = 3;\nconst int servo2Pin = 4;\n\n// Create Servo objects\nServo servo1;\nServo servo2;\n\n// State tracking variables\nbool servoState = false; // false: servo1 = 0\u00b0, servo2 = 180\u00b0 ; true: servo1 = 180\u00b0, servo2 = 0\u00b0\n\n// Debounce variables\nint lastButtonState = HIGH;\nint buttonState = HIGH;\nunsigned long lastDebounceTime = 0;\nunsigned long debounceDelay = 50; // 50ms debounce time\n\nvoid setup() {\n  // Configure button pin with internal pull-up resistor\n  pinMode(btnPin, INPUT_PULLUP);\n\n  // Attach servos to their respective PWM pins\n  servo1.attach(servo1Pin);\n  servo2.attach(servo2Pin);\n\n  // Initialization: Both servos set to 0\u00b0 upon powering on or resetting\n  // Note: The prompt requires \"Initialization: Upon powering on or resetting, both servos (servo1, servo2) should be set to 0\u00b0.\"\n  // Wait, the prompt also mentions: \"servo1 should move to 180\u00b0 and servo2 to 0\u00b0, and vice versa on the next press\"\n  // Let's set both to 0\u00b0 as explicitly requested in Initialization.\n  servo1.write(0);\n  servo2.write(0);\n  servoState = false; // Reset state tracking\n}\n\nvoid loop() {\n  // Read the state of the switch/button\n  int reading = digitalRead(btnPin);\n\n  // Check if the button state has changed (due to noise or press)\n  if (reading != lastButtonState) {\n    lastDebounceTime = millis();\n  }\n\n  if ((millis() - lastDebounceTime) > debounceDelay) {\n    // Whatever the reading is at, it's been there longer than the debounce\n    // delay, so take it as the actual current state:\n    if (reading != buttonState) {\n      buttonState = reading;\n\n      // Only toggle if the new button state is LOW (button pressed)\n      if (buttonState == LOW) {\n        servoState = !servoState; // Toggle state\n\n        if (servoState) {\n          servo1.write(180);\n          servo2.write(0);\n        } else {\n          servo1.write(0);\n          servo2.write(180);\n        }\n      }\n    }\n  }\n\n  // Save the reading. Next time through the loop, it'll be the lastButtonState:\n  lastButtonState = reading;\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 994,
+ "output_tokens": 627,
+ "thought_tokens": 0,
+ "llm_latency_s": 86.617,
+ "wall_s": 87.97,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true,
+ "hidden": {
+  "status": "fail",
+  "msg": [
+   0,
+   0,
+   1
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": false,
+    "checks": [
+     {
+      "t": 0.5,
+      "expect": {
+       "servo1": 0.0,
+       "servo2": 180.0
+      },
+      "observed": {
+       "t": 0.5,
+       "servo1": 0.0,
+       "servo2": 0.0
+      },
+      "passed": false,
+      "failed": [
+       "servo2"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": false,
+    "checks": [
+     {
+      "t": 1.653,
+      "expect": {
+       "servo1": 0.0,
+       "servo2": 180.0
+      },
+      "observed": {
+       "t": 1.653,
+       "servo1": 180.0,
+       "servo2": 0.0
+      },
+      "passed": false,
+      "failed": [
+       "servo1",
+       "servo2"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": true,
+    "checks": [
+     {
+      "t": 3.806,
+      "expect": {
+       "servo1": 0.0,
+       "servo2": 180.0
+      },
+      "observed": {
+       "t": 3.806,
+       "servo1": 0.0,
+       "servo2": 180.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   }
+  ]
+ }
+}

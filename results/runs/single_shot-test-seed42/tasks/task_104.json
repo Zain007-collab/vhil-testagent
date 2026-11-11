@@ -1,0 +1,127 @@
+{
+ "task_id": 104,
+ "status": "done",
+ "config": "single_shot",
+ "final_code": "// Pin definitions based on the provided connections\nconst int led1Pin = 2; // PWM pin for led1\nconst int led2Pin = 3; // PWM pin for led2\n\nconst int srDataPin = A0;   // DS for sr1\nconst int srLatchPin = A1;  // STCP for sr1 and sr2\nconst int srClockPin = A2;  // SHCP for sr1 and sr2\n\nconst int pot1Pin = A3;     // pot1 brightness control for led1\nconst int pot2Pin = A4;     // pot2 brightness control for led2\nconst int pot3Pin = A5;     // pot3 number control (0-99)\n\n// Segment encoding for common anode 7-segment display (0 = Segment ON, 1 = Segment OFF)\n// Order of bits: Q7(DP), Q6(G), Q5(F), Q4(E), Q3(D), Q2(C), Q1(B), Q0(A)\nconst byte digitTable[10] = {\n  0b11000000, // 0: A, B, C, D, E, F ON (G, DP OFF)\n  0b11111001, // 1: B, C ON\n  0b10100100, // 2: A, B, D, E, G ON\n  0b10110000, // 3: A, B, C, D, G ON\n  0b10011001, // 4: B, C, F, G ON\n  0b10010010, // 5: A, C, D, F, G ON\n  0b10000010, // 6: A, C, D, E, F, G ON\n  0b11111000, // 7: A, B, C ON\n  0b10000000, // 8: All segments ON except DP\n  0b10010000  // 9: A, B, C, D, F, G ON\n};\n\nvoid setup() {\n  // Initialize LED pins as outputs\n  pinMode(led1Pin, OUTPUT);\n  pinMode(led2Pin, OUTPUT);\n\n  // Initialize shift register control pins as outputs\n  pinMode(srDataPin, OUTPUT);\n  pinMode(srLatchPin, OUTPUT);\n  pinMode(srClockPin, OUTPUT);\n\n  // Initialize potentiometer pins as inputs\n  pinMode(pot1Pin, INPUT);\n  pinMode(pot2Pin, INPUT);\n  pinMode(pot3Pin, INPUT);\n\n  // Initial state: Display \"00\" and LEDs off\n  updateDisplay(0, 0);\n  analogWrite(led1Pin, 0);\n  analogWrite(led2Pin, 0);\n}\n\nvoid loop() {\n  // Read potentiometer values (0 to 1023)\n  int pot1Val = analogRead(pot1Pin);\n  int pot2Val = analogRead(pot2Pin);\n  int pot3Val = analogRead(pot3Pin);\n\n  // 1. Map pot1 and pot2 to PWM range (0-255) for LED brightness\n  int brightness1 = map(pot1Val, 0, 1023, 0, 255);\n  int brightness2 = map(pot2Val, 0, 1023, 0, 255);\n\n  // 2. Map pot3 to range (0-99) for the 7-segment displays\n  int displayedNumber = map(pot3Val, 0, 1023, 0, 99);\n\n  // Extract tens and units digits\n  int tens = displayedNumber / 10;\n  int units = displayedNumber % 10;\n\n  // Update 7-segment displays via shift registers\n  updateDisplay(tens, units);\n\n  // 3. LED Indication based on even or odd displayed number\n  if (displayedNumber % 2 == 0) {\n    // Even: led1 on (using pot1 brightness), led2 off\n    analogWrite(led1Pin, brightness1);\n    analogWrite(led2Pin, 0);\n  } else {\n    // Odd: led1 off, led2 on (using pot2 brightness)\n    analogWrite(led1Pin, 0);\n    analogWrite(led2Pin, brightness2);\n  }\n\n  // Small delay for stability\n  delay(50);\n}\n\n// Function to shift out data for both digits to the daisy-chained 74HC595 shift registers\nvoid updateDisplay(int tensDigit, int unitsDigit) {\n  byte data1 = digitTable[tensDigit];\n  byte data2 = digitTable[unitsDigit];\n\n  // Prepare to send data (Latch LOW)\n  digitalWrite(srLatchPin, LOW);\n\n  // Since sr2 is connected to the serial-out (Q7S) of sr1:\n  // We shift out sr2's data first (units), then sr1's data (tens).\n  shiftOut(srDataPin, srClockPin, MSBFIRST, data2);\n  shiftOut(srDataPin, srClockPin, MSBFIRST, data1);\n\n  // Latch HIGH to update the outputs simultaneously\n  digitalWrite(srLatchPin, HIGH);\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 1947,
+ "output_tokens": 1259,
+ "thought_tokens": 0,
+ "llm_latency_s": 4.189,
+ "wall_s": 5.56,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true,
+ "hidden": {
+  "status": "pass",
+  "msg": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": true,
+    "checks": [
+     {
+      "t": 0.5,
+      "expect": {
+       "led1": "off",
+       "led2": "off",
+       "sevseg1": "0",
+       "sevseg2": "0"
+      },
+      "observed": {
+       "t": 0.5,
+       "led1": 0.0,
+       "led2": 0.0,
+       "sevseg1": "0",
+       "sevseg2": "0"
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": true,
+    "checks": [
+     {
+      "t": 3.0,
+      "expect": {
+       "led1": "on",
+       "led2": "off",
+       "sevseg1": "0",
+       "sevseg2": "0"
+      },
+      "observed": {
+       "t": 3.0,
+       "led1": 1.0,
+       "led2": 0.0,
+       "sevseg1": "0",
+       "sevseg2": "0"
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": true,
+    "checks": [
+     {
+      "t": 5.5,
+      "expect": {
+       "led1": "off",
+       "led2": "off",
+       "sevseg1": "9",
+       "sevseg2": "9"
+      },
+      "observed": {
+       "t": 5.5,
+       "led1": 0.0,
+       "led2": 0.0,
+       "sevseg1": "9",
+       "sevseg2": "9"
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 4,
+    "passed": true,
+    "checks": [
+     {
+      "t": 8.0,
+      "expect": {
+       "led1": "off",
+       "led2": "on",
+       "sevseg1": "9",
+       "sevseg2": "9"
+      },
+      "observed": {
+       "t": 8.0,
+       "led1": 0.0,
+       "led2": 1.0,
+       "sevseg1": "9",
+       "sevseg2": "9"
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   }
+  ]
+ }
+}

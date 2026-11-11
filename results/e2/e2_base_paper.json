@@ -1,0 +1,104 @@
+{
+ "description": "E2: the base paper's approach on our test split.\n\nFor each model released by the base paper (single-shot, base prompt, greedy),\nreports (a) pass@1 on our 100 test tasks from the paper's own Wokwi verdicts\n(taken, not reproduced) and (b) pass@1 when the same released programs are\nre-scored by our calibrated vHIL evaluator, with task-level agreement and\nCohen's kappa. The re-scoring is in-sample for the evaluator (these programs\nwere used to calibrate it); the leave-one-model-out agreement in\nresults/evaluator_agreement.json is the out-of-sample estimate.\n",
+ "rows": [
+  {
+   "model": "DeepSeek-R1-Distill-Llama-70B",
+   "paper_table4_all126": 35.7,
+   "released_tasks_in_test_split": 97,
+   "wokwi_pass_at_1_test": 35.0,
+   "vhil_pass_at_1_test": 36.0,
+   "task_agreement": 0.928,
+   "cohen_kappa": 0.845
+  },
+  {
+   "model": "DeepSeek-R1-Distill-Qwen-32B",
+   "paper_table4_all126": 27.0,
+   "released_tasks_in_test_split": 80,
+   "wokwi_pass_at_1_test": 30.0,
+   "vhil_pass_at_1_test": 32.0,
+   "task_agreement": 0.9,
+   "cohen_kappa": 0.789
+  },
+  {
+   "model": "Llama-3.3-70B-Instruct",
+   "paper_table4_all126": 32.5,
+   "released_tasks_in_test_split": 100,
+   "wokwi_pass_at_1_test": 33.0,
+   "vhil_pass_at_1_test": 31.0,
+   "task_agreement": 0.94,
+   "cohen_kappa": 0.862
+  },
+  {
+   "model": "QwQ-32B",
+   "paper_table4_all126": 39.7,
+   "released_tasks_in_test_split": 93,
+   "wokwi_pass_at_1_test": 40.0,
+   "vhil_pass_at_1_test": 43.0,
+   "task_agreement": 0.903,
+   "cohen_kappa": 0.804
+  },
+  {
+   "model": "Qwen2.5-32B-Instruct",
+   "paper_table4_all126": 25.4,
+   "released_tasks_in_test_split": 85,
+   "wokwi_pass_at_1_test": 28.0,
+   "vhil_pass_at_1_test": 34.0,
+   "task_agreement": 0.906,
+   "cohen_kappa": 0.798
+  },
+  {
+   "model": "R1-retrieval",
+   "paper_table4_all126": 65.1,
+   "released_tasks_in_test_split": 100,
+   "wokwi_pass_at_1_test": 65.0,
+   "vhil_pass_at_1_test": 63.0,
+   "task_agreement": 0.86,
+   "cohen_kappa": 0.696
+  },
+  {
+   "model": "claude-3.7-sonnet",
+   "paper_table4_all126": 48.4,
+   "released_tasks_in_test_split": 99,
+   "wokwi_pass_at_1_test": 50.0,
+   "vhil_pass_at_1_test": 49.0,
+   "task_agreement": 0.848,
+   "cohen_kappa": 0.697
+  },
+  {
+   "model": "deepseek-chat",
+   "paper_table4_all126": 37.3,
+   "released_tasks_in_test_split": 99,
+   "wokwi_pass_at_1_test": 38.0,
+   "vhil_pass_at_1_test": 38.0,
+   "task_agreement": 0.899,
+   "cohen_kappa": 0.786
+  },
+  {
+   "model": "deepseek-reasoner",
+   "paper_table4_all126": 55.6,
+   "released_tasks_in_test_split": 97,
+   "wokwi_pass_at_1_test": 58.0,
+   "vhil_pass_at_1_test": 53.0,
+   "task_agreement": 0.825,
+   "cohen_kappa": 0.643
+  },
+  {
+   "model": "o3-mini",
+   "paper_table4_all126": 47.6,
+   "released_tasks_in_test_split": 97,
+   "wokwi_pass_at_1_test": 44.0,
+   "vhil_pass_at_1_test": 47.0,
+   "task_agreement": 0.845,
+   "cohen_kappa": 0.69
+  },
+  {
+   "model": "starcoder2-15b",
+   "paper_table4_all126": 11.1,
+   "released_tasks_in_test_split": 55,
+   "wokwi_pass_at_1_test": 10.0,
+   "vhil_pass_at_1_test": 14.0,
+   "task_agreement": 0.927,
+   "cohen_kappa": 0.788
+  }
+ ]
+}

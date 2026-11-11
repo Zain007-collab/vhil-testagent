@@ -1,0 +1,103 @@
+{
+ "task_id": 120,
+ "status": "done",
+ "config": "single_shot",
+ "final_code": "const int ledPin = 2;       // led1:A connected to mega:2 (PWM capable)\nconst int btn1Pin = 3;      // btn1:1.l connected to mega:3\nconst int btn2Pin = 4;      // btn2:1.l connected to mega:4\nconst int pot1Pin = A3;     // pot1:SIG connected to mega:A3\nconst int pot2Pin = A4;     // pot2:SIG connected to mega:A4\nconst int pot3Pin = A5;     // pot3:SIG connected to mega:A5\n\n// Modes\nenum Mode { MANUAL, AUTO };\nMode currentMode = MANUAL;\n\n// Timing variables\nunsigned long lastDebounceTimeBtn1 = 0;\nunsigned long lastDebounceTimeBtn2 = 0;\nconst unsigned long debounceDelay = 150; // 150 ms debounce delay\n\nunsigned long lastModeSwitchTime = 0;\nconst unsigned long minModeDuration = 2000; // 2 seconds persistence\n\n// Auto mode animation variables\nunsigned long autoStartTime = 0;\nconst unsigned long autoCycleDuration = 2000; // 2 seconds per fade direction\nbool fadingUp = true;\n\nvoid setup() {\n  pinMode(ledPin, OUTPUT);\n  pinMode(btn1Pin, INPUT_PULLUP);\n  pinMode(btn2Pin, INPUT_PULLUP);\n\n  // Initialization: LED off, Manual Mode\n  analogWrite(ledPin, 0);\n  currentMode = MANUAL;\n  lastModeSwitchTime = millis();\n}\n\nvoid loop() {\n  unsigned long currentMillis = millis();\n\n  // Read buttons (active LOW)\n  bool btn1Reading = (digitalRead(btn1Pin) == LOW);\n  bool btn2Reading = (digitalRead(btn2Pin) == LOW);\n\n  // Check btn1 for switching to AUTO mode (only if in MANUAL and persistence met)\n  if (currentMode == MANUAL) {\n    static bool lastBtn1State = HIGH;\n    if (btn1Reading != lastBtn1State) {\n      lastDebounceTimeBtn1 = currentMillis;\n    }\n    if ((currentMillis - lastDebounceTimeBtn1) > debounceDelay) {\n      // If button is confirmed pressed and minimum time in current mode has elapsed\n      if (btn1Reading && (currentMillis - lastModeSwitchTime >= minModeDuration)) {\n        currentMode = AUTO;\n        lastModeSwitchTime = currentMillis;\n        autoStartTime = currentMillis;\n        fadingUp = true;\n      }\n    }\n    lastBtn1State = btn1Reading;\n  }\n\n  // Check btn2 for switching to MANUAL mode (only if in AUTO and persistence met)\n  if (currentMode == AUTO) {\n    static bool lastBtn2State = HIGH;\n    if (btn2Reading != lastBtn2State) {\n      lastDebounceTimeBtn2 = currentMillis;\n    }\n    if ((currentMillis - lastDebounceTimeBtn2) > debounceDelay) {\n      // If button is confirmed pressed and minimum time in current mode has elapsed\n      if (btn2Reading && (currentMillis - lastModeSwitchTime >= minModeDuration)) {\n        currentMode = MANUAL;\n        lastModeSwitchTime = currentMillis;\n      }\n    }\n    lastBtn2State = btn2Reading;\n  }\n\n  // Mode execution\n  if (currentMode == MANUAL) {\n    // Manual Mode: brightness controlled by pot1 (0 to 1023 mapped to 0 to 255)\n    int pot1Val = analogRead(pot1Pin);\n    int brightness = map(pot1Val, 0, 1023, 0, 255);\n    analogWrite(ledPin, brightness);\n  } \n  else {\n    // Auto Mode: brightness cycles between min (pot2) and max (pot3)\n    int pot2Val = analogRead(pot2Pin);\n    int pot3Val = analogRead(pot3Pin);\n    \n    int minBrightness = map(pot2Val, 0, 1023, 0, 255);\n    int maxBrightness = map(pot3Val, 0, 1023, 0, 255);\n\n    // Ensure min is less than or equal to max\n    if (minBrightness > maxBrightness) {\n      int temp = minBrightness;\n      minBrightness = maxBrightness;\n      maxBrightness = temp;\n    }\n\n    // Calculate progress in the 2-second cycle\n    unsigned long elapsedAutoTime = (currentMillis - autoStartTime) % (autoCycleDuration * 2);\n    int currentLedBrightness = 0;\n\n    if (elapsedAutoTime < autoCycleDuration) {\n      // Fading up from min to max\n      currentLedBrightness = map(elapsedAutoTime, 0, autoCycleDuration, minBrightness, maxBrightness);\n    } else {\n      // Fading down from max to min\n      unsigned long downTime = elapsedAutoTime - autoCycleDuration;\n      currentLedBrightness = map(downTime, 0, autoCycleDuration, maxBrightness, minBrightness);\n    }\n\n    analogWrite(ledPin, currentLedBrightness);\n  }\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 1484,
+ "output_tokens": 1197,
+ "thought_tokens": 0,
+ "llm_latency_s": 12.474,
+ "wall_s": 14.19,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true,
+ "hidden": {
+  "status": "pass",
+  "msg": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": true,
+    "checks": [
+     {
+      "t": 0.5,
+      "expect": {
+       "led1": "off"
+      },
+      "observed": {
+       "t": 0.5,
+       "led1": 0.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": true,
+    "checks": [
+     {
+      "t": 3.0,
+      "expect": {
+       "led1": "on"
+      },
+      "observed": {
+       "t": 3.0,
+       "led1": 1.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": true,
+    "checks": [
+     {
+      "t": 5.653,
+      "expect": {
+       "led1": "on"
+      },
+      "observed": {
+       "t": 5.653,
+       "led1": 1.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 4,
+    "passed": true,
+    "checks": [
+     {
+      "t": 8.306,
+      "expect": {
+       "led1": "off"
+      },
+      "observed": {
+       "t": 8.306,
+       "led1": 0.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   }
+  ]
+ }
+}

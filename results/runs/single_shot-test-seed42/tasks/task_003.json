@@ -1,0 +1,139 @@
+{
+ "task_id": 3,
+ "status": "done",
+ "config": "single_shot",
+ "final_code": "// Pin definitions\nconst int pinRed = 2;\nconst int pinGreen = 3;\nconst int pinBlue = 4;\n\nconst int pinK1 = 5; // Hold Mode\nconst int pinK2 = 6; // Resume Cycling Mode\nconst int pinK3 = 7; // Off Mode\n\n// System States\nenum State {\n  MODE_CYCLING,\n  MODE_HOLD,\n  MODE_OFF\n};\n\nState currentState = MODE_CYCLING;\nState previousStateBeforeOff = MODE_CYCLING; // To remember state if needed, or resume cycling\n\n// Color index for cycling: 0 = Red, 1 = Green, 2 = Blue\nint currentColorIndex = 0; \nunsigned long lastColorChangeTime = 0;\nconst unsigned long colorDuration = 2000; // 2 seconds per color\n\n// Debounce variables\nunsigned long lastDebounceTimeK1 = 0;\nunsigned long lastDebounceTimeK2 = 0;\nunsigned long lastDebounceTimeK3 = 0;\nconst unsigned long debounceDelay = 50; // 50ms debounce\n\nbool lastButtonStateK1 = HIGH;\nbool lastButtonStateK2 = HIGH;\nbool lastButtonStateK3 = HIGH;\n\nvoid setup() {\n  // Initialize RGB LED pins as outputs\n  pinMode(pinRed, OUTPUT);\n  pinMode(pinGreen, OUTPUT);\n  pinMode(pinBlue, OUTPUT);\n\n  // Initialize button pins with internal pull-up resistors\n  pinMode(pinK1, INPUT_PULLUP);\n  pinMode(pinK2, INPUT_PULLUP);\n  pinMode(pinK3, INPUT_PULLUP);\n\n  // Initial state setup\n  setColor(currentColorIndex);\n  lastColorChangeTime = millis();\n}\n\nvoid loop() {\n  handleButtons();\n  updateLEDBehavior();\n}\n\nvoid handleButtons() {\n  unsigned long currentMillis = millis();\n\n  // Read current states of buttons (active LOW)\n  bool readingK1 = digitalRead(pinK1);\n  bool readingK2 = digitalRead(pinK2);\n  bool readingK3 = digitalRead(pinK3);\n\n  // --- Button K1: Hold Mode ---\n  if (readingK1 != lastButtonStateK1) {\n    lastDebounceTimeK1 = currentMillis;\n  }\n  if ((currentMillis - lastDebounceTimeK1) > debounceDelay) {\n    if (readingK1 == LOW && lastButtonStateK1 == HIGH) {\n      // Button K1 pressed\n      if (currentState == MODE_CYCLING) {\n        currentState = MODE_HOLD;\n      }\n    }\n  }\n  lastButtonStateK1 = readingK1;\n\n  // --- Button K2: Resume Cycling Mode ---\n  if (readingK2 != lastButtonStateK2) {\n    lastDebounceTimeK2 = currentMillis;\n  }\n  if ((currentMillis - lastDebounceTimeK2) > debounceDelay) {\n    if (readingK2 == LOW && lastButtonStateK2 == HIGH) {\n      // Button K2 pressed\n      if (currentState == MODE_HOLD || currentState == MODE_OFF) {\n        currentState = MODE_CYCLING;\n        lastColorChangeTime = millis(); // Reset timer to start fresh on current color\n      }\n    }\n  }\n  lastButtonStateK2 = readingK2;\n\n  // --- Button K3: Off Mode ---\n  if (readingK3 != lastButtonStateK3) {\n    lastDebounceTimeK3 = currentMillis;\n  }\n  if ((currentMillis - lastDebounceTimeK3) > debounceDelay) {\n    if (readingK3 == LOW && lastButtonStateK3 == HIGH) {\n      // Button K3 pressed\n      currentState = MODE_OFF;\n    }\n  }\n  lastButtonStateK3 = readingK3;\n}\n\nvoid updateLEDBehavior() {\n  switch (currentState) {\n    case MODE_CYCLING:\n      // Check if it's time to switch color\n      if (millis() - lastColorChangeTime >= colorDuration) {\n        lastColorChangeTime = millis();\n        currentColorIndex = (currentColorIndex + 1) % 3; // Cycle 0 -> 1 -> 2 -> 0\n        setColor(currentColorIndex);\n      }\n      break;\n\n    case MODE_HOLD:\n      // Keep the LED displaying the current color, do nothing in loop\n      setColor(currentColorIndex);\n      break;\n\n    case MODE_OFF:\n      // Turn off all channels completely\n      turnOffLED();\n      break;\n  }\n}\n\nvoid setColor(int index) {\n  turnOffLED();\n  switch (index) {\n    case 0: // Red\n      digitalWrite(pinRed, HIGH);\n      break;\n    case 1: // Green\n      digitalWrite(pinGreen, HIGH);\n      break;\n    case 2: // Blue\n      digitalWrite(pinBlue, HIGH);\n      break;\n  }\n}\n\nvoid turnOffLED() {\n  digitalWrite(pinRed, LOW);\n  digitalWrite(pinGreen, LOW);\n  digitalWrite(pinBlue, LOW);\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 1287,
+ "output_tokens": 1594,
+ "thought_tokens": 0,
+ "llm_latency_s": 30.162,
+ "wall_s": 31.62,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true,
+ "hidden": {
+  "status": "fail",
+  "msg": [
+   1,
+   0,
+   0,
+   1
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": true,
+    "checks": [
+     {
+      "t": 0.45,
+      "expect": {
+       "led1": [
+        1.0,
+        0.0,
+        0.0
+       ]
+      },
+      "observed": {
+       "t": 0.45,
+       "led1": [
+        1.0,
+        0.0,
+        0.0
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": false,
+    "checks": [
+     {
+      "t": 2.653,
+      "expect": {
+       "led1": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "observed": {
+       "t": 2.653,
+       "led1": [
+        0.0,
+        1.0,
+        0.0
+       ]
+      },
+      "passed": false,
+      "failed": [
+       "led1"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": false,
+    "checks": [
+     {
+      "t": 6.753,
+      "expect": {
+       "led1": [
+        0.0,
+        1.0,
+        0.0
+       ]
+      },
+      "observed": {
+       "t": 6.753,
+       "led1": [
+        1.0,
+        0.0,
+        0.0
+       ]
+      },
+      "passed": false,
+      "failed": [
+       "led1"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 4,
+    "passed": true,
+    "checks": [
+     {
+      "t": 8.603,
+      "expect": {
+       "led1": [
+        0.0,
+        1.0,
+        0.0
+       ]
+      },
+      "observed": {
+       "t": 8.603,
+       "led1": [
+        0.0,
+        1.0,
+        0.0
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   }
+  ]
+ }
+}

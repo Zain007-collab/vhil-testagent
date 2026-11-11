@@ -1,0 +1,199 @@
+{
+ "task_id": 73,
+ "status": "done",
+ "config": "single_shot",
+ "final_code": "#include <Servo.h>\n\n// Component Pin Definitions based on Connections\nconst int btn1Pin = 2;\nconst int btn2Pin = 3;\nconst int btn3Pin = 4;\n\nconst int servoPin = 45;\n\n// LED Bar Graph Anode pins (A1 to A10 connected to digital pins 5 to 13 and 44)\nconst int ledPins[10] = {5, 6, 7, 8, 9, 10, 11, 12, 13, 44};\n\nServo servo1;\n\n// Timing variables for state maintenance (2 seconds hold) and debouncing\nunsigned long lastActionTime = 0;\nconst unsigned long holdDuration = 2000; // 2 seconds\n\nvoid setup() {\n  // Initialize push buttons with internal pull-up resistors\n  pinMode(btn1Pin, INPUT_PULLUP);\n  pinMode(btn2Pin, INPUT_PULLUP);\n  pinMode(btn3Pin, INPUT_PULLUP);\n\n  // Initialize LED bar graph pins as outputs\n  for (int i = 0; i < 10; i++) {\n    pinMode(ledPins[i], OUTPUT);\n  }\n\n  // Attach servo\n  servo1.attach(servoPin);\n\n  // Initialization state: 0 degrees, LED bar graph off\n  setServoAndLEDs(0, 0);\n}\n\nvoid loop() {\n  // Read button states (Active LOW)\n  bool btn1State = (digitalRead(btn1Pin) == LOW);\n  bool btn2State = (digitalRead(btn2Pin) == LOW);\n  bool btn3State = (digitalRead(btn3Pin) == LOW);\n\n  // Check if any button is pressed and ensure minimum state maintenance time has passed\n  if (millis() - lastActionTime >= holdDuration) {\n    if (btn1State) {\n      setServoAndLEDs(30, 3);\n      lastActionTime = millis();\n    } \n    else if (btn2State) {\n      setServoAndLEDs(60, 6);\n      lastActionTime = millis();\n    } \n    else if (btn3State) {\n      setServoAndLEDs(90, 10);\n      lastActionTime = millis();\n    }\n  }\n}\n\n// Helper function to set servo angle and light up corresponding number of LEDs\nvoid setServoAndLEDs(int angle, int numLEDs) {\n  servo1.write(angle);\n\n  for (int i = 0; i < 10; i++) {\n    if (i < numLEDs) {\n      digitalWrite(ledPins[i], HIGH);\n    } else {\n      digitalWrite(ledPins[i], LOW);\n    }\n  }\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 1500,
+ "output_tokens": 653,
+ "thought_tokens": 0,
+ "llm_latency_s": 10.523,
+ "wall_s": 11.86,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true,
+ "hidden": {
+  "status": "pass",
+  "msg": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": true,
+    "checks": [
+     {
+      "t": 0.5,
+      "expect": {
+       "servo1": 0.0,
+       "bargraph1": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "observed": {
+       "t": 0.5,
+       "bargraph1": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       "servo1": 0.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": true,
+    "checks": [
+     {
+      "t": 3.153,
+      "expect": {
+       "servo1": 29.97,
+       "bargraph1": [
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "observed": {
+       "t": 3.153,
+       "bargraph1": [
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       "servo1": 30.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": true,
+    "checks": [
+     {
+      "t": 5.806,
+      "expect": {
+       "servo1": 90.0,
+       "bargraph1": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+       ]
+      },
+      "observed": {
+       "t": 5.806,
+       "bargraph1": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+       ],
+       "servo1": 90.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 4,
+    "passed": true,
+    "checks": [
+     {
+      "t": 8.459,
+      "expect": {
+       "servo1": 59.94,
+       "bargraph1": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "observed": {
+       "t": 8.459,
+       "bargraph1": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0
+       ],
+       "servo1": 59.9
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   }
+  ]
+ }
+}

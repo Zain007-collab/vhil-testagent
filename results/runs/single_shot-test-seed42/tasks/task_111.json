@@ -1,0 +1,111 @@
+{
+ "task_id": 111,
+ "status": "done",
+ "config": "single_shot",
+ "final_code": "// Define pin connections based on the wiring specification\nconst int led1Pin = 2;\nconst int led2Pin = 3;\nconst int led3Pin = 4;\n\nconst int rgbRedPin = 5;\nconst int rgbGreenPin = 6;\nconst int rgbBluePin = 7;\n\nconst int potPin = A3;\n\nvoid setup() {\n  // Initialize single-color LED pins as outputs\n  pinMode(led1Pin, OUTPUT);\n  pinMode(led2Pin, OUTPUT);\n  pinMode(led3Pin, OUTPUT);\n\n  // Initialize RGB LED pins as outputs\n  pinMode(rgbRedPin, OUTPUT);\n  pinMode(rgbGreenPin, OUTPUT);\n  pinMode(rgbBluePin, OUTPUT);\n\n  // Initialize potentiometer pin as input\n  pinMode(potPin, INPUT);\n\n  // Ensure all LEDs are off upon powering on or resetting\n  digitalWrite(led1Pin, LOW);\n  digitalWrite(led2Pin, LOW);\n  digitalWrite(led3Pin, LOW);\n  \n  analogWrite(rgbRedPin, 0);\n  analogWrite(rgbGreenPin, 0);\n  analogWrite(rgbBluePin, 0);\n}\n\nvoid loop() {\n  // Read the slide potentiometer value (0 to 1023)\n  int potValue = analogRead(potPin);\n\n  // Variables to hold RGB channel brightness\n  int redBrightness = 0;\n  int greenBrightness = 0;\n  int blueBrightness = 0;\n\n  // Determine LED states and RGB colors based on the potentiometer ranges\n  if (potValue <= 341) {\n    // Lower third: 0 - 341\n    digitalWrite(led1Pin, HIGH);\n    digitalWrite(led2Pin, LOW);\n    digitalWrite(led3Pin, LOW);\n\n    // Red channel at maximum brightness, others off (or map if continuous blending is desired, \n    // but rule states \"maximum brightness when ... in the lower third\")\n    redBrightness = 255;\n    greenBrightness = 0;\n    blueBrightness = 0;\n\n  } else if (potValue <= 682) {\n    // Middle third: 342 - 682\n    digitalWrite(led1Pin, LOW);\n    digitalWrite(led2Pin, HIGH);\n    digitalWrite(led3Pin, LOW);\n\n    // Green channel at maximum brightness\n    redBrightness = 0;\n    greenBrightness = 255;\n    blueBrightness = 0;\n\n  } else {\n    // Upper third: 683 - 1023\n    digitalWrite(led1Pin, LOW);\n    digitalWrite(led2Pin, LOW);\n    digitalWrite(led3Pin, HIGH);\n\n    // Blue channel at maximum brightness\n    redBrightness = 0;\n    greenBrightness = 0;\n    blueBrightness = 255;\n  }\n\n  // Apply PWM signals to the RGB LED\n  analogWrite(rgbRedPin, redBrightness);\n  analogWrite(rgbGreenPin, greenBrightness);\n  analogWrite(rgbBluePin, blueBrightness);\n\n  // Small delay for stability\n  delay(10);\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 1191,
+ "output_tokens": 734,
+ "thought_tokens": 0,
+ "llm_latency_s": 107.892,
+ "wall_s": 109.19,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true,
+ "hidden": {
+  "status": "pass",
+  "msg": [
+   1,
+   1,
+   1
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": true,
+    "checks": [
+     {
+      "t": 0.5,
+      "expect": {
+       "led1": "on",
+       "led2": "off",
+       "led3": "off"
+      },
+      "observed": {
+       "t": 0.5,
+       "led1": 1.0,
+       "led2": 0.0,
+       "led3": 0.0,
+       "rgb1": [
+        1.0,
+        0.0,
+        0.0
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": true,
+    "checks": [
+     {
+      "t": 1.5,
+      "expect": {
+       "led1": "on",
+       "led2": "off",
+       "led3": "off"
+      },
+      "observed": {
+       "t": 1.5,
+       "led1": 1.0,
+       "led2": 0.0,
+       "led3": 0.0,
+       "rgb1": [
+        1.0,
+        0.0,
+        0.0
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": true,
+    "checks": [
+     {
+      "t": 3.0,
+      "expect": {
+       "led1": "on",
+       "led2": "off",
+       "led3": "off"
+      },
+      "observed": {
+       "t": 3.0,
+       "led1": 1.0,
+       "led2": 0.0,
+       "led3": 0.0,
+       "rgb1": [
+        1.0,
+        0.0,
+        0.0
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   }
+  ]
+ }
+}

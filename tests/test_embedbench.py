@@ -142,3 +142,29 @@ def test_agent_repairs_after_its_own_test_fails(tmp_path):
     assert trajectory["self_verified"]
     assert "expected {'led1': 'on'}" in llm.messages[2][-1]["content"]
     assert trajectory["final_code"].strip() == task.golden_sketch.strip()
+
+
+def test_calibration_expectations_and_matching():
+    from simloop.embedbench.calibration import expected_from, matches
+    assert expected_from("led", 0.9) == "on" and expected_from("led", 0.1) == "off"
+    assert expected_from("7segment", "11111100") == "0"
+    assert expected_from("7segment", "10101010") is None
+    assert matches("rgb-led", [0.9, 0.0, 0.1], (1, 0, 0))
+    assert not matches("servo", 90.0, 120.0)
+    assert matches("led-bar-graph", [1, 0.8, 0, 0, 0, 0, 0, 0, 0, 0], [1, 1, 0, 0, 0, 0, 0, 0, 0, 0])
+
+
+def test_case_alignment_allows_one_missing_test():
+    from simloop.embedbench.calibration import _case_alignment
+    assert _case_alignment(3, 3) == [[0, 1, 2]]
+    options = _case_alignment(4, 3)
+    assert len(options) == 4 and [None, 0, 1, 2] in options and [0, 1, 2, None] in options
+    assert _case_alignment(4, 2) == []
+
+
+def test_calibrated_scenarios_cover_every_task():
+    from simloop.embedbench.scenarios import scenario_for
+    for task in load_tasks().values():
+        steps, n_cases = scenario_for(task)
+        cases = {s.case for s in steps if isinstance(s, Check)}
+        assert cases and max(cases) <= n_cases

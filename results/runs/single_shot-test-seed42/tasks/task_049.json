@@ -1,0 +1,166 @@
+{
+ "task_id": 49,
+ "status": "done",
+ "config": "single_shot",
+ "final_code": "#include <Servo.h>\n\n// Define pins based on the connection specifications\nconst int potPin = A3;\n\n// RGB 1 Pins (PWM capable: 2, 3, 4)\nconst int rgb1R = 2;\nconst int rgb1G = 3;\nconst int rgb1B = 4;\n\n// RGB 2 Pins (PWM capable: 5, 6, 7)\nconst int rgb2R = 5;\nconst int rgb2G = 6;\nconst int rgb2B = 7;\n\n// Servo objects and Pins (PWM capable: 8, 9, 10)\nServo servo1;\nServo servo2;\nServo servo3;\nconst int servo1Pin = 8;\nconst int servo2Pin = 9;\nconst int servo3Pin = 10;\n\n// Timing variables for the 2-second servo update rule\nunsigned long lastServoUpdateTime = 0;\nconst unsigned long servoUpdateInterval = 2000; // 2 seconds\n\nvoid setup() {\n  // Initialize RGB LED pins as outputs\n  pinMode(rgb1R, OUTPUT);\n  pinMode(rgb1G, OUTPUT);\n  pinMode(rgb1B, OUTPUT);\n  \n  pinMode(rgb2R, OUTPUT);\n  pinMode(rgb2G, OUTPUT);\n  pinMode(rgb2B, OUTPUT);\n\n  // Attach servos to their respective pins\n  servo1.attach(servo1Pin);\n  servo2.attach(servo2Pin);\n  servo3.attach(servo3Pin);\n\n  // Read initial potentiometer value and set initial states immediately\n  int initialPotValue = analogRead(potPin);\n  updateRGB(initialPotValue);\n  updateServos(initialPotValue);\n  \n  // Reset timer\n  lastServoUpdateTime = millis();\n}\n\nvoid loop() {\n  // Read the potentiometer continuously for immediate RGB response\n  int potValue = analogRead(potPin);\n\n  // Rule 1 & 3: RGB LEDs respond immediately to potentiometer changes\n  updateRGB(potValue);\n\n  // Rule 2: Servos update their positions only after at least 2 seconds\n  unsigned long currentMillis = millis();\n  if (currentMillis - lastServoUpdateTime >= servoUpdateInterval) {\n    lastServoUpdateTime = currentMillis;\n    updateServos(potValue);\n  }\n}\n\n// Function to calculate and apply RGB color gradient based on pot value (0 to 1023)\nvoid updateRGB(int val) {\n  int red = 0;\n  int green = 0;\n  int blue = 0;\n\n  if (val <= 341) {\n    // Red: Increases from 0 to 255 as pot goes from 0 to 341\n    red = map(val, 0, 341, 0, 255);\n    green = 0;\n    blue = 0;\n  } else if (val <= 682) {\n    // Green: Increases from 0 to 255 as pot goes from 342 to 682\n    red = 0;\n    green = map(val, 342, 682, 0, 255);\n    blue = 0;\n  } else {\n    // Blue: Increases from 0 to 255 as pot goes from 683 to 1023\n    red = 0;\n    green = 0;\n    blue = map(val, 683, 1023, 0, 255);\n  }\n\n  // Apply the calculated color values to both RGB LEDs\n  // Assuming common cathode: HIGH = ON, LOW = OFF (PWM values 0-255)\n  analogWrite(rgb1R, red);\n  analogWrite(rgb1G, green);\n  analogWrite(rgb1B, blue);\n\n  analogWrite(rgb2R, red);\n  analogWrite(rgb2G, green);\n  analogWrite(rgb2B, blue);\n}\n\n// Function to map potentiometer value to servo angles (0 to 180 degrees)\nvoid updateServos(int val) {\n  int angle = map(val, 0, 1023, 0, 180);\n  \n  servo1.write(angle);\n  servo2.write(angle);\n  servo3.write(angle);\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 1382,
+ "output_tokens": 1019,
+ "thought_tokens": 0,
+ "llm_latency_s": 11.276,
+ "wall_s": 12.61,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true,
+ "hidden": {
+  "status": "fail",
+  "msg": [
+   1,
+   0,
+   0
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": true,
+    "checks": [
+     {
+      "t": 0.5,
+      "expect": {
+       "rgb1": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "rgb2": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "servo1": 0.0,
+       "servo2": 0.0,
+       "servo3": 0.0
+      },
+      "observed": {
+       "t": 0.5,
+       "rgb1": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "rgb2": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "servo1": 0.0,
+       "servo2": 0.0,
+       "servo3": 0.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": false,
+    "checks": [
+     {
+      "t": 1.75,
+      "expect": {
+       "rgb1": [
+        1.0,
+        1.0,
+        1.0
+       ],
+       "rgb2": [
+        1.0,
+        1.0,
+        1.0
+       ],
+       "servo1": 180.0,
+       "servo2": 180.0,
+       "servo3": 180.0
+      },
+      "observed": {
+       "t": 1.75,
+       "rgb1": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "rgb2": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "servo1": 0.0,
+       "servo2": 0.0,
+       "servo3": 0.0
+      },
+      "passed": false,
+      "failed": [
+       "rgb1",
+       "rgb2",
+       "servo1",
+       "servo2",
+       "servo3"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": false,
+    "checks": [
+     {
+      "t": 2.75,
+      "expect": {
+       "rgb1": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "rgb2": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "servo1": 0.0,
+       "servo2": 0.0,
+       "servo3": 0.0
+      },
+      "observed": {
+       "t": 2.75,
+       "rgb1": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "rgb2": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "servo1": 180.0,
+       "servo2": 180.0,
+       "servo3": 180.0
+      },
+      "passed": false,
+      "failed": [
+       "servo1",
+       "servo2",
+       "servo3"
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

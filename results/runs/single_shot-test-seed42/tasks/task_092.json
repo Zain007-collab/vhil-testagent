@@ -1,0 +1,84 @@
+{
+ "task_id": 92,
+ "status": "done",
+ "config": "single_shot",
+ "final_code": "// Define pin connections based on the hardware wiring\nconst int ledPin = 2;       // LED connected to PWM-capable digital pin 2\nconst int pot1Pin = A3;     // Slide potentiometer 1 (brightness) connected to A3\nconst int pot2Pin = A4;     // Slide potentiometer 2 (threshold) connected to A4\n\nvoid setup() {\n  // Initialize the LED pin as an output\n  pinMode(ledPin, OUTPUT);\n  \n  // Rule: Upon powering on or resetting, the LED (led1) should be off.\n  analogWrite(ledPin, 0);\n}\n\nvoid loop() {\n  // Read the raw values from both potentiometers (0 to 1023)\n  int pot1Value = analogRead(pot1Pin);\n  int pot2Value = analogRead(pot2Pin);\n  \n  // Map pot1 value from range [0, 1023] to PWM brightness range [0, 255]\n  int brightness = map(pot1Value, 0, 1023, 0, 255);\n  \n  // Rule: If the brightness value from pot1 exceeds the threshold value from pot2,\n  // the LED should turn on at the brightness level set by pot1.\n  // Otherwise, the LED should remain off.\n  // Note: We compare the raw potentiometer readings (0-1023) directly to preserve \n  // the full resolution of the threshold comparison against pot1.\n  if (pot1Value > pot2Value) {\n    analogWrite(ledPin, brightness);\n  } else {\n    analogWrite(ledPin, 0);\n  }\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 947,
+ "output_tokens": 386,
+ "thought_tokens": 0,
+ "llm_latency_s": 2.436,
+ "wall_s": 3.83,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true,
+ "hidden": {
+  "status": "pass",
+  "msg": [
+   1,
+   1,
+   1
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": true,
+    "checks": [
+     {
+      "t": 0.5,
+      "expect": {
+       "led1": "off"
+      },
+      "observed": {
+       "t": 0.5,
+       "led1": 0.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": true,
+    "checks": [
+     {
+      "t": 3.0,
+      "expect": {
+       "led1": "on"
+      },
+      "observed": {
+       "t": 3.0,
+       "led1": 1.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": true,
+    "checks": [
+     {
+      "t": 5.5,
+      "expect": {
+       "led1": "off"
+      },
+      "observed": {
+       "t": 5.5,
+       "led1": 0.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   }
+  ]
+ }
+}

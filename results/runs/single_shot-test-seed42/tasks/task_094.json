@@ -1,0 +1,60 @@
+{
+ "task_id": 94,
+ "status": "done",
+ "config": "single_shot",
+ "final_code": "#include <Servo.h>\n\n// Define component pins according to the connection schema\nconst int servoPin = 3;     // mega:3 to servo1:PWM\nconst int ledPin = 2;       // mega:2 to led1:A\nconst int pot1Pin = A3;     // mega:A3 to pot1:SIG (Servo position)\nconst int pot2Pin = A4;     // mega:A4 to pot2:SIG (LED brightness)\nconst int pot3Pin = A5;     // mega:A5 to pot3:SIG (Servo speed delay)\n\nServo servo1;\n\n// Variables to keep track of current servo position\nint currentServoAngle = 0;\n\nvoid setup() {\n  // Attach the servo and initialize pins\n  servo1.attach(servoPin);\n  \n  // Set LED pin as output (pin 2 supports PWM on Arduino Mega)\n  pinMode(ledPin, OUTPUT);\n  \n  // Initialize servo to starting position (0 degrees)\n  servo1.write(currentServoAngle);\n}\n\nvoid loop() {\n  // 1. Read potentiometer values (0 to 1023)\n  int pot1Value = analogRead(pot1Pin);\n  int pot2Value = analogRead(pot2Pin);\n  int pot3Value = analogRead(pot3Pin);\n\n  // 2. Control LED Brightness\n  // Map pot2 value (0-1023) to LED brightness range (0-255)\n  int ledBrightness = map(pot2Value, 0, 1023, 0, 255);\n  analogWrite(ledPin, ledBrightness);\n\n  // 3. Determine Servo Target Position\n  // Map pot1 value (0-1023) to servo angle range (0-180 degrees)\n  int targetAngle = map(pot1Value, 0, 1023, 0, 180);\n\n  // 4. Determine Servo Speed (delay between steps)\n  // Map pot3 value (0-1023) to delay range (10 to 100 milliseconds)\n  int servoDelay = map(pot3Value, 0, 1023, 10, 100);\n\n  // 5. Smoothly move the servo towards the target position\n  if (currentServoAngle < targetAngle) {\n    currentServoAngle++;\n    servo1.write(currentServoAngle);\n    delay(servoDelay);\n  } \n  else if (currentServoAngle > targetAngle) {\n    currentServoAngle--;\n    servo1.write(currentServoAngle);\n    delay(servoDelay);\n  }\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 1145,
+ "output_tokens": 617,
+ "thought_tokens": 0,
+ "llm_latency_s": 7.202,
+ "wall_s": 8.51,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true,
+ "hidden": {
+  "status": "fail",
+  "msg": [
+   1,
+   0,
+   0
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": true,
+    "checks": [
+     {
+      "t": 1.0,
+      "expect": {
+       "led1": "off",
+       "servo1": 0.0
+      },
+      "observed": {
+       "t": 1.0,
+       "led1": 0.0,
+       "servo1": 0.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": false,
+    "checks": []
+   },
+   {
+    "case": 3,
+    "passed": false,
+    "checks": []
+   }
+  ]
+ }
+}

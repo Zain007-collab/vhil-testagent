@@ -1,0 +1,132 @@
+{
+ "task_id": 117,
+ "status": "done",
+ "config": "single_shot",
+ "final_code": "// Pin definitions based on the connections provided\nconst int LED1_PIN = 2;\nconst int LED2_PIN = 3;\nconst int BTN1_PIN = 4;\nconst int BTN2_PIN = 5;\nconst int BTN3_PIN = 6;\n\n// Debounce and stability timing variables\nunsigned long lastDebounceTime1 = 0;\nunsigned long lastDebounceTime2 = 0;\nunsigned long lastDebounceTime3 = 0;\nconst unsigned long debounceDelay = 50; // 50ms debounce time\n\n// Stability lock timer after state change (2 seconds)\nunsigned long lockEndTime1 = 0;\nunsigned long lockEndTime2 = 0;\nunsigned long lockEndTime3 = 0;\nconst unsigned long stabilityDuration = 2000; // 2 seconds\n\n// Button state tracking (using INPUT_PULLUP, so pressed is LOW)\nint lastButtonState1 = HIGH;\nint buttonState1 = HIGH;\nint lastButtonState2 = HIGH;\nint buttonState2 = HIGH;\nint lastButtonState3 = HIGH;\nint buttonState3 = HIGH;\n\nvoid setup() {\n  // Initialize LED pins as outputs\n  pinMode(LED1_PIN, OUTPUT);\n  pinMode(LED2_PIN, OUTPUT);\n\n  // Initialize Button pins as input with internal pull-up resistors\n  pinMode(BTN1_PIN, INPUT_PULLUP);\n  pinMode(BTN2_PIN, INPUT_PULLUP);\n  pinMode(BTN3_PIN, INPUT_PULLUP);\n\n  // Initial state: both LEDs off\n  digitalWrite(LED1_PIN, LOW);\n  digitalWrite(LED2_PIN, LOW);\n}\n\nvoid loop() {\n  unsigned long currentMillis = millis();\n\n  // --- Button 1 Handling ---\n  int reading1 = digitalRead(BTN1_PIN);\n  if (reading1 != lastButtonState1) {\n    lastDebounceTime1 = currentMillis;\n  }\n  \n  if ((currentMillis - lastDebounceTime1) > debounceDelay) {\n    if (reading1 != buttonState1) {\n      buttonState1 = reading1;\n      \n      // If button is pressed (LOW) and stability lock has expired\n      if (buttonState1 == LOW && currentMillis >= lockEndTime1) {\n        // Toggle LED1\n        int currentState = digitalRead(LED1_PIN);\n        digitalWrite(LED1_PIN, !currentState);\n        \n        // Start 2-second stability lock for LED1 / Btn1 interaction\n        lockEndTime1 = currentMillis + stabilityDuration;\n      }\n    }\n  }\n  lastButtonState1 = reading1;\n\n  // --- Button 2 Handling ---\n  int reading2 = digitalRead(BTN2_PIN);\n  if (reading2 != lastButtonState2) {\n    lastDebounceTime2 = currentMillis;\n  }\n  \n  if ((currentMillis - lastDebounceTime2) > debounceDelay) {\n    if (reading2 != buttonState2) {\n      buttonState2 = reading2;\n      \n      // If button is pressed (LOW) and stability lock has expired\n      if (buttonState2 == LOW && currentMillis >= lockEndTime2) {\n        // Toggle LED2\n        int currentState = digitalRead(LED2_PIN);\n        digitalWrite(LED2_PIN, !currentState);\n        \n        // Start 2-second stability lock for LED2 / Btn2 interaction\n        lockEndTime2 = currentMillis + stabilityDuration;\n      }\n    }\n  }\n  lastButtonState2 = reading2;\n\n  // --- Button 3 Handling ---\n  int reading3 = digitalRead(BTN3_PIN);\n  if (reading3 != lastButtonState3) {\n    lastDebounceTime3 = currentMillis;\n  }\n  \n  if ((currentMillis - lastDebounceTime3) > debounceDelay) {\n    if (reading3 != buttonState3) {\n      buttonState3 = reading3;\n      \n      // If button is pressed (LOW) and stability lock has expired\n      if (buttonState3 == LOW && currentMillis >= lockEndTime3) {\n        // Reset both LEDs to OFF\n        digitalWrite(LED1_PIN, LOW);\n        digitalWrite(LED2_PIN, LOW);\n        \n        // Start 2-second stability lock for reset action\n        lockEndTime3 = currentMillis + stabilityDuration;\n        // Optionally lock individual buttons during the reset stabilization window if needed\n        lockEndTime1 = currentMillis + stabilityDuration;\n        lockEndTime2 = currentMillis + stabilityDuration;\n      }\n    }\n  }\n  lastButtonState3 = reading3;\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 1131,
+ "output_tokens": 1069,
+ "thought_tokens": 0,
+ "llm_latency_s": 82.45,
+ "wall_s": 84.17,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true,
+ "hidden": {
+  "status": "pass",
+  "msg": [
+   1,
+   1,
+   1,
+   1,
+   1
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": true,
+    "checks": [
+     {
+      "t": 0.5,
+      "expect": {
+       "led1": "off",
+       "led2": "off"
+      },
+      "observed": {
+       "t": 0.5,
+       "led1": 0.0,
+       "led2": 0.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": true,
+    "checks": [
+     {
+      "t": 3.153,
+      "expect": {
+       "led1": "on",
+       "led2": "off"
+      },
+      "observed": {
+       "t": 3.153,
+       "led1": 1.0,
+       "led2": 0.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": true,
+    "checks": [
+     {
+      "t": 6.806,
+      "expect": {
+       "led1": "on",
+       "led2": "on"
+      },
+      "observed": {
+       "t": 6.806,
+       "led1": 1.0,
+       "led2": 1.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 4,
+    "passed": true,
+    "checks": [
+     {
+      "t": 10.459,
+      "expect": {
+       "led1": "off",
+       "led2": "on"
+      },
+      "observed": {
+       "t": 10.459,
+       "led1": 0.0,
+       "led2": 1.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 5,
+    "passed": true,
+    "checks": [
+     {
+      "t": 14.112,
+      "expect": {
+       "led1": "off",
+       "led2": "off"
+      },
+      "observed": {
+       "t": 14.112,
+       "led1": 0.0,
+       "led2": 0.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   }
+  ]
+ }
+}

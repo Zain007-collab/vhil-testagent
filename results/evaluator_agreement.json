@@ -1,0 +1,162 @@
+{
+ "method": "leave-one-model-out: checks refit without the held-out model, then used to predict its Wokwi verdicts",
+ "overall": {
+  "tests": 4711,
+  "test_agree": 4214,
+  "tasks": 1234,
+  "task_agree": 1096,
+  "pred0_wokwi0": 630,
+  "pred1_wokwi1": 466,
+  "pred1_wokwi0": 69,
+  "pred0_wokwi1": 69,
+  "test_agreement": 0.8945022288261516,
+  "task_agreement": 0.8881685575364667
+ },
+ "per_model": {
+  "DeepSeek-R1-Distill-Llama-70B": {
+   "tests": 452,
+   "test_agree": 424,
+   "tasks": 118,
+   "task_agree": 110,
+   "pred0_wokwi0": 68,
+   "pred1_wokwi1": 42,
+   "pred1_wokwi0": 5,
+   "pred0_wokwi1": 3,
+   "test_agreement": 0.9380530973451328,
+   "task_agreement": 0.9322033898305084
+  },
+  "DeepSeek-R1-Distill-Qwen-32B": {
+   "tests": 380,
+   "test_agree": 351,
+   "tasks": 100,
+   "task_agree": 92,
+   "pred0_wokwi0": 57,
+   "pred1_wokwi1": 35,
+   "pred1_wokwi0": 5,
+   "pred0_wokwi1": 3,
+   "test_agreement": 0.9236842105263158,
+   "task_agreement": 0.92
+  },
+  "Llama-3.3-70B-Instruct": {
+   "tests": 464,
+   "test_agree": 431,
+   "tasks": 121,
+   "task_agree": 110,
+   "pred0_wokwi0": 76,
+   "pred1_wokwi1": 34,
+   "pred0_wokwi1": 7,
+   "pred1_wokwi0": 4,
+   "test_agreement": 0.9288793103448276,
+   "task_agreement": 0.9090909090909091
+  },
+  "QwQ-32B": {
+   "tests": 440,
+   "test_agree": 396,
+   "tasks": 116,
+   "task_agree": 105,
+   "pred0_wokwi0": 58,
+   "pred1_wokwi1": 47,
+   "pred1_wokwi0": 8,
+   "pred0_wokwi1": 3,
+   "test_agreement": 0.9,
+   "task_agreement": 0.9051724137931034
+  },
+  "R1-retrieval": {
+   "tests": 485,
+   "test_agree": 424,
+   "tasks": 126,
+   "task_agree": 108,
+   "pred0_wokwi1": 11,
+   "pred1_wokwi1": 71,
+   "pred0_wokwi0": 37,
+   "pred1_wokwi0": 7,
+   "test_agreement": 0.8742268041237113,
+   "task_agreement": 0.8571428571428571
+  },
+  "claude-3.7-sonnet": {
+   "tests": 464,
+   "test_agree": 398,
+   "tasks": 121,
+   "task_agree": 104,
+   "pred0_wokwi0": 54,
+   "pred1_wokwi1": 50,
+   "pred0_wokwi1": 10,
+   "pred1_wokwi0": 7,
+   "test_agreement": 0.8577586206896551,
+   "task_agreement": 0.859504132231405
+  },
+  "deepseek-chat": {
+   "tests": 464,
+   "test_agree": 427,
+   "tasks": 121,
+   "task_agree": 110,
+   "pred0_wokwi0": 69,
+   "pred1_wokwi1": 41,
+   "pred1_wokwi0": 6,
+   "pred0_wokwi1": 5,
+   "test_agreement": 0.9202586206896551,
+   "task_agreement": 0.9090909090909091
+  },
+  "o3-mini": {
+   "tests": 471,
+   "test_agree": 409,
+   "tasks": 123,
+   "task_agree": 103,
+   "pred0_wokwi0": 53,
+   "pred1_wokwi1": 50,
+   "pred1_wokwi0": 10,
+   "pred0_wokwi1": 10,
+   "test_agreement": 0.8683651804670913,
+   "task_agreement": 0.8373983739837398
+  },
+  "Qwen2.5-32B-Instruct": {
+   "tests": 385,
+   "test_agree": 352,
+   "tasks": 102,
+   "task_agree": 92,
+   "pred1_wokwi1": 30,
+   "pred0_wokwi0": 62,
+   "pred0_wokwi1": 2,
+   "pred1_wokwi0": 8,
+   "test_agreement": 0.9142857142857143,
+   "task_agreement": 0.9019607843137255
+  },
+  "deepseek-reasoner": {
+   "tests": 455,
+   "test_agree": 382,
+   "tasks": 119,
+   "task_agree": 99,
+   "pred1_wokwi1": 53,
+   "pred0_wokwi1": 15,
+   "pred0_wokwi0": 46,
+   "pred1_wokwi0": 5,
+   "test_agreement": 0.8395604395604396,
+   "task_agreement": 0.8319327731092437
+  },
+  "starcoder2-15b": {
+   "tests": 251,
+   "test_agree": 220,
+   "tasks": 67,
+   "task_agree": 63,
+   "pred0_wokwi0": 50,
+   "pred1_wokwi1": 13,
+   "pred1_wokwi0": 4,
+   "test_agreement": 0.8764940239043825,
+   "task_agreement": 0.9402985074626866
+  }
+ },
+ "programs": 1391,
+ "vhil_build_failures": 7,
+ "tasks_calibrated": 126,
+ "elapsed_s": 1155.4,
+ "base_commit": "877bae655797d01180b562a673a4dfdaaddbadd6",
+ "build_failures": {
+  "DeepSeek-R1-Distill-Llama-70B/64": "sketch.ino:12:5: error: redefinition of 'index' as different kind of symbol\n   12 | int index = 0;\n      |     ^\n/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/_strings.h:76:21: note: previous definition is here\n   76 | char *_LIBC_CSTR    index(const char *, int) __POSIX_C_DEPRECAT",
+  "DeepSeek-R1-Distill-Llama-70B/102": "sketch.ino: error: #include <SevSeg.h> is not available on the simulated Arduino Mega",
+  "DeepSeek-R1-Distill-Llama-70B/125": "sketch.ino:139:9: error: cannot jump from switch statement to this case label\n  139 |         case 3: // Mode 4\n      |         ^\nsketch.ino:93:27: note: jump bypasses variable initialization\n   93 |             unsigned long timeSinceStart = currentTime - modeStartTime;\n      |                     ",
+  "Llama-3.3-70B-Instruct/58": "sketch.ino:107:3: error: no matching function for call to 'shiftOut'\n  107 |   shiftOut(patterns[number]);\n      |   ^~~~~~~~\nsketch.ino:36:6: note: candidate function not viable: no known conversion from 'const int[7]' to 'int *' for 1st argument\n   36 | void shiftOut(int pattern[]);\n      |      ^",
+  "Llama-3.3-70B-Instruct/116": "sketch.ino:85:5: error: no matching function for call to 'shiftOut'\n   85 |     shiftOut(dataPin, clockPin, MSBFIRST, digits[tens]);\n      |     ^~~~~~~~\n/Users/macbook/Documents/vhil-testagent/src/simloop/vhil/runtime/arduino/Arduino.h:126:6: note: candidate function not viable: no known conversion",
+  "deepseek-reasoner/60": "sketch.ino: error: #include <SPI.h> is not available on the simulated Arduino Mega",
+  "deepseek-reasoner/82": "sketch.ino:53:5: error: use of undeclared identifier 'checkButton'\n   53 |     checkButton(btn1Pin, btn1State, lastBtn1State, lastBtn1Debounce, handleBtn1);\n      |     ^~~~~~~~~~~\nsketch.ino:54:5: error: use of undeclared identifier 'checkButton'\n   54 |     checkButton(btn2Pin, btn2State, lastBtn2"
+ }
+}

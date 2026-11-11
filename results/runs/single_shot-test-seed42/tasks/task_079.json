@@ -1,0 +1,143 @@
+{
+ "task_id": 79,
+ "status": "done",
+ "config": "single_shot",
+ "final_code": "// Pin definitions based on connections\nconst int btn1Pin = 2; // Increment button\nconst int btn2Pin = 3; // Decrement button\nconst int btn3Pin = 4; // Reset button\n\nconst int dsPin = A0;   // 74HC595 DS\nconst int stcpPin = A1; // 74HC595 STCP (Latch)\nconst int shcpPin = A2; // 74HC595 SHCP (Clock)\nconst int potPin = A3;  // Slide potentiometer\n\n// Variables for number display and state\nint currentNumber = 0;\n\n// Button state tracking for edge detection and holding\nbool lastBtn1State = HIGH;\nbool lastBtn2State = HIGH;\nbool lastBtn3State = HIGH;\n\nunsigned long lastDebounceTime1 = 0;\nunsigned long lastDebounceTime2 = 0;\nunsigned long lastDebounceTime3 = 0;\nconst unsigned long debounceDelay = 50; // 50ms debounce\n\n// Continuous holding variables\nunsigned long lastHoldTime = 0;\nbool isHolding = false;\nint holdDirection = 0; // +1 for increment, -1 for decrement\nunsigned long holdDelay = 500; // Initial delay before repeating\n\n// Segment encoding for numbers 0-9 (Common Anode assumed based on wiring to 5V/COM)\n// For common anode, 0 turns on the segment, 1 turns it off.\n// Bits mapped to Q0-Q6: A, B, C, D, E, F, G\nconst byte digitTable[10] = {\n  0b00000001, // 0: A,B,C,D,E,F ON, G OFF\n  0b01001111, // 1: B,C ON\n  0b00100100, // 2: A,B,D,E,G ON\n  0b00001100, // 3: A,B,C,D,G ON\n  0b01001010, // 4: B,C,F,G ON\n  0b00010010, // 5: A,C,D,F,G ON\n  0b00010000, // 6: A,C,D,E,F,G ON\n  0b00001111, // 7: A,B,C ON\n  0b00000000, // 8: All ON\n  0b00001000  // 9: A,B,C,D,F,G ON\n};\n\nvoid setup() {\n  pinMode(btn1Pin, INPUT_PULLUP);\n  pinMode(btn2Pin, INPUT_PULLUP);\n  pinMode(btn3Pin, INPUT_PULLUP);\n\n  pinMode(dsPin, OUTPUT);\n  pinMode(stcpPin, OUTPUT);\n  pinMode(shcpPin, OUTPUT);\n  pinMode(potPin, INPUT);\n\n  updateDisplay(currentNumber);\n}\n\nvoid loop() {\n  int readingBtn1 = digitalRead(btn1Pin);\n  int readingBtn2 = digitalRead(btn2Pin);\n  int readingBtn3 = digitalRead(btn3Pin);\n\n  unsigned long currentTime = millis();\n\n  // Read potentiometer to determine hold speed (0.1s to 1.0s -> 100ms to 1000ms)\n  int potValue = analogRead(potPin);\n  unsigned long dynamicHoldInterval = map(potValue, 0, 1023, 100, 1000);\n\n  // --- Button 3: Reset ---\n  if (readingBtn1 == HIGH && readingBtn2 == HIGH) {\n    // Only check reset if other buttons aren't heavily active\n    if (readingBtn3 == LOW) {\n      if (currentTime - lastDebounceTime3 > debounceDelay) {\n        currentNumber = 0;\n        updateDisplay(currentNumber);\n        lastDebounceTime3 = currentTime;\n        isHolding = false;\n      }\n    }\n  }\n\n  // --- Button 1: Increment ---\n  if (readingBtn1 == LOW) {\n    if (lastBtn1State == HIGH) {\n      // Single press event\n      currentNumber++;\n      if (currentNumber > 99) currentNumber = 0;\n      updateDisplay(currentNumber);\n      lastHoldTime = currentTime;\n      holdDirection = 1;\n      isHolding = false;\n    } else {\n      // Check for hold\n      if (!isHolding && (currentTime - lastHoldTime > 500)) {\n        isHolding = true;\n        lastHoldTime = currentTime;\n      } else if (isHolding && (currentTime - lastHoldTime > dynamicHoldInterval)) {\n        currentNumber++;\n        if (currentNumber > 99) currentNumber = 0;\n        updateDisplay(currentNumber);\n        lastHoldTime = currentTime;\n      }\n    }\n    lastBtn1State = LOW;\n  } else {\n    lastBtn1State = HIGH;\n    if (holdDirection == 1 && readingBtn2 == HIGH) {\n      isHolding = false;\n      holdDirection = 0;\n    }\n  }\n\n  // --- Button 2: Decrement ---\n  if (readingBtn2 == LOW) {\n    if (lastBtn2State == HIGH) {\n      // Single press event\n      currentNumber--;\n      if (currentNumber < 0) currentNumber = 99;\n      updateDisplay(currentNumber);\n      lastHoldTime = currentTime;\n      holdDirection = -1;\n      isHolding = false;\n    } else {\n      // Check for hold\n      if (!isHolding && (currentTime - lastHoldTime > 500)) {\n        isHolding = true;\n        lastHoldTime = currentTime;\n      } else if (isHolding && (currentTime - lastHoldTime > dynamicHoldInterval)) {\n        currentNumber--;\n        if (currentNumber < 0) currentNumber = 99;\n        updateDisplay(currentNumber);\n        lastHoldTime = currentTime;\n      }\n    }\n    lastBtn2State = LOW;\n  } else {\n    lastBtn2State = HIGH;\n    if (holdDirection == -1 && readingBtn1 == HIGH) {\n      isHolding = false;\n      holdDirection = 0;\n    }\n  }\n}\n\nvoid updateDisplay(int num) {\n  int tens = num / 10;\n  int units = num % 10;\n\n  byte dataSevSeg2 = digitTable[units];\n  byte dataSevSeg1 = digitTable[tens];\n\n  digitalWrite(stcpPin, LOW);\n  \n  // Shift out data for sr2 (connected to Q7S of sr1) then sr1\n  shiftOut(dsPin, shcpPin, LSBFIRST, dataSevSeg2);\n  shiftOut(dsPin, shcpPin, LSBFIRST, dataSevSeg1);\n\n  digitalWrite(stcpPin, HIGH);\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 1932,
+ "output_tokens": 1655,
+ "thought_tokens": 0,
+ "llm_latency_s": 41.077,
+ "wall_s": 42.96,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true,
+ "hidden": {
+  "status": "fail",
+  "msg": [
+   0,
+   1,
+   0,
+   0,
+   0
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": false,
+    "checks": [
+     {
+      "t": 2.553,
+      "expect": {
+       "sevseg1": "2",
+       "sevseg2": "0"
+      },
+      "observed": {
+       "t": 2.553,
+       "sevseg1": null,
+       "sevseg2": "9"
+      },
+      "passed": false,
+      "failed": [
+       "sevseg1",
+       "sevseg2"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": true,
+    "checks": [
+     {
+      "t": 7.106,
+      "expect": {
+       "sevseg1": "9",
+       "sevseg2": "9"
+      },
+      "observed": {
+       "t": 7.106,
+       "sevseg1": "9",
+       "sevseg2": "9"
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": false,
+    "checks": [
+     {
+      "t": 11.709,
+      "expect": {
+       "sevseg1": "0",
+       "sevseg2": "2"
+      },
+      "observed": {
+       "t": 11.709,
+       "sevseg1": "8",
+       "sevseg2": null
+      },
+      "passed": false,
+      "failed": [
+       "sevseg1",
+       "sevseg2"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 4,
+    "passed": false,
+    "checks": [
+     {
+      "t": 17.312,
+      "expect": {
+       "sevseg1": "0",
+       "sevseg2": "0"
+      },
+      "observed": {
+       "t": 17.312,
+       "sevseg1": "8",
+       "sevseg2": "8"
+      },
+      "passed": false,
+      "failed": [
+       "sevseg1",
+       "sevseg2"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 5,
+    "passed": false,
+    "checks": [
+     {
+      "t": 21.915,
+      "expect": {
+       "sevseg1": "9",
+       "sevseg2": "7"
+      },
+      "observed": {
+       "t": 21.915,
+       "sevseg1": "9",
+       "sevseg2": null
+      },
+      "passed": false,
+      "failed": [
+       "sevseg2"
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

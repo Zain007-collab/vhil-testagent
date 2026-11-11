@@ -1,0 +1,232 @@
+{
+ "task_id": 30,
+ "status": "done",
+ "config": "single_shot",
+ "final_code": "// Pin definitions for LED bar graph anodes connected to Arduino Mega digital pins 2-11\nconst int ledPins[10] = {2, 3, 4, 5, 6, 7, 8, 9, 10, 11};\n\n// Potentiometer signal pins\nconst int pot1Pin = A3; // Lower bound\nconst int pot2Pin = A4; // Upper bound\nconst int pot3Pin = A5; // Fill percentage\n\nvoid setup() {\n  // Initialize all LED pins as outputs and turn them OFF\n  for (int i = 0; i < 10; i++) {\n    pinMode(ledPins[i], OUTPUT);\n    digitalWrite(ledPins[i], LOW);\n  }\n}\n\nvoid loop() {\n  // Read potentiometer values (0 to 1023)\n  int val1 = analogRead(pot1Pin);\n  int val2 = analogRead(pot2Pin);\n  int val3 = analogRead(pot3Pin);\n\n  // Map potentiometer 1 and 2 to index range 0 to 9\n  int lowerBound = map(val1, 0, 1023, 0, 9);\n  int upperBound = map(val2, 0, 1023, 0, 9);\n\n  // Map potentiometer 3 to fill percentage 0 to 100\n  int fillPercent = map(val3, 0, 1023, 0, 100);\n\n  // Determine the active start and end indices based on direction\n  int startIdx, endIdx;\n  if (lowerBound <= upperBound) {\n    startIdx = lowerBound;\n    endIdx = upperBound;\n  } else {\n    startIdx = upperBound;\n    endIdx = lowerBound;\n  }\n\n  // Calculate total LEDs in the active range (inclusive)\n  int totalActiveLEDs = (endIdx - startIdx) + 1;\n\n  // Calculate how many LEDs should be lit based on the fill percentage\n  // Using round-up logic: (totalActiveLEDs * fillPercent + 50) / 100\n  int ledsToLight = (totalActiveLEDs * fillPercent + 50) / 100;\n\n  // Update the bar graph LEDs\n  for (int i = 0; i < 10; i++) {\n    bool shouldBeOn = false;\n\n    // Check if the LED is within the active range\n    if (i >= startIdx && i <= endIdx) {\n      // Calculate position offset from the starting end of the active range\n      int offset = i - startIdx;\n      if (lowerBound <= upperBound) {\n        // Normal direction: light up from startIdx upwards\n        if (offset < ledsToLight) {\n          shouldBeOn = true;\n        }\n      } else {\n        // Reverse direction: light up from endIdx downwards (which is startIdx in terms of visual layout)\n        // If lowerBound > upperBound, startIdx is upperBound and endIdx is lowerBound.\n        // The rule states: \"light up sequentially from the upper to lower bound\"\n        // Upper bound is lowerBound (val1), lower bound is upperBound (val2) when val1 > val2.\n        // Let's re-verify: \"If lowerBound > upperBound, LEDs light up sequentially from the upper to lower bound\"\n        // Here, upperBound variable corresponds to pot2, lowerBound to pot1. \n        // Let's explicitly define start and end according to the rule:\n      }\n    }\n    \n    // To be completely robust with Rule 4:\n    // Rule 4: \n    // - If lower_pot <= upper_pot: range is [lower, upper], fills from lower to upper.\n    // - If lower_pot > upper_pot: range is [upper, lower], fills from upper to lower.\n  }\n\n  // Let's rewrite the logic cleanly adhering strictly to Rule 4:\n  int minB = map(val1, 0, 1023, 0, 9); // pot1\n  int maxB = map(val2, 0, 1023, 0, 9); // pot2\n\n  int rangeStart, rangeEnd;\n  bool fillAscending;\n\n  if (minB <= maxB) {\n    rangeStart = minB;\n    rangeEnd = maxB;\n    fillAscending = true; // fill from rangeStart to rangeEnd\n  } else {\n    rangeStart = maxB;\n    rangeEnd = minB;\n    fillAscending = false; // fill from rangeEnd down to rangeStart (upper to lower)\n  }\n\n  int span = (rangeEnd - rangeStart) + 1;\n  int numLit = (span * fillPercent + 50) / 100; // proportional count\n\n  for (int i = 0; i < 10; i++) {\n    bool turnOn = false;\n    if (i >= rangeStart && i <= rangeEnd) {\n      if (fillAscending) {\n        // Fill from lower (rangeStart) to upper (rangeEnd)\n        if ((i - rangeStart) < numLit) {\n          turnOn = true;\n        }\n      } else {\n        // Fill from upper (rangeEnd) to lower (rangeStart)\n        if ((rangeEnd - i) < numLit) {\n          turnOn = true;\n        }\n      }\n    }\n    digitalWrite(ledPins[i], turnOn ? HIGH : LOW);\n  }\n\n  delay(10); // Small stability delay\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 1349,
+ "output_tokens": 1291,
+ "thought_tokens": 0,
+ "llm_latency_s": 13.23,
+ "wall_s": 14.46,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true,
+ "hidden": {
+  "status": "pass",
+  "msg": [
+   1,
+   1,
+   1,
+   1,
+   1
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": true,
+    "checks": [
+     {
+      "t": 0.5,
+      "expect": {
+       "bargraph1": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "observed": {
+       "t": 0.5,
+       "bargraph1": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": true,
+    "checks": [
+     {
+      "t": 3.0,
+      "expect": {
+       "bargraph1": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+       ]
+      },
+      "observed": {
+       "t": 3.0,
+       "bargraph1": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": true,
+    "checks": [
+     {
+      "t": 5.5,
+      "expect": {
+       "bargraph1": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      "observed": {
+       "t": 5.5,
+       "bargraph1": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 4,
+    "passed": true,
+    "checks": [
+     {
+      "t": 8.0,
+      "expect": {
+       "bargraph1": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+       ]
+      },
+      "observed": {
+       "t": 8.0,
+       "bargraph1": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 5,
+    "passed": true,
+    "checks": [
+     {
+      "t": 10.5,
+      "expect": {
+       "bargraph1": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "observed": {
+       "t": 10.5,
+       "bargraph1": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   }
+  ]
+ }
+}

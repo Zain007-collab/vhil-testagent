@@ -1,0 +1,135 @@
+{
+ "task_id": 2,
+ "status": "done",
+ "config": "single_shot",
+ "final_code": "// Pin definitions based on the provided connections\nconst int pinRed = 2;\nconst int pinGreen = 3;\nconst int pinBlue = 4;\nconst int pinButton = 5;\n\n// State variable to keep track of the color sequence (0 to 3)\n// 0: Off, 1: Red, 2: Green, 3: Blue\nint colorState = 0;\n\n// Variables for button debouncing\nint lastButtonState = HIGH;\nunsigned long lastDebounceTime = 0;\nconst unsigned long debounceDelay = 50; // 50 ms debounce time\n\nvoid setup() {\n  // Configure RGB LED pins as outputs\n  pinMode(pinRed, OUTPUT);\n  pinMode(pinGreen, OUTPUT);\n  pinMode(pinBlue, OUTPUT);\n\n  // Configure button pin as input with internal pull-up resistor\n  pinMode(pinButton, INPUT_PULLUP);\n\n  // Initialization: Ensure the RGB LED is off upon startup/reset\n  setColor(0, 0, 0);\n}\n\nvoid loop() {\n  // Read the current state of the button\n  int reading = digitalRead(pinButton);\n\n  // Check if the button state has changed (due to pressing or noise)\n  if (reading != lastButtonState) {\n    lastDebounceTime = millis(); // Reset the debouncing timer\n  }\n\n  // If the stable time has passed since the last change\n  if ((millis() - lastDebounceTime) > debounceDelay) {\n    // If the button state has actually changed\n    static int buttonState = HIGH;\n    if (reading != buttonState) {\n      buttonState = reading;\n\n      // Trigger action only when the button is pressed (transition from HIGH to LOW)\n      if (buttonState == LOW) {\n        // Cycle through the states: 0 -> 1 -> 2 -> 3 -> 0\n        colorState = (colorState + 1) % 4;\n\n        // Update the LED colors based on the current state\n        updateLED();\n      }\n    }\n  }\n\n  // Save the current reading as the last state for the next loop iteration\n  lastButtonState = reading;\n}\n\n// Helper function to set the RGB LED color (Common Cathode: HIGH = ON, LOW = OFF)\nvoid setColor(bool red, bool green, bool blue) {\n  digitalWrite(pinRed, red ? HIGH : LOW);\n  digitalWrite(pinGreen, green ? HIGH : LOW);\n  digitalWrite(pinBlue, blue ? HIGH : LOW);\n}\n\n// Function to update LED output based on the colorState\nvoid updateLED() {\n  switch (colorState) {\n    case 0: // Fourth Press: LED turns off\n      setColor(false, false, false);\n      break;\n    case 1: // First Press: LED displays red\n      setColor(true, false, false);\n      break;\n    case 2: // Second Press: LED displays green\n      setColor(false, true, false);\n      break;\n    case 3: // Third Press: LED displays blue\n      setColor(false, false, true);\n      break;\n  }\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 872,
+ "output_tokens": 989,
+ "thought_tokens": 0,
+ "llm_latency_s": 12.853,
+ "wall_s": 14.57,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true,
+ "hidden": {
+  "status": "pass",
+  "msg": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": true,
+    "checks": [
+     {
+      "t": 1.003,
+      "expect": {
+       "rgb1": [
+        1.0,
+        0.0,
+        0.0
+       ]
+      },
+      "observed": {
+       "t": 1.003,
+       "rgb1": [
+        1.0,
+        0.0,
+        0.0
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": true,
+    "checks": [
+     {
+      "t": 2.153,
+      "expect": {
+       "rgb1": [
+        1.0,
+        0.0,
+        0.0
+       ]
+      },
+      "observed": {
+       "t": 2.153,
+       "rgb1": [
+        1.0,
+        0.0,
+        0.0
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": true,
+    "checks": [
+     {
+      "t": 4.306,
+      "expect": {
+       "rgb1": [
+        0.0,
+        1.0,
+        0.0
+       ]
+      },
+      "observed": {
+       "t": 4.306,
+       "rgb1": [
+        0.0,
+        1.0,
+        0.0
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 4,
+    "passed": true,
+    "checks": [
+     {
+      "t": 6.459,
+      "expect": {
+       "rgb1": [
+        0.0,
+        0.0,
+        1.0
+       ]
+      },
+      "observed": {
+       "t": 6.459,
+       "rgb1": [
+        0.0,
+        0.0,
+        1.0
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   }
+  ]
+ }
+}

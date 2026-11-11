@@ -1,0 +1,111 @@
+{
+ "task_id": 71,
+ "status": "done",
+ "config": "single_shot",
+ "final_code": "#include <Servo.h>\n\n// Define pin mappings based on the connections\nconst int PIN_BTN1 = 2;\nconst int PIN_BTN2 = 3;\nconst int PIN_SERVO1 = 4;\nconst int PIN_SERVO2 = 5;\nconst int PIN_POT1 = A3;\nconst int PIN_POT2 = A4;\n\n// Create Servo objects\nServo servo1;\nServo servo2;\n\n// Debounce parameters\nunsigned long debounceDelay = 50; // 50 ms debounce time\n\n// Button 1 state variables\nint lastBtn1State = HIGH;\nint btn1State = HIGH;\nunsigned long lastDebounceTime1 = 0;\n\n// Button 2 state variables\nint lastBtn2State = HIGH;\nint btn2State = HIGH;\nunsigned long lastDebounceTime2 = 0;\n\nvoid setup() {\n  // Initialize serial communication for debugging if needed\n  Serial.begin(9600);\n\n  // Configure button pins with internal pull-up resistors\n  pinMode(PIN_BTN1, INPUT_PULLUP);\n  pinMode(PIN_BTN2, INPUT_PULLUP);\n\n  // Attach servos to their respective PWM pins\n  servo1.attach(PIN_SERVO1);\n  servo2.attach(PIN_SERVO2);\n\n  // Requirement: Upon powering on or resetting, both servos set to 0 degrees\n  servo1.write(0);\n  servo2.write(0);\n}\n\nvoid loop() {\n  // Read current states of the buttons\n  int reading1 = digitalRead(PIN_BTN1);\n  int reading2 = digitalRead(PIN_BTN2);\n\n  // --- Button 1 Handling & Debouncing ---\n  if (reading1 != lastBtn1State) {\n    lastDebounceTime1 = millis();\n  }\n\n  if ((millis() - lastDebounceTime1) > debounceDelay) {\n    if (reading1 != btn1State) {\n      btn1State = reading1;\n\n      // Button 1 is pressed (active LOW because of INPUT_PULLUP)\n      if (btn1State == LOW) {\n        int potValue1 = analogRead(PIN_POT1);\n        int angle1 = map(potValue1, 0, 1023, 0, 180);\n        servo1.write(angle1);\n        \n        Serial.print(\"Button 1 pressed. Pot1: \");\n        Serial.print(potValue1);\n        Serial.print(\" -> Servo1 Angle: \");\n        Serial.println(angle1);\n      }\n    }\n  }\n  lastBtn1State = reading1;\n\n  // --- Button 2 Handling & Debouncing ---\n  if (reading2 != lastBtn2State) {\n    lastDebounceTime2 = millis();\n  }\n\n  if ((millis() - lastDebounceTime2) > debounceDelay) {\n    if (reading2 != btn2State) {\n      btn2State = reading2;\n\n      // Button 2 is pressed (active LOW because of INPUT_PULLUP)\n      if (btn2State == LOW) {\n        int potValue2 = analogRead(PIN_POT2);\n        int angle2 = map(potValue2, 0, 1023, 0, 180);\n        servo2.write(angle2);\n        \n        Serial.print(\"Button 2 pressed. Pot2: \");\n        Serial.print(potValue2);\n        Serial.print(\" -> Servo2 Angle: \");\n        Serial.println(angle2);\n      }\n    }\n  }\n  lastBtn2State = reading2;\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 1286,
+ "output_tokens": 1077,
+ "thought_tokens": 0,
+ "llm_latency_s": 10.159,
+ "wall_s": 11.49,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true,
+ "hidden": {
+  "status": "pass",
+  "msg": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": true,
+    "checks": [
+     {
+      "t": 0.503,
+      "expect": {
+       "servo1": 180.0,
+       "servo2": 0.0
+      },
+      "observed": {
+       "t": 0.503,
+       "servo1": 180.0,
+       "servo2": 0.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": true,
+    "checks": [
+     {
+      "t": 1.653,
+      "expect": {
+       "servo1": 180.0,
+       "servo2": 0.0
+      },
+      "observed": {
+       "t": 1.653,
+       "servo1": 180.0,
+       "servo2": 0.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": true,
+    "checks": [
+     {
+      "t": 3.306,
+      "expect": {
+       "servo1": 180.0,
+       "servo2": 180.0
+      },
+      "observed": {
+       "t": 3.306,
+       "servo1": 180.0,
+       "servo2": 180.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 4,
+    "passed": true,
+    "checks": [
+     {
+      "t": 4.959,
+      "expect": {
+       "servo1": 0.0,
+       "servo2": 180.0
+      },
+      "observed": {
+       "t": 4.959,
+       "servo1": 0.0,
+       "servo2": 180.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   }
+  ]
+ }
+}

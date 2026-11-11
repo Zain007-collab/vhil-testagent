@@ -1,0 +1,90 @@
+{
+ "task_id": 20,
+ "status": "done",
+ "config": "single_shot",
+ "final_code": "#include <Servo.h>\n\n// Create a Servo object for servo1\nServo servo1;\n\nconst int servoPin = 2; // Pin connected to servo1's PWM pin\nconst int holdTime = 2000; // Hold time at each position in milliseconds (2 seconds)\n\nvoid setup() {\n  // Attach the servo on pin 2 to the Servo object\n  servo1.attach(servoPin);\n  \n  // Initialization: Start at the 0\u00b0 position upon powering on or resetting\n  servo1.write(0);\n  delay(holdTime); // Optional: wait 2 seconds at the starting position\n}\n\nvoid loop() {\n  // 1. Move from 0\u00b0 to 180\u00b0 in increments of 10\u00b0\n  for (int pos = 0; pos <= 180; pos += 10) {\n    servo1.write(pos);\n    delay(holdTime);\n  }\n\n  // 2. Move from 180\u00b0 back to 0\u00b0 in decrements of 10\u00b0\n  for (int pos = 170; pos >= 0; pos -= 10) { // Start at 170 to avoid duplicating the 180\u00b0 hold immediately\n    servo1.write(pos);\n    delay(holdTime);\n  }\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 661,
+ "output_tokens": 642,
+ "thought_tokens": 0,
+ "llm_latency_s": 33.818,
+ "wall_s": 36.07,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true,
+ "hidden": {
+  "status": "fail",
+  "msg": [
+   0,
+   0,
+   0
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": false,
+    "checks": [
+     {
+      "t": 2.3,
+      "expect": {
+       "servo1": 9.99
+      },
+      "observed": {
+       "t": 2.3,
+       "servo1": 0.0
+      },
+      "passed": false,
+      "failed": [
+       "servo1"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": false,
+    "checks": [
+     {
+      "t": 4.3,
+      "expect": {
+       "servo1": 19.98
+      },
+      "observed": {
+       "t": 4.3,
+       "servo1": 10.0
+      },
+      "passed": false,
+      "failed": [
+       "servo1"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": false,
+    "checks": [
+     {
+      "t": 6.3,
+      "expect": {
+       "servo1": 29.97
+      },
+      "observed": {
+       "t": 6.3,
+       "servo1": 20.0
+      },
+      "passed": false,
+      "failed": [
+       "servo1"
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

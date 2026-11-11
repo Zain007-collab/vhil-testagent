@@ -1,0 +1,287 @@
+{
+ "task_id": 114,
+ "status": "done",
+ "config": "single_shot",
+ "final_code": "// Pin definitions based on the provided connections\nconst int led1Pin = 2;\nconst int led2Pin = 3;\n\n// RGB1 pins\nconst int rgb1R = 4;\nconst int rgb1G = 5;\nconst int rgb1B = 6;\n\n// RGB2 pins\nconst int rgb2R = 7;\nconst int rgb2G = 8;\nconst int rgb2B = 9;\n\n// Bar graph pins (6 segments used: A1 to A6)\nconst int barPins[] = {10, 11, 12, 13, 44, 45};\nconst int numBarSegments = 6;\n\nvoid setup() {\n  // Initialize monochrome LED pins as outputs\n  pinMode(led1Pin, OUTPUT);\n  pinMode(led2Pin, OUTPUT);\n\n  // Initialize RGB 1 pins as outputs\n  pinMode(rgb1R, OUTPUT);\n  pinMode(rgb1G, OUTPUT);\n  pinMode(rgb1B, OUTPUT);\n\n  // Initialize RGB 2 pins as outputs\n  pinMode(rgb2R, OUTPUT);\n  pinMode(rgb2G, OUTPUT);\n  pinMode(rgb2B, OUTPUT);\n\n  // Initialize Bar graph segment pins as outputs\n  for (int i = 0; i < numBarSegments; i++) {\n    pinMode(barPins[i], OUTPUT);\n  }\n\n  // Rule 1: Initialization - All LEDs and bar graph segments must be off\n  allOff();\n}\n\nvoid loop() {\n  // --- State 1 (Duration: 2 seconds) ---\n  // - led1 ON, led2 OFF\n  digitalWrite(led1Pin, HIGH);\n  digitalWrite(led2Pin, LOW);\n  \n  // - rgb1 displays red (R=HIGH, G=LOW, B=LOW)\n  digitalWrite(rgb1R, HIGH);\n  digitalWrite(rgb1G, LOW);\n  digitalWrite(rgb1B, LOW);\n  \n  // - rgb2 OFF (to ensure only required components are active per state logic, or keep off)\n  digitalWrite(rgb2R, LOW);\n  digitalWrite(rgb2G, LOW);\n  digitalWrite(rgb2B, LOW);\n\n  // - First three segments of the bar graph light up (PIN A1-A3 -> indices 0, 1, 2)\n  digitalWrite(barPins[0], HIGH);\n  digitalWrite(barPins[1], HIGH);\n  digitalWrite(barPins[2], HIGH);\n  digitalWrite(barPins[3], LOW);\n  digitalWrite(barPins[4], LOW);\n  digitalWrite(barPins[5], LOW);\n\n  delay(2000); // Wait for 2 seconds\n\n  // --- State 2 (Duration: 2 seconds) ---\n  // - led2 ON, led1 OFF\n  digitalWrite(led1Pin, LOW);\n  digitalWrite(led2Pin, HIGH);\n  \n  // - rgb1 OFF\n  digitalWrite(rgb1R, LOW);\n  digitalWrite(rgb1G, LOW);\n  digitalWrite(rgb1B, LOW);\n\n  // - rgb2 displays green (R=LOW, G=HIGH, B=LOW)\n  digitalWrite(rgb2R, LOW);\n  digitalWrite(rgb2G, HIGH);\n  digitalWrite(rgb2B, LOW);\n\n  // - Last three segments of the bar graph light up (PIN A4-A6 -> indices 3, 4, 5)\n  digitalWrite(barPins[0], LOW);\n  digitalWrite(barPins[1], LOW);\n  digitalWrite(barPins[2], LOW);\n  digitalWrite(barPins[3], HIGH);\n  digitalWrite(barPins[4], HIGH);\n  digitalWrite(barPins[5], HIGH);\n\n  delay(2000); // Wait for 2 seconds\n\n  // --- State 3 (Duration: 2 seconds) ---\n  // - Both monochrome LEDs (led1, led2) are lit up\n  digitalWrite(led1Pin, HIGH);\n  digitalWrite(led2Pin, HIGH);\n\n  // - Both RGB LEDs (rgb1, rgb2) display cyan (blue + green -> G=HIGH, B=HIGH, R=LOW)\n  digitalWrite(rgb1R, LOW);\n  digitalWrite(rgb1G, HIGH);\n  digitalWrite(rgb1B, HIGH);\n\n  digitalWrite(rgb2R, LOW);\n  digitalWrite(rgb2G, HIGH);\n  digitalWrite(rgb2B, HIGH);\n\n  // - All six segments of the bar graph light up (PIN A1-A6)\n  for (int i = 0; i < numBarSegments; i++) {\n    digitalWrite(barPins[i], HIGH);\n  }\n\n  delay(2000); // Wait for 2 seconds\n}\n\n// Helper function to turn off all outputs\nvoid allOff() {\n  digitalWrite(led1Pin, LOW);\n  digitalWrite(led2Pin, LOW);\n\n  digitalWrite(rgb1R, LOW);\n  digitalWrite(rgb1G, LOW);\n  digitalWrite(rgb1B, LOW);\n\n  digitalWrite(rgb2R, LOW);\n  digitalWrite(rgb2G, LOW);\n  digitalWrite(rgb2B, LOW);\n\n  for (int i = 0; i < numBarSegments; i++) {\n    digitalWrite(barPins[i], LOW);\n  }\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 1320,
+ "output_tokens": 1262,
+ "thought_tokens": 0,
+ "llm_latency_s": 14.766,
+ "wall_s": 16.09,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true,
+ "hidden": {
+  "status": "pass",
+  "msg": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": true,
+    "checks": [
+     {
+      "t": 2.25,
+      "expect": {
+       "led1": "off",
+       "led2": "on",
+       "rgb1": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "rgb2": [
+        0.0,
+        1.0,
+        0.0
+       ],
+       "bargraph1": [
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "observed": {
+       "t": 2.25,
+       "led1": 0.0,
+       "led2": 1.0,
+       "rgb1": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "rgb2": [
+        0.0,
+        1.0,
+        0.0
+       ],
+       "bargraph1": [
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": true,
+    "checks": [
+     {
+      "t": 6.25,
+      "expect": {
+       "led1": "on",
+       "led2": "off",
+       "rgb1": [
+        1.0,
+        0.0,
+        0.0
+       ],
+       "rgb2": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "bargraph1": [
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "observed": {
+       "t": 6.25,
+       "led1": 1.0,
+       "led2": 0.0,
+       "rgb1": [
+        1.0,
+        0.0,
+        0.0
+       ],
+       "rgb2": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "bargraph1": [
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": true,
+    "checks": [
+     {
+      "t": 10.25,
+      "expect": {
+       "led1": "on",
+       "led2": "on",
+       "rgb1": [
+        0.0,
+        1.0,
+        1.0
+       ],
+       "rgb2": [
+        0.0,
+        1.0,
+        1.0
+       ],
+       "bargraph1": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "observed": {
+       "t": 10.25,
+       "led1": 1.0,
+       "led2": 1.0,
+       "rgb1": [
+        0.0,
+        1.0,
+        1.0
+       ],
+       "rgb2": [
+        0.0,
+        1.0,
+        1.0
+       ],
+       "bargraph1": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 4,
+    "passed": true,
+    "checks": [
+     {
+      "t": 14.25,
+      "expect": {
+       "led1": "off",
+       "led2": "on",
+       "rgb1": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "rgb2": [
+        0.0,
+        1.0,
+        0.0
+       ],
+       "bargraph1": [
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "observed": {
+       "t": 14.25,
+       "led1": 0.0,
+       "led2": 1.0,
+       "rgb1": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "rgb2": [
+        0.0,
+        1.0,
+        0.0
+       ],
+       "bargraph1": [
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   }
+  ]
+ }
+}

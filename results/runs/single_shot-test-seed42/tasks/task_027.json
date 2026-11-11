@@ -1,0 +1,215 @@
+{
+ "task_id": 27,
+ "status": "done",
+ "config": "single_shot",
+ "final_code": "#include <Servo.h>\n\n// Create Servo objects\nServo servo1;\nServo servo2;\nServo servo3;\n\n// Define servo control pins\nconst int servo1Pin = 2;\nconst int servo2Pin = 3;\nconst int servo3Pin = 4;\n\n// Define LED bar graph anode pins (connected to Arduino digital pins 5 to 13 and 44)\nconst int ledPins[10] = {5, 6, 7, 8, 9, 10, 11, 12, 13, 44};\n\n// State variables\nint currentAngle = 0;      // Current angle for all three servos (0 to 180)\nint direction = 1;         // 1 for increasing, -1 for decreasing\n\nvoid setup() {\n  // Attach servos to their respective pins\n  servo1.attach(servo1Pin);\n  servo2.attach(servo2Pin);\n  servo3.attach(servo3Pin);\n\n  // Initialize all LED pins as outputs\n  for (int i = 0; i < 10; i++) {\n    pinMode(ledPins[i], OUTPUT);\n    digitalWrite(ledPins[i], LOW); // Ensure LEDs start OFF\n  }\n\n  // Initialization: All servos start at 0\u00b0 position\n  servo1.write(0);\n  servo2.write(0);\n  servo3.write(0);\n}\n\nvoid loop() {\n  // Update servo positions simultaneously\n  servo1.write(currentAngle);\n  servo2.write(currentAngle);\n  servo3.write(currentAngle);\n\n  // Calculate total angle of all three servos (range: 0 to 540)\n  int totalAngle = currentAngle * 3;\n\n  // Determine how many LEDs should be lit (10 ranges, 54 units per LED)\n  // Using map or division to calculate active LEDs\n  int ledsToLight = totalAngle / 54;\n  if (ledsToLight > 10) {\n    ledsToLight = 10;\n  }\n\n  // Update LED bar graph display\n  for (int i = 0; i < 10; i++) {\n    if (i < ledsToLight) {\n      digitalWrite(ledPins[i], HIGH);\n    } else {\n      digitalWrite(ledPins[i], LOW);\n    }\n  }\n\n  // Wait for 2 seconds before the next movement step\n  delay(2000);\n\n  // Update angle for the next cycle\n  currentAngle += direction * 18;\n\n  // Check boundaries and reverse direction if necessary\n  if (currentAngle >= 180) {\n    currentAngle = 180;\n    direction = -1; // Change direction to decrease\n  } else if (currentAngle <= 0) {\n    currentAngle = 0;\n    direction = 1;  // Change direction to increase\n  }\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 1228,
+ "output_tokens": 684,
+ "thought_tokens": 0,
+ "llm_latency_s": 22.206,
+ "wall_s": 23.33,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true,
+ "hidden": {
+  "status": "pass",
+  "msg": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": true,
+    "checks": [
+     {
+      "t": 0.5,
+      "expect": {
+       "servo1": 0.0,
+       "servo2": 0.0,
+       "servo3": 0.0,
+       "bargraph1": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "observed": {
+       "t": 0.5,
+       "servo1": 0.0,
+       "servo2": 0.0,
+       "servo3": 0.0,
+       "bargraph1": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": true,
+    "checks": [
+     {
+      "t": 3.0,
+      "expect": {
+       "servo1": 17.94,
+       "servo2": 17.94,
+       "servo3": 17.94,
+       "bargraph1": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "observed": {
+       "t": 3.0,
+       "servo1": 17.9,
+       "servo2": 17.9,
+       "servo3": 17.9,
+       "bargraph1": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": true,
+    "checks": [
+     {
+      "t": 7.5,
+      "expect": {
+       "servo1": 53.92,
+       "servo2": 53.92,
+       "servo3": 53.92,
+       "bargraph1": [
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "observed": {
+       "t": 7.5,
+       "servo1": 53.9,
+       "servo2": 53.9,
+       "servo3": 53.9,
+       "bargraph1": [
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 4,
+    "passed": true,
+    "checks": [
+     {
+      "t": 19.8,
+      "expect": {
+       "servo1": 161.96,
+       "servo2": 161.96,
+       "servo3": 161.96,
+       "bargraph1": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0
+       ]
+      },
+      "observed": {
+       "t": 19.8,
+       "servo1": 162.0,
+       "servo2": 162.0,
+       "servo3": 162.0,
+       "bargraph1": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   }
+  ]
+ }
+}

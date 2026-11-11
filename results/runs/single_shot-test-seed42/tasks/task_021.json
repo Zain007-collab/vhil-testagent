@@ -1,0 +1,134 @@
+{
+ "task_id": 21,
+ "status": "done",
+ "config": "single_shot",
+ "final_code": "#include <Servo.h>\n\n// Define servo objects\nServo servo1;\nServo servo2;\nServo servo3;\n\n// Define PWM pins based on connections\nconst int servo1Pin = 2;\nconst int servo2Pin = 3;\nconst int servo3Pin = 4;\n\n// Structure to hold target angles for the three servos\nstruct ServoPose {\n  int angle1;\n  int angle2;\n  int angle3;\n};\n\n// Define the sequence of poses\n// Step 1 (Initialization/Start)\nServoPose pose1 = {0, 0, 0};\n// Step 2\nServoPose pose2 = {0, 45, 90};\n// Step 3\nServoPose pose3 = {45, 90, 135};\n// Step 4\nServoPose pose4 = {90, 135, 180};\n// Step 5\nServoPose pose5 = {135, 180, 0};\n// Step 6\nServoPose pose6 = {180, 0, 45};\n\nvoid setup() {\n  // Attach the servos to their respective pins\n  servo1.attach(servo1Pin);\n  servo2.attach(servo2Pin);\n  servo3.attach(servo3Pin);\n\n  // Requirement: Upon powering on or resetting, all servos start at 0-degree position.\n  moveToPose(pose1);\n  delay(2000); // Maintain position for 2 seconds\n}\n\nvoid loop() {\n  // Step 2\n  moveToPose(pose2);\n  delay(2000);\n\n  // Step 3\n  moveToPose(pose3);\n  delay(2000);\n\n  // Step 4\n  moveToPose(pose4);\n  delay(2000);\n\n  // Step 5\n  moveToPose(pose5);\n  delay(2000);\n\n  // Step 6\n  moveToPose(pose6);\n  delay(2000);\n  \n  // Sequence repeats from step 2 automatically due to loop()\n}\n\n// Function to smoothly move all three servos to target angles simultaneously\nvoid moveToPose(ServoPose target) {\n  int current1 = servo1.read();\n  int current2 = servo2.read();\n  int current3 = servo3.read();\n\n  // Find the maximum angular distance to determine the number of steps for smooth movement\n  int maxSteps = max(max(abs(target.angle1 - current1), abs(target.angle2 - current2)), abs(target.angle3 - current3));\n  \n  if (maxSteps == 0) return;\n\n  // Smooth movement loop\n  for (int i = 1; i <= maxSteps; i++) {\n    int angle1 = map(i, 0, maxSteps, current1, target.angle1);\n    int angle2 = map(i, 0, maxSteps, current2, target.angle2);\n    int angle3 = map(i, 0, maxSteps, current3, target.angle3);\n\n    servo1.write(angle1);\n    servo2.write(angle2);\n    servo3.write(angle3);\n    \n    delay(15); // Controls the speed of the smooth transition\n  }\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 991,
+ "output_tokens": 991,
+ "thought_tokens": 0,
+ "llm_latency_s": 22.096,
+ "wall_s": 23.99,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true,
+ "hidden": {
+  "status": "fail",
+  "msg": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": false,
+    "checks": [
+     {
+      "t": 3.0,
+      "expect": {
+       "servo1": 0.0,
+       "servo2": 45.0,
+       "servo3": 90.0
+      },
+      "observed": {
+       "t": 3.0,
+       "servo1": 0.0,
+       "servo2": 0.0,
+       "servo3": 0.0
+      },
+      "passed": false,
+      "failed": [
+       "servo2",
+       "servo3"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": false,
+    "checks": [
+     {
+      "t": 12.25,
+      "expect": {
+       "servo1": 0.0,
+       "servo2": 45.0,
+       "servo3": 90.0
+      },
+      "observed": {
+       "t": 12.25,
+       "servo1": 92.9,
+       "servo2": 137.9,
+       "servo3": 168.0
+      },
+      "passed": false,
+      "failed": [
+       "servo1",
+       "servo2",
+       "servo3"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": false,
+    "checks": [
+     {
+      "t": 12.25,
+      "expect": {
+       "servo1": 0.0,
+       "servo2": 45.0,
+       "servo3": 90.0
+      },
+      "observed": {
+       "t": 12.25,
+       "servo1": 92.9,
+       "servo2": 137.9,
+       "servo3": 168.0
+      },
+      "passed": false,
+      "failed": [
+       "servo1",
+       "servo2",
+       "servo3"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 4,
+    "passed": false,
+    "checks": [
+     {
+      "t": 15.8,
+      "expect": {
+       "servo1": 45.0,
+       "servo2": 90.0,
+       "servo3": 135.0
+      },
+      "observed": {
+       "t": 15.8,
+       "servo1": 135.0,
+       "servo2": 180.0,
+       "servo3": 0.0
+      },
+      "passed": false,
+      "failed": [
+       "servo1",
+       "servo2",
+       "servo3"
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,126 @@
+{
+ "task_id": 88,
+ "status": "done",
+ "config": "single_shot",
+ "final_code": "// Pin definitions based on the provided connections\nconst int btn1Pin = 2; // Increment button\nconst int btn2Pin = 3; // Decrement button\n\nconst int rgbR = 4;\nconst int rgbG = 5;\nconst int rgbB = 6;\n\nconst int srDS   = A0;\nconst int srSTCP = A1;\nconst int srSHCP = A2;\n\n// Shared shift clock and latch clock are connected between sr1 and sr2, \n// and sr1:Q7S feeds sr2:DS to daisy-chain two 74HC595 shift registers.\n\n// Seven-segment bit patterns for numbers 0-9 (assuming Common Anode configuration: \n// Q0-Q6 map to segments A-G, where LOW lights up a segment).\n// Let's verify standard segment mapping: Q0->A, Q1->B, Q2->C, Q3->D, Q4->E, Q5->F, Q6->G.\n// For a Common Anode display, 0 turns the segment ON, 1 turns it OFF.\nconst byte digitPatterns[10] = {\n  0b00000011, // 0: A,B,C,D,E,F ON, G OFF -> ~0b0111111 => 0x03 (depending on active level)\n  // Let's use standard active-LOW bit patterns for Common Anode:\n  // 0: A,B,C,D,E,F active (0), G inactive (1) -> B01000000 (0x40) if G is bit 6, etc.\n  // Actually let's calculate carefully: Q0=A, Q1=B, Q2=C, Q3=D, Q4=E, Q5=F, Q6=G.\n  // 0 -> segments A,B,C,D,E,F ON (0), G OFF (1) => 0b01000000 = 0x40 ? Wait.\n  // Let's list bits Q6 Q5 Q4 Q3 Q2 Q1 Q0 (G F E D C B A)\n  // 0: G=1, F=0, E=0, D=0, C=0, B=0, A=0 -> 0b1000000 = 0x40? Wait, inverted for common anode:\n  // Common Anode: 0 = Segment ON, 1 = Segment OFF.\n  // Digit 0: A,B,C,D,E,F ON (0), G OFF (1) -> 0b1000000 (G=1, others=0) = 0x40.\n  // Digit 1: B,C ON (0), others OFF (1) -> 0b1111001 (G=1, F=1, E=1, D=1, C=0, B=0, A=1) = 0x79.\n  // Let's use standard hex table for common anode 7-segment:\n  // 0: 0xC0 (11000000 -> G=1, F=0, E=0, D=0, C=0, B=0, A=0)\n  // 1: 0xF9 (11111001 -> G=1, F=1, E=1, D=1, C=0, B=0, A=1)\n  // 2: 0xA4 (10100100 -> G=0, F=1, E=0, D=0, C=1, B=0, A=0)\n  // 3: 0xB0 (10110000 -> G=0, F=1, E=1, D=0, C=0, B=0, A=0)\n  // 4: 0x99 (10011001 -> G=0, F=0, E=1, D=1, C=0, B=0, A=1)\n  // 5: 0x92 (10010010 -> G=0, F=0, E=1, D=0, C=0, B=1, A=0)\n  // 6: 0x82 (10000010 -> G=0, F=0, E=0, D=0, C=0, B=1, A=0)\n  // 7: 0xF8 (11111000 -> G=1, F=1, E=1, D=1, C=0, B=0, A=0)\n  // 8: 0x80 (10000000 -> G=0, F=0, E=0, D=0, C=0, B=0, A=0)\n  // 9: 0x90 (10010000 -> G=0, F=0, E=1, D=0, C=0, B=0, A=0)\n};\n\n// Re-verifying standard Common Anode table for Q0..Q6 (Q0=A ... Q6=G):\n// Bit order: Q6(G) Q5(F) Q4(E) Q3(D) Q2(C) Q1(B) Q0(A)\nbyte getDigitCode(int num) {\n  switch(num) {\n    case 0: return 0b10000000; // Wait: G=1, F=0, E=0, D=0, C=0, B=0, A=0 -> 0x40? \n    // Let's write explicitly using bitwise or standard array:\n    // Q0=A, Q1=B, Q2=C, Q3=D, Q4=E, Q5=F, Q6=G\n    // 0: A,B,C,D,E,F ON (0), G OFF (1) -> bit7=0, bit6=1, bit5=0, bit4=0, bit3=0, bit2=0, bit1=0, bit0=0 -> 0b01000000 = 0x40\n    // Let's use a verified mapping array where index is 0-9:\n    // { 0xC0, 0xF9, 0xA4, 0xB0, 0x99, 0x92, 0x82, 0xF8, 0x80, 0x90 } matches MSB=DP, bit6=G ... bit0=A.\n    // Since our pins are Q0=A to Q6=G, let's map directly:\n  }\n  // Safe robust mapping for Q0=A, Q1=B, Q2=C, Q3=D, Q4=E, Q5=F, Q6=G (Common Anode: 0=ON, 1=OFF)\n  const byte codes[10] = {\n    0b01000000, // 0: G is ON(1)? No, G is OFF(1), A-F are ON(0) -> 0b01000000 (Wait, bit 6 is 1, bits 5..0 are 0 -> 0x40)\n    // Let's construct it dynamically to be 100% safe and readable:\n  };\n  // Actually standard values for Q0=A..Q6=G (0=ON, 1=OFF):\n  // 0: A,B,C,D,E,F=0, G=1 -> 0b01000000 (if bit 7 is 0) => 0x40\n  // Let's use standard table mapping:\n  const byte table[10] = {\n    0b01000000, // 0\n    0b01111001, // 1\n    0b00100100, // 2\n    0b00110000, // 3\n    0b00011001, // 4\n    0b00010010, // 5\n    0b00000010, // 6\n    0b01111000, // 7\n    0b00000000, // 8\n    0b00010000  // 9\n  };\n  return table[num];\n}\n\nint currentNumber = 0;\n\n// Debounce variables\nunsigned long lastDebounceTime1 = 0;\nunsigned long lastDebounceTime2 = 0;\nconst unsigned long debounceDelay = 50; // 50ms debounce\nint lastButton1State = HIGH;\nint lastButton2State = HIGH;\nint button1State = HIGH;\nint button2State = HIGH;\n\nvoid setup() {\n  pinMode(btn1Pin, INPUT_PULLUP);\n  pinMode(btn2Pin, INPUT_PULLUP);\n\n  pinMode(rgbR, OUTPUT);\n  pinMode(rgbG, OUTPUT);\n  pinMode(rgbB, OUTPUT);\n\n  pinMode(srDS, OUTPUT);\n  pinMode(srSTCP, OUTPUT);\n  pinMode(srSHCP, OUTPUT);\n\n  // Initialize display and RGB LED\n  updateDisplayAndLED();\n}\n\nvoid loop() {\n  // Read buttons (active LOW)\n  int reading1 = digitalRead(btn1Pin);\n  int reading2 = digitalRead(btn2Pin);\n\n  // Debounce Button 1 (Increment)\n  if (reading1 != lastButton1State) {\n    lastDebounceTime1 = millis();\n  }\n  if ((millis() - lastDebounceTime1) > debounceDelay) {\n    if (reading1 != button1State) {\n      button1State = reading1;\n      if (button1State == LOW) {\n        currentNumber++;\n        if (currentNumber > 99) {\n          currentNumber = 0;\n        }\n        updateDisplayAndLED();\n      }\n    }\n  }\n  lastButton1State = reading1;\n\n  // Debounce Button 2 (Decrement)\n  if (reading2 != lastButton2State) {\n    lastDebounceTime2 = millis();\n  }\n  if ((millis() - lastDebounceTime2) > debounceDelay) {\n    if (reading2 != button2State) {\n      button2State = reading2;\n      if (button2State == LOW) {\n        currentNumber--;\n        if (currentNumber < 0) {\n          currentNumber = 99;\n        }\n        updateDisplayAndLED();\n      }\n    }\n  }\n  lastButton2State = reading2;\n}\n\nvoid updateDisplayAndLED() {\n  // Update RGB LED based on rules:\n  // 0-33: Red\n  // 34-66: Green\n  // 67-99: Blue\n  if (currentNumber >= 0 && currentNumber <= 33) {\n    digitalWrite(rgbR, HIGH);   // Assuming common cathode RGB LED, HIGH turns on\n    digitalWrite(rgbG, LOW);\n    digitalWrite(rgbB, LOW);\n  } else if (currentNumber >= 34 && currentNumber <= 66) {\n    digitalWrite(rgbR, LOW);\n    digitalWrite(rgbG, HIGH);\n    digitalWrite(rgbB, LOW);\n  } else if (currentNumber >= 67 && currentNumber <= 99) {\n    digitalWrite(rgbR, LOW);\n    digitalWrite(rgbG, LOW);\n    digitalWrite(rgbB, HIGH);\n  }\n\n  // Update 7-segment displays via shift registers\n  int tens = currentNumber / 10;\n  int units = currentNumber % 10;\n\n  byte tensByte = getDigitCode(tens);\n  byte unitsByte = getDigitCode(units);\n\n  // Shift out data:\n  // Since sr1 Q7S is connected to sr2 DS, sr2 is the first shift register in the chain (units),\n  // and sr1 is the second shift register in the chain (tens).\n  // Therefore, we shift out tens data first, then units data.\n  digitalWrite(srSTCP, LOW);\n  \n  shiftOut(srDS, srSHCP, MSBFIRST, tensByte);\n  shiftOut(srDS, srSHCP, MSBFIRST, unitsByte);\n\n  digitalWrite(srSTCP, HIGH);\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 1942,
+ "output_tokens": 2981,
+ "thought_tokens": 0,
+ "llm_latency_s": 22.809,
+ "wall_s": 24.22,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true,
+ "hidden": {
+  "status": "fail",
+  "msg": [
+   0,
+   1,
+   0
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": false,
+    "checks": [
+     {
+      "t": 1.0,
+      "expect": {
+       "sevseg1": "0",
+       "sevseg2": "0",
+       "rgb1": [
+        1.0,
+        0.0,
+        0.0
+       ]
+      },
+      "observed": {
+       "t": 1.0,
+       "rgb1": [
+        1.0,
+        0.0,
+        0.0
+       ],
+       "sevseg1": "8",
+       "sevseg2": "8"
+      },
+      "passed": false,
+      "failed": [
+       "sevseg1",
+       "sevseg2"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": true,
+    "checks": [
+     {
+      "t": 2.153,
+      "expect": {
+       "sevseg1": "9",
+       "sevseg2": "9",
+       "rgb1": [
+        0.0,
+        0.0,
+        1.0
+       ]
+      },
+      "observed": {
+       "t": 2.153,
+       "rgb1": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "sevseg1": "9",
+       "sevseg2": "9"
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": false,
+    "checks": [
+     {
+      "t": 19.008,
+      "expect": {
+       "sevseg1": "3",
+       "sevseg2": "4",
+       "rgb1": [
+        0.0,
+        1.0,
+        0.0
+       ]
+      },
+      "observed": {
+       "t": 19.008,
+       "rgb1": [
+        0.0,
+        1.0,
+        0.0
+       ],
+       "sevseg1": "4",
+       "sevseg2": "3"
+      },
+      "passed": false,
+      "failed": [
+       "sevseg1",
+       "sevseg2"
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

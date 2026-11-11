@@ -1,0 +1,170 @@
+{
+ "task_id": 68,
+ "status": "done",
+ "config": "single_shot",
+ "final_code": "// Pin Definitions based on Connections\nconst int btn1Pin = 2;\nconst int btn2Pin = 3;\nconst int btn3Pin = 4;\n\nconst int pot1Pin = A3;\nconst int pot2Pin = A4;\nconst int pot3Pin = A5;\n\nconst int redPin = 5;   // PWM capable pin\nconst int greenPin = 6; // PWM capable pin\nconst int bluePin = 7;  // PWM capable pin\n\n// Color intensities (0 - 255)\nint redIntensity = 0;\nint greenIntensity = 0;\nint blueIntensity = 0;\n\n// Debounce parameters (0.15 seconds = 150 milliseconds)\nconst unsigned long debounceDelay = 150;\n\n// Button state tracking structures\nstruct Button {\n  int pin;\n  unsigned long lastChangeTime;\n  bool lastReading;\n  bool debouncedState;\n};\n\nButton btn1 = {btn1Pin, 0, HIGH, HIGH};\nButton btn2 = {btn2Pin, 0, HIGH, HIGH};\nButton btn3 = {btn3Pin, 0, HIGH, HIGH};\n\nbool updateButtonState(Button &btn) {\n  bool currentReading = digitalRead(btn.pin);\n  \n  if (currentReading != btn.lastReading) {\n    btn.lastChangeTime = millis();\n    btn.lastReading = currentReading;\n  }\n  \n  if ((millis() - btn.lastChangeTime) > debounceDelay) {\n    btn.debouncedState = currentReading;\n  }\n  \n  // Returns true if the button is currently pressed (LOW because of INPUT_PULLUP)\n  return (btn.debouncedState == LOW);\n}\n\nvoid setup() {\n  // Configure pushbuttons with internal pull-up resistors\n  pinMode(btn1Pin, INPUT_PULLUP);\n  pinMode(btn2Pin, INPUT_PULLUP);\n  pinMode(btn3Pin, INPUT_PULLUP);\n\n  // Configure RGB LED pins as outputs\n  pinMode(redPin, OUTPUT);\n  pinMode(greenPin, OUTPUT);\n  pinMode(bluePin, OUTPUT);\n\n  // Initialization: RGB LED starts off (0)\n  analogWrite(redPin, 0);\n  analogWrite(greenPin, 0);\n  analogWrite(bluePin, 0);\n}\n\nvoid loop() {\n  // Read debounced button states\n  bool isBtn1Pressed = updateButtonState(btn1);\n  bool isBtn2Pressed = updateButtonState(btn2);\n  bool isBtn3Pressed = updateButtonState(btn3);\n\n  // If btn1 is held, update red intensity from pot1 (mapped from 0-1023 to 0-255)\n  if (isBtn1Pressed) {\n    int potValue = analogRead(pot1Pin);\n    redIntensity = map(potValue, 0, 1023, 0, 255);\n  }\n\n  // If btn2 is held, update green intensity from pot2\n  if (isBtn2Pressed) {\n    int potValue = analogRead(pot2Pin);\n    greenIntensity = map(potValue, 0, 1023, 0, 255);\n  }\n\n  // If btn3 is held, update blue intensity from pot3\n  if (isBtn3Pressed) {\n    int potValue = analogRead(pot3Pin);\n    blueIntensity = map(potValue, 0, 1023, 0, 255);\n  }\n\n  // Apply the current color intensities to the RGB LED continuously\n  analogWrite(redPin, redIntensity);\n  analogWrite(greenPin, greenIntensity);\n  analogWrite(bluePin, blueIntensity);\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 1423,
+ "output_tokens": 876,
+ "thought_tokens": 0,
+ "llm_latency_s": 76.693,
+ "wall_s": 78.04,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true,
+ "hidden": {
+  "status": "fail",
+  "msg": [
+   1,
+   0,
+   0,
+   0,
+   0
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": true,
+    "checks": [
+     {
+      "t": 0.5,
+      "expect": {
+       "rgb1": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "observed": {
+       "t": 0.5,
+       "rgb1": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": false,
+    "checks": [
+     {
+      "t": 1.703,
+      "expect": {
+       "rgb1": [
+        1.0,
+        0.0,
+        0.0
+       ]
+      },
+      "observed": {
+       "t": 1.703,
+       "rgb1": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "passed": false,
+      "failed": [
+       "rgb1"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": false,
+    "checks": [
+     {
+      "t": 2.906,
+      "expect": {
+       "rgb1": [
+        1.0,
+        1.0,
+        0.0
+       ]
+      },
+      "observed": {
+       "t": 2.906,
+       "rgb1": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "passed": false,
+      "failed": [
+       "rgb1"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 4,
+    "passed": false,
+    "checks": [
+     {
+      "t": 4.109,
+      "expect": {
+       "rgb1": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      },
+      "observed": {
+       "t": 4.109,
+       "rgb1": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "passed": false,
+      "failed": [
+       "rgb1"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 5,
+    "passed": false,
+    "checks": [
+     {
+      "t": 5.059,
+      "expect": {
+       "rgb1": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      },
+      "observed": {
+       "t": 5.059,
+       "rgb1": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "passed": false,
+      "failed": [
+       "rgb1"
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,120 @@
+{
+ "task_id": 103,
+ "status": "done",
+ "config": "single_shot",
+ "final_code": "#include <Servo.h>\n\n// Component Pin Definitions based on Connections\nconst int led1Pin = 2;\nconst int led2Pin = 3;\n\n// 74HC595 pins\nconst int latchPin = A1;\nconst int clockPin = A2;\nconst int dataPin = A0;\n\n// Servo pins\nconst int servo1Pin = 4;\nconst int servo2Pin = 5;\n\nServo servo1;\nServo servo2;\n\n// 7-segment encoding for digits 0-9 (Common Anode assumed based on COM.1 connected to VCC/MR via shift register)\n// Depending on hardware, segments are active LOW or HIGH. Here we assume standard active HIGH segments \n// where 1 turns on the segment.\nconst byte digitSegments[10] = {\n  0b00111111, // 0: A, B, C, D, E, F\n  0b00000110, // 1: B, C\n  0b01011011, // 2: A, B, D, E, G\n  0b01001111, // 3: A, B, C, D, G\n  0b01100110, // 4: B, C, F, G\n  0b01101101, // 5: A, C, D, F, G\n  0b01111101, // 6: A, C, D, E, F, G\n  0b00000111, // 7: A, B, C\n  0b01111111, // 8: A, B, C, D, E, F, G\n  0b01101111  // 9: A, B, C, D, F, G\n};\n\n// Timing variables using millis() for independent multitasking\nunsigned long previousMillisLED = 0;\nconst unsigned long intervalLED = 2000; // 2 seconds\nbool led1State = LOW;\nbool led2State = HIGH;\n\nunsigned long previousMillisSevSeg = 0;\nconst unsigned long intervalSevSeg = 2000; // 2 seconds\nint currentDigit = 0;\n\n// Servo state management\n// Servo sweep takes 4 seconds total for 0 -> 180 and 4 seconds for 180 -> 0.\n// That's 180 degrees in 4000 ms => ~22.22 ms per degree.\n// Stop for 2 seconds at endpoints (0 and 180).\nunsigned long previousMillisServo = 0;\nconst unsigned long servoInterval = 22; // update every 22ms approximately for smooth movement\n\nint servo1Pos = 0;\nint servo2Pos = 180;\nint servo1Dir = 1; // 1 for moving up, -1 for moving down\nint servo2Dir = -1; // -1 for moving down, 1 for moving up\n\nbool servo1Waiting = false;\nbool servo2Waiting = false;\nunsigned long servo1WaitStart = 0;\nunsigned long servo2WaitStart = 0;\nconst unsigned long waitDuration = 2000; // 2 seconds stop at extremes\nbool servo1FirstSweep = true;\nbool servo2FirstSweep = true;\n\nvoid setup() {\n  // Initialize LED pins\n  pinMode(led1Pin, OUTPUT);\n  pinMode(led2Pin, OUTPUT);\n  \n  // Initialize Shift Register pins\n  pinMode(latchPin, OUTPUT);\n  pinMode(clockPin, OUTPUT);\n  pinMode(dataPin, OUTPUT);\n\n  // Initialize Servos\n  servo1.attach(servo1Pin);\n  servo2.attach(servo2Pin);\n\n  // Set initial states as required:\n  // \"First led1 off, led2 on\"\n  digitalWrite(led1Pin, led1State);\n  digitalWrite(led2Pin, led2State);\n\n  // Initial servo positions\n  servo1.write(servo1Pos);\n  servo2.write(servo2Pos);\n\n  // Display initial digit 0\n  updateSevSeg(currentDigit);\n}\n\nvoid loop() {\n  unsigned long currentMillis = millis();\n\n  // 1. LED Control Task (Blink alternately every 2 seconds)\n  if (currentMillis - previousMillisLED >= intervalLED) {\n    previousMillisLED = currentMillis;\n    \n    // Toggle states\n    led1State = !led1State;\n    led2State = !led2State;\n    \n    digitalWrite(led1Pin, led1State);\n    digitalWrite(led2Pin, led2State);\n  }\n\n  // 2. 7-Segment Display Task (Count 0-9 every 2 seconds)\n  if (currentMillis - previousMillisSevSeg >= intervalSevSeg) {\n    previousMillisSevSeg = currentMillis;\n    \n    currentDigit = (currentDigit + 1) % 10;\n    updateSevSeg(currentDigit);\n  }\n\n  // 3. Servo Motors Task\n  if (currentMillis - previousMillisServo >= servoInterval) {\n    previousMillisServo = currentMillis;\n\n    // --- Servo 1 Logic ---\n    if (servo1Waiting) {\n      if (currentMillis - servo1WaitStart >= waitDuration) {\n        servo1Waiting = false;\n      }\n    } else {\n      // Move servo 1\n      servo1Pos += servo1Dir;\n      servo1.write(servo1Pos);\n\n      // Check if reached extremes\n      if (servo1Pos >= 180) {\n        servo1Pos = 180;\n        servo1Dir = -1; // Reverse direction\n        if (!servo1FirstSweep) {\n          servo1Waiting = true;\n          servo1WaitStart = currentMillis;\n        }\n        servo1FirstSweep = false;\n      } else if (servo1Pos <= 0) {\n        servo1Pos = 0;\n        servo1Dir = 1; // Reverse direction\n        if (!servo1FirstSweep) {\n          servo1Waiting = true;\n          servo1WaitStart = currentMillis;\n        }\n        servo1FirstSweep = false;\n      }\n    }\n\n    // --- Servo 2 Logic ---\n    if (servo2Waiting) {\n      if (currentMillis - servo2WaitStart >= waitDuration) {\n        servo2Waiting = false;\n      }\n    } else {\n      // Move servo 2 in opposite direction\n      servo2Pos += servo2Dir;\n      servo2.write(servo2Pos);\n\n      // Check if reached extremes\n      if (servo2Pos <= 0) {\n        servo2Pos = 0;\n        servo2Dir = 1; // Reverse direction\n        if (!servo2FirstSweep) {\n          servo2Waiting = true;\n          servo2WaitStart = currentMillis;\n        }\n        servo2FirstSweep = false;\n      } else if (servo2Pos >= 180) {\n        servo2Pos = 180;\n        servo2Dir = -1; // Reverse direction\n        if (!servo2FirstSweep) {\n          servo2Waiting = true;\n          servo2WaitStart = currentMillis;\n        }\n        servo2FirstSweep = false;\n      }\n    }\n  }\n}\n\n// Function to update 7-segment display via 74HC595 shift register\nvoid updateSevSeg(int digit) {\n  byte segments = digitSegments[digit];\n  \n  digitalWrite(latchPin, LOW);\n  shiftOut(dataPin, clockPin, LSBFIRST, segments);\n  digitalWrite(latchPin, HIGH);\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 1598,
+ "output_tokens": 1976,
+ "thought_tokens": 0,
+ "llm_latency_s": 35.788,
+ "wall_s": 37.31,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true,
+ "hidden": {
+  "status": "fail",
+  "msg": [
+   0,
+   0,
+   0
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": false,
+    "checks": [
+     {
+      "t": 4.25,
+      "expect": {
+       "led1": "off",
+       "led2": "on",
+       "sevseg1": "2",
+       "servo1": 180.0,
+       "servo2": 0.0
+      },
+      "observed": {
+       "t": 4.25,
+       "led1": 0.0,
+       "led2": 1.0,
+       "sevseg1": null,
+       "servo1": 166.9,
+       "servo2": 13.0
+      },
+      "passed": false,
+      "failed": [
+       "sevseg1",
+       "servo1",
+       "servo2"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": false,
+    "checks": [
+     {
+      "t": 16.25,
+      "expect": {
+       "led1": "off",
+       "led2": "on",
+       "sevseg1": "8",
+       "servo1": 180.0,
+       "servo2": 0.0
+      },
+      "observed": {
+       "t": 16.25,
+       "led1": 0.0,
+       "led2": 1.0,
+       "sevseg1": null,
+       "servo1": 164.0,
+       "servo2": 15.9
+      },
+      "passed": false,
+      "failed": [
+       "sevseg1",
+       "servo1",
+       "servo2"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": false,
+    "checks": [
+     {
+      "t": 16.55,
+      "expect": {
+       "led1": "off",
+       "led2": "on",
+       "sevseg1": "8",
+       "servo1": 180.0,
+       "servo2": 0.0
+      },
+      "observed": {
+       "t": 16.55,
+       "led1": 0.0,
+       "led2": 1.0,
+       "sevseg1": null,
+       "servo1": 149.9,
+       "servo2": 30.0
+      },
+      "passed": false,
+      "failed": [
+       "sevseg1",
+       "servo1",
+       "servo2"
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

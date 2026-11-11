@@ -1,0 +1,29 @@
+{
+ "task_id": 14,
+ "status": "done",
+ "config": "single_shot",
+ "final_code": "// Pin definitions based on connections\nconst int latchPin = A1; // STCP\nconst int clockPin = A2; // SHCP\nconst int dataPin = A0;  // DS\n\n// Segment encoding for Common Anode 7-segment display (0-9)\n// Assuming Q0=A, Q1=B, Q2=C, Q3=D, Q4=E, Q5=F, Q6=G\n// For Common Anode, LOW turns segment ON, HIGH turns segment OFF.\n// Let's define bit patterns for 0-9 (0 = segment ON, 1 = segment OFF):\nconst byte digitSegments[10] = {\n  0b00111111, // 0: A, B, C, D, E, F ON (G OFF) -> 0x3F inverted if active LOW\n  0b00000110, // 1: B, C ON\n  0b01011011, // 2: A, B, D, E, G ON\n  0b01001111, // 3: A, B, C, D, G ON\n  0b01100110, // 4: B, C, F, G ON\n  0b01101101, // 5: A, C, D, F, G ON\n  0b01111101, // 6: A, C, D, E, F, G ON\n  0b00000111, // 7: A, B, C ON\n  0b01111111, // 8: All segments ON\n  0b01101111  // 9: A, B, C, D, F, G ON\n};\n\n// Note: Depending on whether the 7-segment is Common Anode or Common Cathode\n// and how Q0-Q6 wire up, we send the appropriate byte to the shift register.\n// Let's assume standard active-HIGH logic for simplicity, or invert if needed.\n// Here we assume standard segment patterns (1 = ON, 0 = OFF):\nconst byte SEG_DATA[10] = {\n  0b00111111, // 0\n  0b00000110, // 1\n  0b01011011, // 2\n  0b01001111, // 3\n  0b01100110, // 4\n  0b01101101, // 5\n  0b01111101, // 6\n  0b00000111, // 7\n  0b01111111, // 8\n  0b01101111  // 9\n};\n\nunsigned long timer = 0;\nunsigned long previousMillis = 0;\nconst interval = 1000; // 1 real-time second\n\nvoid setup() {\n  pinMode(latchPin, OUTPUT);\n  pinMode(clockPin, OUTPUT);\n  pinMode(dataPin, OUTPUT);\n\n  // Initialization: Upon powering on or resetting, the 7-segment display should be off.\n  digitalWrite(latchPin, LOW);\n  shiftOut(dataPin, clockPin, MSBFIRST, 0x00); // All segments OFF\n  digitalWrite(latchPin, HIGH);\n}\n\nvoid loop() {\n  unsigned long currentMillis = millis();\n\n  // Every real-time second, increment timer by 2 seconds\n  if (currentMillis - previousMillis >= 1000) {\n    previousMillis = currentMillis;\n    timer += 2;\n\n    int displayValue = 0;\n    \n    // Display Rule: If the timer value exceeds 10 seconds, \n    // only the last digit of the timer value should be displayed.\n    if (timer > 10) {\n      displayValue = timer % 10;\n    } else {\n      displayValue = timer % 10; // For values <= 10 (like 0, 2, 4, 6, 8, 10), last digit is used.\n    }\n\n    // Output to shift register\n    digitalWrite(latchPin, LOW);\n    shiftOut(dataPin, clockPin, MSBFIRST, SEG_DATA[displayValue]);\n    digitalWrite(latchPin, HIGH);\n  }\n}\n",
+ "self_verified": false,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 1125,
+ "output_tokens": 1802,
+ "thought_tokens": 0,
+ "llm_latency_s": 13.711,
+ "wall_s": 14.26,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": false,
+ "hidden": {
+  "status": "build_error",
+  "msg": [
+   0,
+   0,
+   0
+  ],
+  "error": "sketch.ino:42:7: error: a type specifier is required for all declarations\n   42 | const interval = 1000; // 1 real-time second\n      | ~~~~~ ^\n1 error generated.",
+  "frozen": null,
+  "cases": []
+ }
+}

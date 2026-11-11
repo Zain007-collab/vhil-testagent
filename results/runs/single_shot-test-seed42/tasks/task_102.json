@@ -1,0 +1,207 @@
+{
+ "task_id": 102,
+ "status": "done",
+ "config": "single_shot",
+ "final_code": "#include <Servo.h>\n\n// Define pins for LEDs\nconst int led1Pin = 2;\nconst int led2Pin = 3;\nconst int led3Pin = 4;\n\n// Define pins for 74HC595 shift registers\nconst int dsPin = A0;   // Data\nconst int stcpPin = A1; // Latch\nconst int shcpPin = A2; // Clock\n\n// Define pins for Servos\nconst int servo1Pin = 5;\nconst int servo2Pin = 6;\nconst int servo3Pin = 7;\n\nServo servo1;\nServo servo2;\nServo servo3;\n\n// Segment encoding for numbers 0-9 (common anode, assuming LOW turns segment ON)\n// Bits correspond to Q0-Q6: A, B, C, D, E, F, G\nconst byte digitSegments[10] = {\n  0b11000000, // 0: A, B, C, D, E, F on\n  0b11111001, // 1: B, C on\n  0b10100100, // 2: A, B, D, E, G on\n  0b10110000, // 3: A, B, C, D, G on\n  0b10011001, // 4: B, C, F, G on\n  0b10010010, // 5: A, C, D, F, G on\n  0b10000010, // 6: A, C, D, E, F, G on\n  0b11111000, // 7: A, B, C on\n  0b10000000, // 8: All segments on\n  0b10010000  // 9: A, B, C, D, F, G on\n};\n\nint currentNumber = 0;\nunsigned long previousMillis = 0;\nconst long interval = 2000; // 2 seconds\n\nvoid setup() {\n  // Initialize LED pins\n  pinMode(led1Pin, OUTPUT);\n  pinMode(led2Pin, OUTPUT);\n  pinMode(led3Pin, OUTPUT);\n\n  // Initialize Shift Register pins\n  pinMode(dsPin, OUTPUT);\n  pinMode(stcpPin, OUTPUT);\n  pinMode(shcpPin, OUTPUT);\n\n  // Attach servos\n  servo1.attach(servo1Pin);\n  servo2.attach(servo2Pin);\n  servo3.attach(servo3Pin);\n\n  // Initial state setup\n  currentNumber = 0;\n  updateSystem(currentNumber);\n}\n\nvoid loop() {\n  unsigned long currentMillis = millis();\n\n  // Every 2 seconds, increment the number\n  if (currentMillis - previousMillis >= interval) {\n    previousMillis = currentMillis;\n    currentNumber++;\n    if (currentNumber > 99) {\n      currentNumber = 0;\n    }\n    updateSystem(currentNumber);\n  }\n}\n\nvoid updateSystem(int num) {\n  int tens = num / 10;\n  int units = num % 10;\n\n  // 1. Update 7-Segment Displays using 74HC595 cascade\n  digitalWrite(stcpPin, LOW);\n  // Shift out data for sevseg2 (tens digit)\n  shiftOut(dsPin, shcpPin, MSBFIRST, digitSegments[tens]);\n  // Shift out data for sevseg1 (units digit)\n  shiftOut(dsPin, shcpPin, MSBFIRST, digitSegments[units]);\n  digitalWrite(stcpPin, HIGH);\n\n  // 2. Update LED Behavior based on units digit\n  digitalWrite(led1Pin, LOW);\n  digitalWrite(led2Pin, LOW);\n  digitalWrite(led3Pin, LOW);\n\n  if (units >= 0 && units <= 2) {\n    digitalWrite(led1Pin, HIGH);\n  } else if (units >= 3 && units <= 5) {\n    digitalWrite(led2Pin, HIGH);\n  } else if (units >= 6 && units <= 9) {\n    digitalWrite(led3Pin, HIGH);\n  }\n\n  // 3. Update Servo Behavior based on tens digit\n  if (tens >= 0 && tens <= 2) {\n    servo1.write(30);\n    servo2.write(60);\n    servo3.write(90);\n  } else if (tens >= 3 && tens <= 5) {\n    servo1.write(60);\n    servo2.write(90);\n    servo3.write(120);\n  } else if (tens >= 6 && tens <= 9) {\n    servo1.write(90);\n    servo2.write(120);\n    servo3.write(150);\n  }\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 1952,
+ "output_tokens": 1164,
+ "thought_tokens": 0,
+ "llm_latency_s": 43.114,
+ "wall_s": 44.61,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true,
+ "hidden": {
+  "status": "fail",
+  "msg": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": false,
+    "checks": [
+     {
+      "t": 2.25,
+      "expect": {
+       "sevseg1": "0",
+       "sevseg2": "1",
+       "led1": "on",
+       "led2": "off",
+       "led3": "off",
+       "servo1": 29.97,
+       "servo2": 59.94,
+       "servo3": 90.0
+      },
+      "observed": {
+       "t": 2.25,
+       "led1": 1.0,
+       "led2": 0.0,
+       "led3": 0.0,
+       "sevseg1": "1",
+       "sevseg2": "0",
+       "servo1": 30.0,
+       "servo2": 59.9,
+       "servo3": 90.0
+      },
+      "passed": false,
+      "failed": [
+       "sevseg1",
+       "sevseg2"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": false,
+    "checks": [
+     {
+      "t": 8.4,
+      "expect": {
+       "sevseg1": "0",
+       "sevseg2": "4",
+       "led1": "off",
+       "led2": "on",
+       "led3": "off",
+       "servo1": 29.97,
+       "servo2": 59.94,
+       "servo3": 90.0
+      },
+      "observed": {
+       "t": 8.4,
+       "led1": 0.0,
+       "led2": 1.0,
+       "led3": 0.0,
+       "sevseg1": "4",
+       "sevseg2": "0",
+       "servo1": 30.0,
+       "servo2": 59.9,
+       "servo3": 90.0
+      },
+      "passed": false,
+      "failed": [
+       "sevseg1",
+       "sevseg2"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": false,
+    "checks": [
+     {
+      "t": 12.4,
+      "expect": {
+       "sevseg1": "0",
+       "sevseg2": "6",
+       "led1": "off",
+       "led2": "off",
+       "led3": "on",
+       "servo1": 29.97,
+       "servo2": 59.94,
+       "servo3": 90.0
+      },
+      "observed": {
+       "t": 12.4,
+       "led1": 0.0,
+       "led2": 0.0,
+       "led3": 1.0,
+       "sevseg1": "6",
+       "sevseg2": "0",
+       "servo1": 30.0,
+       "servo2": 59.9,
+       "servo3": 90.0
+      },
+      "passed": false,
+      "failed": [
+       "sevseg1",
+       "sevseg2"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 4,
+    "passed": false,
+    "checks": [
+     {
+      "t": 16.4,
+      "expect": {
+       "sevseg1": "0",
+       "sevseg2": "8",
+       "led1": "off",
+       "led2": "off",
+       "led3": "on",
+       "servo1": 29.97,
+       "servo2": 59.94,
+       "servo3": 90.0
+      },
+      "observed": {
+       "t": 16.4,
+       "led1": 0.0,
+       "led2": 0.0,
+       "led3": 1.0,
+       "sevseg1": "8",
+       "sevseg2": "0",
+       "servo1": 30.0,
+       "servo2": 59.9,
+       "servo3": 90.0
+      },
+      "passed": false,
+      "failed": [
+       "sevseg1",
+       "sevseg2"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 5,
+    "passed": false,
+    "checks": [
+     {
+      "t": 20.4,
+      "expect": {
+       "sevseg1": "1",
+       "sevseg2": "0",
+       "led1": "on",
+       "led2": "off",
+       "led3": "off",
+       "servo1": 29.97,
+       "servo2": 59.94,
+       "servo3": 90.0
+      },
+      "observed": {
+       "t": 20.4,
+       "led1": 1.0,
+       "led2": 0.0,
+       "led3": 0.0,
+       "sevseg1": "0",
+       "sevseg2": "1",
+       "servo1": 30.0,
+       "servo2": 59.9,
+       "servo3": 90.0
+      },
+      "passed": false,
+      "failed": [
+       "sevseg1",
+       "sevseg2"
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

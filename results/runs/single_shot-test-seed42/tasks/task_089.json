@@ -1,0 +1,191 @@
+{
+ "task_id": 89,
+ "status": "done",
+ "config": "single_shot",
+ "final_code": "// Arduino Mega Code for RGB LEDs, 7-Segment Display (via 74HC595), and Push Buttons\n\n// Pin definitions based on connections\nconst int btn1Pin = 2;\nconst int btn2Pin = 3;\nconst int btn3Pin = 4;\n\n// RGB 1 pins (PWM capable pins on Mega)\nconst int rgb1R = 5;\nconst int rgb1G = 6;\nconst int rgb1B = 7;\n\n// RGB 2 pins (PWM capable pins on Mega)\nconst int rgb2R = 8;\nconst int rgb2G = 9;\nconst int rgb2B = 10;\n\n// 74HC595 Shift Register pins\nconst int srDS = A0;   // Data\nconst int srSTCP = A1; // Latch\nconst int srSHCP = A2; // Clock\n\n// State variables\nint count = 0;\n\n// Button debouncing variables\nunsigned long lastDebounceTime = 0;\nunsigned long debounceDelay = 50; // 50ms debounce time\nint lastButtonState = HIGH;\n\n// 7-segment encoding for digits 0-9 (Common Anode assumed based on connections to VCC/MR)\n// Note: Depending on whether segments are active HIGH or LOW, adjust the bit pattern.\n// Here we assume standard bits for Q0-Q6 mapping to A-G.\nconst byte digitSegments[10] = {\n  0b00111111, // 0 -> A, B, C, D, E, F ON (Q0-Q5)\n  0b00000110, // 1 -> B, C ON (Q1, Q2)\n  0b01011011, // 2 -> A, B, D, E, G ON\n  0b01001111, // 3 -> A, B, C, D, G ON\n  0b01100110, // 4 -> B, C, F, G ON\n  0b01101101, // 5 -> A, C, D, F, G ON\n  0b01111101, // 6 -> A, C, D, E, F, G ON\n  0b00000111, // 7 -> A, B, C ON\n  0b01111111, // 8 -> A, B, C, D, E, F, G ON\n  0b01101111  // 9 -> A, B, C, D, F, G ON\n};\n\nvoid setup() {\n  // Initialize button pins with internal pull-up resistors\n  pinMode(btn1Pin, INPUT_PULLUP);\n  pinMode(btn2Pin, INPUT_PULLUP);\n  pinMode(btn3Pin, INPUT_PULLUP);\n\n  // Initialize RGB LED pins as outputs\n  pinMode(rgb1R, OUTPUT);\n  pinMode(rgb1G, OUTPUT);\n  pinMode(rgb1B, OUTPUT);\n  pinMode(rgb2R, OUTPUT);\n  pinMode(rgb2G, OUTPUT);\n  pinMode(rgb2B, OUTPUT);\n\n  // Initialize Shift Register pins as outputs\n  pinMode(srDS, OUTPUT);\n  pinMode(srSTCP, OUTPUT);\n  pinMode(srSHCP, OUTPUT);\n\n  // Initial state setup\n  count = 0;\n  updateDisplayAndLEDs();\n}\n\nvoid loop() {\n  // Read current states of the buttons (active LOW)\n  int readingBtn1 = digitalRead(btn1Pin);\n  int readingBtn2 = digitalRead(btn2Pin);\n  int readingBtn3 = digitalRead(btn3Pin);\n\n  // Check if any button is pressed (transition from HIGH to LOW)\n  bool buttonPressed = false;\n\n  // Simple debounced button check\n  if ((readingBtn1 == LOW || readingBtn2 == LOW || readingBtn3 == LOW)) {\n    if (millis() - lastDebounceTime > debounceDelay) {\n      // Wait for release or handle single press per touch\n      buttonPressed = true;\n      lastDebounceTime = millis();\n    }\n  }\n\n  if (buttonPressed) {\n    // Wait until all buttons are released to prevent multiple increments per hold\n    while (digitalRead(btn1Pin) == LOW || digitalRead(btn2Pin) == LOW || digitalRead(btn3Pin) == LOW) {\n      delay(10);\n    }\n\n    count++;\n    if (count > 15) {\n      count = 0;\n    }\n\n    updateDisplayAndLEDs();\n  }\n}\n\nvoid shiftOutData(byte data) {\n  digitalWrite(srSTCP, LOW);\n  shiftOut(srDS, srSHCP, LSBFIRST, data);\n  digitalWrite(srSTCP, HIGH);\n}\n\nvoid updateDisplayAndLEDs() {\n  // 1. Update 7-segment display (show ones digit if count > 9)\n  int displayDigit = count % 10;\n  shiftOutData(digitSegments[displayDigit]);\n\n  // 2. Update RGB LEDs based on count ranges\n  // RGB LEDs are Common Cathode connected (COM to GND), so HIGH turns on the color.\n  if (count < 5) {\n    // RGB1: Red, RGB2: Blue\n    setColor(rgb1R, rgb1G, rgb1B, 255, 0, 0);\n    setColor(rgb2R, rgb2G, rgb2B, 0, 0, 255);\n  } \n  else if (count >= 5 && count <= 9) {\n    // RGB1: Green, RGB2: Yellow (Red + Green)\n    setColor(rgb1R, rgb1G, rgb1B, 0, 255, 0);\n    setColor(rgb2R, rgb2G, rgb2B, 255, 255, 0);\n  } \n  else { // count >= 10 and <= 15\n    // RGB1: Purple (Red + Blue), RGB2: Cyan (Green + Blue)\n    setColor(rgb1R, rgb1G, rgb1B, 255, 0, 255);\n    setColor(rgb2R, rgb2G, rgb2B, 0, 255, 255);\n  }\n}\n\nvoid setColor(int rPin, int gPin, int bPin, int redVal, int greenVal, int blueVal) {\n  analogWrite(rPin, redVal);\n  analogWrite(gPin, greenVal);\n  analogWrite(bPin, blueVal);\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 1865,
+ "output_tokens": 1567,
+ "thought_tokens": 0,
+ "llm_latency_s": 11.843,
+ "wall_s": 13.34,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true,
+ "hidden": {
+  "status": "fail",
+  "msg": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": false,
+    "checks": [
+     {
+      "t": 1.0,
+      "expect": {
+       "rgb1": [
+        1.0,
+        0.0,
+        0.0
+       ],
+       "rgb2": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "sevseg1": "0"
+      },
+      "observed": {
+       "t": 1.0,
+       "rgb1": [
+        1.0,
+        0.0,
+        0.0
+       ],
+       "rgb2": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "sevseg1": null
+      },
+      "passed": false,
+      "failed": [
+       "sevseg1"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": false,
+    "checks": [
+     {
+      "t": 4.168,
+      "expect": {
+       "rgb1": [
+        0.0,
+        1.0,
+        0.0
+       ],
+       "rgb2": [
+        1.0,
+        1.0,
+        0.0
+       ],
+       "sevseg1": "6"
+      },
+      "observed": {
+       "t": 4.168,
+       "rgb1": [
+        0.0,
+        1.0,
+        0.0
+       ],
+       "rgb2": [
+        1.0,
+        1.0,
+        0.0
+       ],
+       "sevseg1": null
+      },
+      "passed": false,
+      "failed": [
+       "sevseg1"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": false,
+    "checks": [
+     {
+      "t": 8.336,
+      "expect": {
+       "rgb1": [
+        1.0,
+        0.0,
+        1.0
+       ],
+       "rgb2": [
+        0.0,
+        1.0,
+        1.0
+       ],
+       "sevseg1": "2"
+      },
+      "observed": {
+       "t": 8.336,
+       "rgb1": [
+        1.0,
+        0.0,
+        1.0
+       ],
+       "rgb2": [
+        0.0,
+        1.0,
+        1.0
+       ],
+       "sevseg1": null
+      },
+      "passed": false,
+      "failed": [
+       "sevseg1"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 4,
+    "passed": false,
+    "checks": [
+     {
+      "t": 11.898,
+      "expect": {
+       "rgb1": [
+        1.0,
+        0.0,
+        0.0
+       ],
+       "rgb2": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "sevseg1": "0"
+      },
+      "observed": {
+       "t": 11.898,
+       "rgb1": [
+        1.0,
+        0.0,
+        0.0
+       ],
+       "rgb2": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "sevseg1": null
+      },
+      "passed": false,
+      "failed": [
+       "sevseg1"
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

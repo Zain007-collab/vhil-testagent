@@ -1,0 +1,227 @@
+{
+ "task_id": 122,
+ "status": "done",
+ "config": "single_shot",
+ "final_code": "/*\n  Embedded System Design: 3-bit Binary Input System\n  Board: Arduino Mega 2560\n  \n  Connections Summary:\n  - led1 (Bit 0): Pin 2\n  - led2 (Bit 1): Pin 3\n  - led3 (Bit 2): Pin 4\n  - btn1 (Bit 0 input): Pin 5 (with internal pullup, grounded on press)\n  - btn2 (Bit 1 input): Pin 6 (with internal pullup, grounded on press)\n  - btn3 (Bit 2 input): Pin 7 (with internal pullup, grounded on press)\n  - bargraph1 Segments 1-7 (Decimal 1-7): Pins 8, 9, 10, 11, 12, 13, 44\n*/\n\n// Pin Definitions\nconst int PIN_LED1 = 2;\nconst int PIN_LED2 = 3;\nconst int PIN_LED3 = 4;\n\nconst int PIN_BTN1 = 5;\nconst int PIN_BTN2 = 6;\nconst int PIN_BTN3 = 7;\n\n// Bar graph pins mapping for decimal values 1 to 7\nconst int bargraphPins[8] = {-1, 8, 9, 10, 11, 12, 13, 44}; // Index 0 unused, 1-7 mapped to pins\n\n// State variables for binary bits (0 or 1)\nint bit0 = 0;\nint bit1 = 0;\nint bit2 = 0;\n\n// Debounce and stable press time tracking variables (0.15 seconds = 150 ms)\nconst unsigned long DEBOUNCE_THRESHOLD = 150;\n\nunsigned long lastDebounceTime1 = 0;\nunsigned long lastDebounceTime2 = 0;\nunsigned long lastDebounceTime3 = 0;\n\nint lastButtonState1 = HIGH;\nint lastButtonState2 = HIGH;\nint lastButtonState3 = HIGH;\n\nint buttonState1 = HIGH;\nint buttonState2 = HIGH;\nint buttonState3 = HIGH;\n\nvoid setup() {\n  // Initialize LED pins as outputs\n  pinMode(PIN_LED1, OUTPUT);\n  pinMode(PIN_LED2, OUTPUT);\n  pinMode(PIN_LED3, OUTPUT);\n\n  // Initialize button pins as inputs with internal pull-up resistors\n  pinMode(PIN_BTN1, INPUT_PULLUP);\n  pinMode(PIN_BTN2, INPUT_PULLUP);\n  pinMode(PIN_BTN3, INPUT_PULLUP);\n\n  // Initialize bar graph pins as outputs\n  for (int i = 1; i <= 7; i++) {\n    pinMode(bargraphPins[i], OUTPUT);\n    digitalWrite(bargraphPins[i], LOW);\n  }\n\n  // Ensure all LEDs and bar graph segments are off upon startup/reset\n  digitalWrite(PIN_LED1, LOW);\n  digitalWrite(PIN_LED2, LOW);\n  digitalWrite(PIN_LED3, LOW);\n}\n\nvoid loop() {\n  unsigned long currentTime = millis();\n\n  // --- Button 1 Handling (Bit 0) ---\n  int reading1 = digitalRead(PIN_BTN1);\n  if (reading1 != lastButtonState1) {\n    lastDebounceTime1 = currentTime;\n  }\n  if ((currentTime - lastDebounceTime1) > DEBOUNCE_THRESHOLD) {\n    if (reading1 != buttonState1) {\n      buttonState1 = reading1;\n      // Trigger on falling edge (button press since INPUT_PULLUP is used)\n      if (buttonState1 == LOW) {\n        bit0 = !bit0; // Toggle bit 0\n      }\n    }\n  }\n  lastButtonState1 = reading1;\n\n  // --- Button 2 Handling (Bit 1) ---\n  int reading2 = digitalRead(PIN_BTN2);\n  if (reading2 != lastButtonState2) {\n    lastDebounceTime2 = currentTime;\n  }\n  if ((currentTime - lastDebounceTime2) > DEBOUNCE_THRESHOLD) {\n    if (reading2 != buttonState2) {\n      buttonState2 = reading2;\n      // Trigger on falling edge\n      if (buttonState2 == LOW) {\n        bit1 = !bit1; // Toggle bit 1\n      }\n    }\n  }\n  lastButtonState2 = reading2;\n\n  // --- Button 3 Handling (Bit 2) ---\n  int reading3 = digitalRead(PIN_BTN3);\n  if (reading3 != lastButtonState3) {\n    lastDebounceTime3 = currentTime;\n  }\n  if ((currentTime - lastDebounceTime3) > DEBOUNCE_THRESHOLD) {\n    if (reading3 != buttonState3) {\n      buttonState3 = reading3;\n      // Trigger on falling edge\n      if (buttonState3 == LOW) {\n        bit2 = !bit2; // Toggle bit 2\n      }\n    }\n  }\n  lastButtonState3 = reading3;\n\n  // --- Update LEDs according to bit states ---\n  digitalWrite(PIN_LED1, bit0 ? HIGH : LOW);\n  digitalWrite(PIN_LED2, bit1 ? HIGH : LOW);\n  digitalWrite(PIN_LED3, bit2 ? HIGH : LOW);\n\n  // --- Calculate Decimal Value and Update Bar Graph ---\n  int decimalValue = (bit2 << 2) | (bit1 << 1) | bit0;\n\n  // Update bar graph segments (segments 1 to 7)\n  for (int i = 1; i <= 7; i++) {\n    if (i == decimalValue) {\n      digitalWrite(bargraphPins[i], HIGH);\n    } else {\n      digitalWrite(bargraphPins[i], LOW);\n    }\n  }\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 1563,
+ "output_tokens": 1362,
+ "thought_tokens": 0,
+ "llm_latency_s": 6.662,
+ "wall_s": 8.03,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true,
+ "hidden": {
+  "status": "fail",
+  "msg": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": true,
+    "checks": [
+     {
+      "t": 0.45,
+      "expect": {
+       "led1": "off",
+       "led2": "off",
+       "led3": "off",
+       "bargraph1": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "observed": {
+       "t": 0.45,
+       "led1": 0.0,
+       "led2": 0.0,
+       "led3": 0.0,
+       "bargraph1": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": false,
+    "checks": [
+     {
+      "t": 3.153,
+      "expect": {
+       "led1": "on",
+       "led2": "off",
+       "led3": "off",
+       "bargraph1": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "observed": {
+       "t": 3.153,
+       "led1": 0.0,
+       "led2": 0.0,
+       "led3": 0.0,
+       "bargraph1": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "passed": false,
+      "failed": [
+       "led1",
+       "bargraph1"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": false,
+    "checks": [
+     {
+      "t": 5.806,
+      "expect": {
+       "led1": "on",
+       "led2": "on",
+       "led3": "off",
+       "bargraph1": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "observed": {
+       "t": 5.806,
+       "led1": 0.0,
+       "led2": 0.0,
+       "led3": 0.0,
+       "bargraph1": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "passed": false,
+      "failed": [
+       "led1",
+       "led2",
+       "bargraph1"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 4,
+    "passed": false,
+    "checks": [
+     {
+      "t": 8.459,
+      "expect": {
+       "led1": "on",
+       "led2": "on",
+       "led3": "on",
+       "bargraph1": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+       ]
+      },
+      "observed": {
+       "t": 8.459,
+       "led1": 0.0,
+       "led2": 0.0,
+       "led3": 0.0,
+       "bargraph1": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "passed": false,
+      "failed": [
+       "led1",
+       "led2",
+       "led3",
+       "bargraph1"
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

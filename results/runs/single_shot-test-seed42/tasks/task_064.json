@@ -1,0 +1,108 @@
+{
+ "task_id": 64,
+ "status": "done",
+ "config": "single_shot",
+ "final_code": "// Pin definitions based on the provided connections\nconst int PIN_BTN1 = 2;       // btn1 connected to digital pin 2\nconst int PIN_BTN2 = 3;       // btn2 connected to digital pin 3\nconst int PIN_LED_R = 4;      // rgb1 Red pin connected to digital pin 4\nconst int PIN_LED_G = 5;      // rgb1 Green pin connected to digital pin 5\nconst int PIN_LED_B = 6;      // rgb1 Blue pin connected to digital pin 6\n\n// Color sequence definition (Common Cathode RGB LED assumed, where HIGH turns on the color)\n// Sequence: Off -> Red -> Green -> Blue -> Yellow -> Cyan -> Magenta -> White -> Off\nstruct Color {\n  bool r;\n  bool g;\n  bool b;\n};\n\nconst Color COLOR_SEQUENCE[] = {\n  {LOW,  LOW,  LOW},   // Off\n  {HIGH, LOW,  LOW},   // Red\n  {LOW,  HIGH, LOW},   // Green\n  {LOW,  LOW,  HIGH},  // Blue\n  {HIGH, HIGH, LOW},   // Yellow (Red + Green)\n  {LOW,  HIGH, HIGH},  // Cyan (Green + Blue)\n  {HIGH, LOW,  HIGH},  // Magenta (Red + Blue)\n  {HIGH, HIGH, HIGH}   // White (Red + Green + Blue)\n};\n\nconst int NUM_COLORS = 8;\nint currentColorIndex = 0;   // Starts at 0 (Off)\n\n// Debounce variables\nunsigned long lastDebounceTime1 = 0;\nunsigned long lastDebounceTime2 = 0;\nconst unsigned long debounceDelay = 50; // 50 ms debounce delay\n\n// Button state tracking\nint lastBtn1State = HIGH;\nint lastBtn2State = HIGH;\nint btn1State = HIGH;\nint btn2State = HIGH;\n\nvoid setup() {\n  // Initialize button pins with internal pull-up resistors\n  pinMode(PIN_BTN1, INPUT_PULLUP);\n  pinMode(PIN_BTN2, INPUT_PULLUP);\n\n  // Initialize RGB LED pins as outputs\n  pinMode(PIN_LED_R, OUTPUT);\n  pinMode(PIN_LED_G, OUTPUT);\n  pinMode(PIN_LED_B, OUTPUT);\n\n  // Rule 1: Initialization - RGB LED starts in the off state\n  updateLED();\n}\n\nvoid loop() {\n  unsigned long currentMillis = millis();\n\n  // Read btn1 with debouncing\n  int reading1 = digitalRead(PIN_BTN1);\n  if (reading1 != lastBtn1State) {\n    lastDebounceTime1 = currentMillis;\n  }\n  if ((currentMillis - lastDebounceTime1) > debounceDelay) {\n    if (reading1 != btn1State) {\n      btn1State = reading1;\n      // Trigger on button press (transition from HIGH to LOW due to INPUT_PULLUP)\n      if (btn1State == LOW) {\n        currentColorIndex = (currentColorIndex + 1) % NUM_COLORS;\n        updateLED();\n      }\n    }\n  }\n  lastBtn1State = reading1;\n\n  // Read btn2 with debouncing\n  int reading2 = digitalRead(PIN_BTN2);\n  if (reading2 != lastBtn2State) {\n    lastDebounceTime2 = currentMillis;\n  }\n  if ((currentMillis - lastDebounceTime2) > debounceDelay) {\n    if (reading2 != btn2State) {\n      btn2State = reading2;\n      // Trigger on button press (transition from HIGH to LOW due to INPUT_PULLUP)\n      if (btn2State == LOW) {\n        currentColorIndex = (currentColorIndex - 1 + NUM_COLORS) % NUM_COLORS;\n        updateLED();\n      }\n    }\n  }\n  lastBtn2State = reading2;\n}\n\n// Function to update the RGB LED according to the current color index\nvoid updateLED() {\n  digitalWrite(PIN_LED_R, COLOR_SEQUENCE[currentColorIndex].r);\n  digitalWrite(PIN_LED_G, COLOR_SEQUENCE[currentColorIndex].g);\n  digitalWrite(PIN_LED_B, COLOR_SEQUENCE[currentColorIndex].b);\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 1026,
+ "output_tokens": 985,
+ "thought_tokens": 0,
+ "llm_latency_s": 20.316,
+ "wall_s": 21.69,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true,
+ "hidden": {
+  "status": "pass",
+  "msg": [
+   1,
+   1,
+   1
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": true,
+    "checks": [
+     {
+      "t": 0.503,
+      "expect": {
+       "rgb1": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      },
+      "observed": {
+       "t": 0.503,
+       "rgb1": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": true,
+    "checks": [
+     {
+      "t": 2.412,
+      "expect": {
+       "rgb1": [
+        0.0,
+        1.0,
+        0.0
+       ]
+      },
+      "observed": {
+       "t": 2.412,
+       "rgb1": [
+        0.0,
+        1.0,
+        0.0
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": true,
+    "checks": [
+     {
+      "t": 6.58,
+      "expect": {
+       "rgb1": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "observed": {
+       "t": 6.58,
+       "rgb1": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   }
+  ]
+ }
+}

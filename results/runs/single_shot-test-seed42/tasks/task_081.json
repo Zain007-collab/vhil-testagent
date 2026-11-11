@@ -1,0 +1,162 @@
+{
+ "task_id": 81,
+ "status": "done",
+ "config": "single_shot",
+ "final_code": "// Pin definitions based on Connections\nconst int btn1Pin = 2;\nconst int btn2Pin = 3;\nconst int btn3Pin = 4;\n\nconst int dsPin = A0;\nconst int stcpPin = A1;\nconst int shcpPin = A2;\n\n// Bar graph pins (A1 to A10 connected to mega pins 5..13 and 44)\nconst int bargraphPins[] = {5, 6, 7, 8, 9, 10, 11, 12, 13, 44};\n\n// Current count value (0 - 99)\nint currentNumber = 0;\n\n// Debounce parameters\nunsigned long lastDebounceTime1 = 0;\nunsigned long lastDebounceTime2 = 0;\nunsigned long lastDebounceTime3 = 0;\nconst unsigned long debounceDelay = 50; // 50 ms debounce\n\nint lastButtonState1 = HIGH;\nint lastButtonState2 = HIGH;\nint lastButtonState3 = HIGH;\n\nint buttonState1 = HIGH;\nint buttonState2 = HIGH;\nint buttonState3 = HIGH;\n\n// 7-segment encoding for digits 0-9 (Common Anode assumed based on connections to VCC/COM)\n// For Common Anode, a segment lights up when the output is LOW (0).\n// Segments order: A, B, C, D, E, F, G corresponding to Q0, Q1, Q2, Q3, Q4, Q5, Q6\nconst byte digitCode[] = {\n  0b11000000, // 0: A,B,C,D,E,F ON (LOW)\n  0b11111001, // 1: B,C ON\n  0b10100100, // 2: A,B,D,E,G ON\n  0b10110000, // 3: A,B,C,D,G ON\n  0b10011001, // 4: B,C,F,G ON\n  0b10010010, // 5: A,C,D,F,G ON\n  0b10000010, // 6: A,C,D,E,F,G ON\n  0b11111000, // 7: A,B,C ON\n  0b10000000, // 8: All segments ON\n  0b10010000  // 9: A,B,C,D,F,G ON\n};\n\nvoid setup() {\n  // Initialize button pins with internal pull-up resistors\n  pinMode(btn1Pin, INPUT_PULLUP);\n  pinMode(btn2Pin, INPUT_PULLUP);\n  pinMode(btn3Pin, INPUT_PULLUP);\n\n  // Initialize shift register control pins\n  pinMode(dsPin, OUTPUT);\n  pinMode(stcpPin, OUTPUT);\n  pinMode(shcpPin, OUTPUT);\n\n  // Initialize bar graph pins\n  for (int i = 0; i < 10; i++) {\n    pinMode(bargraphPins[i], OUTPUT);\n    digitalWrite(bargraphPins[i], LOW);\n  }\n\n  // Initial display update\n  updateDisplays();\n}\n\nvoid loop() {\n  // Read button states\n  int reading1 = digitalRead(btn1Pin);\n  int reading2 = digitalRead(btn2Pin);\n  int reading3 = digitalRead(btn3Pin);\n\n  unsigned long currentMillis = millis();\n\n  // Debounce btn1\n  if (reading1 != lastButtonState1) {\n    lastDebounceTime1 = currentMillis;\n  }\n  if ((currentMillis - lastDebounceTime1) > debounceDelay) {\n    if (reading1 != buttonState1) {\n      buttonState1 = reading1;\n      if (buttonState1 == LOW) {\n        // btn1 pressed: Increment by 1\n        currentNumber++;\n        if (currentNumber > 99) {\n          currentNumber = 0;\n        }\n        updateDisplays();\n      }\n    }\n  }\n  lastButtonState1 = reading1;\n\n  // Debounce btn2\n  if (reading2 != lastButtonState2) {\n    lastDebounceTime2 = currentMillis;\n  }\n  if ((currentMillis - lastDebounceTime2) > debounceDelay) {\n    if (reading2 != buttonState2) {\n      buttonState2 = reading2;\n      if (buttonState2 == LOW) {\n        // btn2 pressed: Increment by 5\n        currentNumber += 5;\n        if (currentNumber > 99) {\n          currentNumber = 0;\n        }\n        updateDisplays();\n      }\n    }\n  }\n  lastButtonState2 = reading2;\n\n  // Debounce btn3\n  if (reading3 != lastButtonState3) {\n    lastDebounceTime3 = currentMillis;\n  }\n  if ((currentMillis - lastDebounceTime3) > debounceDelay) {\n    if (reading3 != buttonState3) {\n      buttonState3 = reading3;\n      if (buttonState3 == LOW) {\n        // btn3 pressed: Reset to 0\n        currentNumber = 0;\n        updateDisplays();\n      }\n    }\n  }\n  lastButtonState3 = reading3;\n}\n\nvoid updateDisplays() {\n  int tens = currentNumber / 10;\n  int units = currentNumber % 10;\n\n  // Update 7-segment displays via shift registers\n  digitalWrite(stcpPin, LOW);\n  \n  // Shift out data for sevseg2 (units) then sevseg1 (tens) since sr1 cascades to sr2\n  shiftOut(dsPin, shcpPin, MSBFIRST, digitCode[units]);\n  shiftOut(dsPin, shcpPin, MSBFIRST, digitCode[tens]);\n  \n  digitalWrite(stcpPin, HIGH);\n\n  // Update LED bar graph (tens digit determines number of lit LEDs)\n  for (int i = 0; i < 10; i++) {\n    if (i < tens) {\n      digitalWrite(bargraphPins[i], HIGH);\n    } else {\n      digitalWrite(bargraphPins[i], LOW);\n    }\n  }\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 2171,
+ "output_tokens": 1500,
+ "thought_tokens": 0,
+ "llm_latency_s": 33.75,
+ "wall_s": 35.27,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true,
+ "hidden": {
+  "status": "pass",
+  "msg": [
+   1,
+   1,
+   1
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": true,
+    "checks": [
+     {
+      "t": 0.759,
+      "expect": {
+       "sevseg1": "0",
+       "sevseg2": "3",
+       "bargraph1": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "observed": {
+       "t": 0.759,
+       "sevseg1": "0",
+       "sevseg2": "3",
+       "bargraph1": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": true,
+    "checks": [
+     {
+      "t": 3.018,
+      "expect": {
+       "sevseg1": "1",
+       "sevseg2": "8",
+       "bargraph1": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "observed": {
+       "t": 3.018,
+       "sevseg1": "1",
+       "sevseg2": "8",
+       "bargraph1": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": true,
+    "checks": [
+     {
+      "t": 4.171,
+      "expect": {
+       "sevseg1": "0",
+       "sevseg2": "0",
+       "bargraph1": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "observed": {
+       "t": 4.171,
+       "sevseg1": "0",
+       "sevseg2": "0",
+       "bargraph1": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   }
+  ]
+ }
+}

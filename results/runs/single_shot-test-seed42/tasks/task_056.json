@@ -1,0 +1,191 @@
+{
+ "task_id": 56,
+ "status": "done",
+ "config": "single_shot",
+ "final_code": "// Pin definitions based on the provided connections\n// RGB LED 1\nconst int rgb1_R = 2;\nconst int rgb1_G = 3;\nconst int rgb1_B = 4;\n\n// RGB LED 2\nconst int rgb2_R = 5;\nconst int rgb2_G = 6;\nconst int rgb2_B = 7;\n\n// Shift Register Control Pins (connected to sr1, which chains to sr2)\nconst int DS = A0;\nconst int STCP = A1;\nconst int SHCP = A2;\n\n// 7-segment encoding for digits 0-9 (assuming Common Anode based on connections to VCC/MR)\n// Since SR outputs are connected to segments A-G, let's define the byte patterns.\n// For Common Anode, a LOW (0) turns on the segment, HIGH (1) turns it off.\n// Let's verify standard 7-segment mapping: Q0->A, Q1->B, Q2->C, Q3->D, Q4->E, Q5->F, Q6->G\n// Digits:\n// 0: A,B,C,D,E,F on -> Q0-Q5 LOW, Q6 HIGH -> 0b11000000 (0xC0) or inverted depending on logic.\n// Let's use a standard lookup table for common anode 7-segment displays:\n// Bits: [DP, G, F, E, D, C, B, A] -> mapped to Q7...Q0\nconst byte digitTable[10] = {\n  0b11000000, // 0: 0,1,2,3,4,5 ON, 6 OFF\n  0b11111001, // 1: 1,2 ON\n  0b10100100, // 2: 0,1,3,4,6 ON\n  0b10110000, // 3: 0,1,2,3,6 ON\n  0b10011001, // 4: 1,2,5,6 ON\n  0b10010010, // 5: 0,2,3,5,6 ON\n  0b10000010, // 6: 0,2,3,4,5,6 ON\n  0b11111000, // 7: 0,1,2 ON\n  0b10000000, // 8: all ON\n  0b10010000  // 9: 0,1,2,3,5,6 ON\n};\n\n// Color sequence definition: Red, Green, Blue, Yellow, Cyan, Magenta, White\n// Assuming Common Cathode RGB LEDs (COM to GND, HIGH turns on the color channel)\nenum Color { RED, GREEN, BLUE, YELLOW, CYAN, MAGENTA, WHITE };\nint currentColor = 0;\nint currentNumber = 0;\n\nunsigned long previousMillis = 0;\nconst long interval = 2000; // 2 seconds interval\n\nvoid setup() {\n  // Initialize RGB LED pins as outputs\n  pinMode(rgb1_R, OUTPUT);\n  pinMode(rgb1_G, OUTPUT);\n  pinMode(rgb1_B, OUTPUT);\n  pinMode(rgb2_R, OUTPUT);\n  pinMode(rgb2_G, OUTPUT);\n  pinMode(rgb2_B, OUTPUT);\n\n  // Initialize Shift Register pins as outputs\n  pinMode(DS, OUTPUT);\n  pinMode(STCP, OUTPUT);\n  pinMode(SHCP, OUTPUT);\n\n  // Initial State: RGB LEDs display Red, 7-segments show \"00\"\n  setColor(RED);\n  displayNumber(0);\n}\n\nvoid loop() {\n  unsigned long currentMillis = millis();\n\n  // Check if 2 seconds have passed\n  if (currentMillis - previousMillis >= interval) {\n    previousMillis = currentMillis;\n\n    // Update Color Sequence\n    currentColor = (currentColor + 1) % 7;\n    setColor(currentColor);\n\n    // Update 7-Segment Number\n    currentNumber++;\n    if (currentNumber > 99) {\n      currentNumber = 0;\n    }\n    displayNumber(currentNumber);\n  }\n}\n\nvoid setColor(int color) {\n  // Assuming Common Cathode: HIGH = ON, LOW = OFF\n  int rState = LOW, gState = LOW, bState = LOW;\n\n  switch (color) {\n    case RED:\n      rState = HIGH; gState = LOW;  bState = LOW;\n      break;\n    case GREEN:\n      rState = LOW;  gState = HIGH; bState = LOW;\n      break;\n    case BLUE:\n      rState = LOW;  gState = LOW;  bState = HIGH;\n      break;\n    case YELLOW:\n      rState = HIGH; gState = HIGH; bState = LOW;\n      break;\n    case CYAN:\n      rState = LOW;  gState = HIGH; bState = HIGH;\n      break;\n    case MAGENTA:\n      rState = HIGH; gState = LOW;  bState = HIGH;\n      break;\n    case WHITE:\n      rState = HIGH; gState = HIGH; bState = HIGH;\n      break;\n  }\n\n  // Apply to rgb1\n  digitalWrite(rgb1_R, rState);\n  digitalWrite(rgb1_G, gState);\n  digitalWrite(rgb1_B, bState);\n\n  // Apply to rgb2\n  digitalWrite(rgb2_R, rState);\n  digitalWrite(rgb2_G, gState);\n  digitalWrite(rgb2_B, bState);\n}\n\nvoid displayNumber(int num) {\n  int tens = num / 10;\n  int units = num % 10;\n\n  byte dataTens = digitTable[tens];\n  byte dataUnits = digitTable[units];\n\n  // Send data to shift registers\n  // Since sr1 is chained to sr2 (sr1's Q7S goes to sr2's DS), \n  // we shift out the second byte first (sr2 -> tens or units depending on chain order), \n  // then the first byte.\n  digitalWrite(STCP, LOW);\n  \n  // Shift out data for sr2 (sevseg2 - units) and sr1 (sevseg1 - tens)\n  shiftOut(DS, SHCP, MSBFIRST, dataUnits);\n  shiftOut(DS, SHCP, MSBFIRST, dataTens);\n\n  // Latch data to output pins\n  digitalWrite(STCP, HIGH);\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 1777,
+ "output_tokens": 1565,
+ "thought_tokens": 0,
+ "llm_latency_s": 21.522,
+ "wall_s": 22.92,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true,
+ "hidden": {
+  "status": "pass",
+  "msg": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": true,
+    "checks": [
+     {
+      "t": 2.25,
+      "expect": {
+       "rgb1": [
+        0.0,
+        1.0,
+        0.0
+       ],
+       "rgb2": [
+        0.0,
+        1.0,
+        0.0
+       ],
+       "sevseg1": "0",
+       "sevseg2": "1"
+      },
+      "observed": {
+       "t": 2.25,
+       "rgb1": [
+        0.0,
+        1.0,
+        0.0
+       ],
+       "rgb2": [
+        0.0,
+        1.0,
+        0.0
+       ],
+       "sevseg1": "0",
+       "sevseg2": "1"
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": true,
+    "checks": [
+     {
+      "t": 8.4,
+      "expect": {
+       "rgb1": [
+        0.0,
+        1.0,
+        1.0
+       ],
+       "rgb2": [
+        0.0,
+        1.0,
+        1.0
+       ],
+       "sevseg1": "0",
+       "sevseg2": "4"
+      },
+      "observed": {
+       "t": 8.4,
+       "rgb1": [
+        0.0,
+        1.0,
+        1.0
+       ],
+       "rgb2": [
+        0.0,
+        1.0,
+        1.0
+       ],
+       "sevseg1": "0",
+       "sevseg2": "4"
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": true,
+    "checks": [
+     {
+      "t": 18.6,
+      "expect": {
+       "rgb1": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "rgb2": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "sevseg1": "0",
+       "sevseg2": "9"
+      },
+      "observed": {
+       "t": 18.6,
+       "rgb1": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "rgb2": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "sevseg1": "0",
+       "sevseg2": "9"
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 4,
+    "passed": true,
+    "checks": [
+     {
+      "t": 32.8,
+      "expect": {
+       "rgb1": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "rgb2": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "sevseg1": "1",
+       "sevseg2": "6"
+      },
+      "observed": {
+       "t": 32.8,
+       "rgb1": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "rgb2": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "sevseg1": "1",
+       "sevseg2": "6"
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   }
+  ]
+ }
+}

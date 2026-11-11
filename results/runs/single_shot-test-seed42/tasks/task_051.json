@@ -1,0 +1,382 @@
+{
+ "task_id": 51,
+ "status": "done",
+ "config": "single_shot",
+ "final_code": "// Pin definitions based on the provided connections\n\n// RGB1 pins\nconst int rgb1_R = 2;\nconst int rgb1_G = 3;\nconst int rgb1_B = 4;\n\n// RGB2 pins\nconst int rgb2_R = 5;\nconst int rgb2_G = 6;\nconst int rgb2_B = 7;\n\n// RGB3 pins\nconst int rgb3_R = 8;\nconst int rgb3_G = 9;\nconst int rgb3_B = 10;\n\n// LED Bar Graph pins (Anodes)\nconst int bar1 = 11;\nconst int bar2 = 12;\nconst int bar3 = 13;\nconst int bar4 = 44;\nconst int bar5 = 45;\n\nvoid setup() {\n  // Set all RGB LED pins as outputs\n  pinMode(rgb1_R, OUTPUT);\n  pinMode(rgb1_G, OUTPUT);\n  pinMode(rgb1_B, OUTPUT);\n\n  pinMode(rgb2_R, OUTPUT);\n  pinMode(rgb2_G, OUTPUT);\n  pinMode(rgb2_B, OUTPUT);\n\n  pinMode(rgb3_R, OUTPUT);\n  pinMode(rgb3_G, OUTPUT);\n  pinMode(rgb3_B, OUTPUT);\n\n  // Set all LED bar graph pins as outputs\n  pinMode(bar1, OUTPUT);\n  pinMode(bar2, OUTPUT);\n  pinMode(bar3, OUTPUT);\n  pinMode(bar4, OUTPUT);\n  pinMode(bar5, OUTPUT);\n}\n\n// Helper function to turn off all outputs\nvoid turnOffAll() {\n  // Turn off RGB1\n  digitalWrite(rgb1_R, LOW);\n  digitalWrite(rgb1_G, LOW);\n  digitalWrite(rgb1_B, LOW);\n\n  // Turn off RGB2\n  digitalWrite(rgb2_R, LOW);\n  digitalWrite(rgb2_G, LOW);\n  digitalWrite(rgb2_B, LOW);\n\n  // Turn off RGB3\n  digitalWrite(rgb3_R, LOW);\n  digitalWrite(rgb3_G, LOW);\n  digitalWrite(rgb3_B, LOW);\n\n  // Turn off Bar Graph\n  digitalWrite(bar1, LOW);\n  digitalWrite(bar2, LOW);\n  digitalWrite(bar3, LOW);\n  digitalWrite(bar4, LOW);\n  digitalWrite(bar5, LOW);\n}\n\nvoid loop() {\n  // -------------------------------------------------------------\n  // Phase 1 (2 seconds): RGB1 red, Bar graph 1 segment\n  // -------------------------------------------------------------\n  turnOffAll();\n  digitalWrite(rgb1_R, HIGH);\n  digitalWrite(bar1, HIGH);\n  delay(2000);\n\n  // -------------------------------------------------------------\n  // Phase 2 (2 seconds): RGB2 green, Bar graph 2 segments\n  // -------------------------------------------------------------\n  turnOffAll();\n  digitalWrite(rgb2_G, HIGH);\n  digitalWrite(bar1, HIGH);\n  digitalWrite(bar2, HIGH);\n  delay(2000);\n\n  // -------------------------------------------------------------\n  // Phase 3 (2 seconds): RGB3 blue, Bar graph 3 segments\n  // -------------------------------------------------------------\n  turnOffAll();\n  digitalWrite(rgb3_B, HIGH);\n  digitalWrite(bar1, HIGH);\n  digitalWrite(bar2, HIGH);\n  digitalWrite(bar3, HIGH);\n  delay(2000);\n\n  // -------------------------------------------------------------\n  // Phase 4 (2 seconds): RGB1 red & RGB2 green, Bar graph 4 segments\n  // -------------------------------------------------------------\n  turnOffAll();\n  digitalWrite(rgb1_R, HIGH);\n  digitalWrite(rgb2_G, HIGH);\n  digitalWrite(bar1, HIGH);\n  digitalWrite(bar2, HIGH);\n  digitalWrite(bar3, HIGH);\n  digitalWrite(bar4, HIGH);\n  delay(2000);\n\n  // -------------------------------------------------------------\n  // Phase 5 (2 seconds): All RGB white, Bar graph 5 segments\n  // -------------------------------------------------------------\n  turnOffAll();\n  // White color is achieved by turning on R, G, and B simultaneously for each LED\n  digitalWrite(rgb1_R, HIGH);\n  digitalWrite(rgb1_G, HIGH);\n  digitalWrite(rgb1_B, HIGH);\n\n  digitalWrite(rgb2_R, HIGH);\n  digitalWrite(rgb2_G, HIGH);\n  digitalWrite(rgb2_B, HIGH);\n\n  digitalWrite(rgb3_R, HIGH);\n  digitalWrite(rgb3_G, HIGH);\n  digitalWrite(rgb3_B, HIGH);\n\n  digitalWrite(bar1, HIGH);\n  digitalWrite(bar2, HIGH);\n  digitalWrite(bar3, HIGH);\n  digitalWrite(bar4, HIGH);\n  digitalWrite(bar5, HIGH);\n  delay(2000);\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 1193,
+ "output_tokens": 1177,
+ "thought_tokens": 0,
+ "llm_latency_s": 9.656,
+ "wall_s": 11.12,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true,
+ "hidden": {
+  "status": "pass",
+  "msg": [
+   1,
+   1,
+   1,
+   1,
+   1
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": true,
+    "checks": [
+     {
+      "t": 2.25,
+      "expect": {
+       "rgb1": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "rgb2": [
+        0.0,
+        1.0,
+        0.0
+       ],
+       "rgb3": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "bargraph1": [
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "observed": {
+       "t": 2.25,
+       "rgb1": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "rgb2": [
+        0.0,
+        1.0,
+        0.0
+       ],
+       "rgb3": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "bargraph1": [
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": true,
+    "checks": [
+     {
+      "t": 6.25,
+      "expect": {
+       "rgb1": [
+        1.0,
+        0.0,
+        0.0
+       ],
+       "rgb2": [
+        0.0,
+        1.0,
+        0.0
+       ],
+       "rgb3": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "bargraph1": [
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "observed": {
+       "t": 6.25,
+       "rgb1": [
+        1.0,
+        0.0,
+        0.0
+       ],
+       "rgb2": [
+        0.0,
+        1.0,
+        0.0
+       ],
+       "rgb3": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "bargraph1": [
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": true,
+    "checks": [
+     {
+      "t": 10.25,
+      "expect": {
+       "rgb1": [
+        1.0,
+        0.0,
+        0.0
+       ],
+       "rgb2": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "rgb3": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "bargraph1": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "observed": {
+       "t": 10.25,
+       "rgb1": [
+        1.0,
+        0.0,
+        0.0
+       ],
+       "rgb2": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "rgb3": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "bargraph1": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 4,
+    "passed": true,
+    "checks": [
+     {
+      "t": 14.25,
+      "expect": {
+       "rgb1": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "rgb2": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "rgb3": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "bargraph1": [
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "observed": {
+       "t": 14.25,
+       "rgb1": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "rgb2": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "rgb3": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "bargraph1": [
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 5,
+    "passed": true,
+    "checks": [
+     {
+      "t": 18.25,
+      "expect": {
+       "rgb1": [
+        1.0,
+        1.0,
+        1.0
+       ],
+       "rgb2": [
+        1.0,
+        1.0,
+        1.0
+       ],
+       "rgb3": [
+        1.0,
+        1.0,
+        1.0
+       ],
+       "bargraph1": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "observed": {
+       "t": 18.25,
+       "rgb1": [
+        1.0,
+        1.0,
+        1.0
+       ],
+       "rgb2": [
+        1.0,
+        1.0,
+        1.0
+       ],
+       "rgb3": [
+        1.0,
+        1.0,
+        1.0
+       ],
+       "bargraph1": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   }
+  ]
+ }
+}
