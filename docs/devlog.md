@@ -302,3 +302,126 @@
   tasks were used during development, and the simulator covers only bounded
   behavior. Other tests ran concurrently; elapsed times are not controlled.
   These observations are not E1–E6 or evidence of benchmark-wide improvement.
+
+## 2026-11-11: Environment, configuration and vHIL runtime fixes
+
+- **Observed limitation:** The local virtual environment used Python 3.9,
+  so 10 test modules failed to import. Tests resolved `simloop` only when
+  an earlier module had already extended `sys.path`; a single file failed
+  with `ModuleNotFoundError`. A local key file was not covered by
+  `.gitignore`. `config/settings.yaml` was never read, and the B0 API call
+  did not pass the documented temperature. The pin-swap operator never
+  produced a mutant for Arduino pin constants. A model reply truncated at
+  `num_predict` was only detected later as a compile error.
+- **Change:** Rebuilt the environment with Python 3.11, added pytest
+  settings (`src` import path, `tests/` only), ignored all `*.env` files
+  except the template, and removed two unused dependencies. `run.py` now
+  validates and uses the model name, token limit and temperature from the
+  settings file. Pin swap also exchanges two distinct Arduino pin constants,
+  and identical tokens produce no mutant. A truncated local-model reply is
+  an explicit provider error. Timestamps use timezone-aware UTC.
+- **vHIL runtime:** The experimental native core now charges a configurable
+  virtual time per input or clock poll, so busy-wait loops advance; formats
+  snapshots without stdio in the fatal-signal handler and runs it on an
+  alternate stack; updates shift registers on PWM level changes; keeps
+  interrupts raised while masked, coalesces repeated edges per pin, and runs
+  ISRs without nesting; and initializes on its first pin operation.
+- **Measured effect:** The standard suite passed 109 tests with 23 opt-in
+  integration tests skipped, including eight new protocol tests that compile
+  the runtime with a driver program. The mock B0 evaluation remains 1/3.
+  The blink sample still generates three mutants; the button sample now also
+  generates a pin-swap mutant. All saved development-matrix responses ended
+  with `done_reason: stop`, so the truncation check does not alter them.
+- **Remaining limitation:** The opt-in Arduino, AVR8js and Ollama tests were
+  not rerun because those tools were not on `PATH`. The vHIL core still has
+  no Arduino or ESP-IDF shims or Python harness, and level-triggered
+  interrupts fire once per input change rather than continuously.
+
+## 2026-11-11: EmbedBench evaluation substrate (vHIL)
+
+- **Observed limitation:** The two local Uno samples cannot support a
+  benchmark comparison. EmbedBench's 126 tasks all target an Arduino Mega
+  with nine Wokwi parts, and the base paper's Wokwi test scripts are not
+  released; Arduino CLI, Deno and a Wokwi token were unavailable here.
+- **Change:** Added an Arduino Mega API layer on the native vHIL runtime
+  (I/O, timing costs, Servo, String, Serial at the configured baud rate,
+  avr-libc `random()`), Arduino-style prototype generation, a Wokwi diagram
+  resolver (LEDs, RGB LEDs, 7-segment displays via 74HC595 chains, bar
+  graphs, servos, buttons, slide potentiometers) and a lock-step simulator
+  driver. The pinned dataset copy and the base paper's prompt (copied
+  verbatim from its repository at a fixed commit) were added.
+- **Measured effect:** All 126 golden diagrams resolve without wiring
+  problems; golden sketches show the specified timing (e.g. task 1 LEDs at
+  1/6/11/16 s).
+
+## 2026-11-11: Containing natively executed firmware
+
+- **Observed limitation:** Compiling generated sketches to host executables
+  gives untrusted code access to files, processes and the network, unlike an
+  instruction-set emulator. The first attempt to run third-party programs was
+  blocked by the coding assistant's safety check for this reason.
+- **Change:** A source policy rejects non-Arduino interfaces; on macOS each
+  firmware process runs under `sandbox-exec` with a deny-by-default profile;
+  resource limits cap CPU time and forbid file writes and new processes.
+  The user approved sandboxed execution before any third-party code ran.
+- **Measured effect:** A deliberately escaping test program can neither
+  write a file nor fork; normal firmware runs unchanged (tests in
+  `tests/test_vhil_sandbox.py`).
+
+## 2026-11-11: Reconstructing the hidden tests from Wokwi verdicts
+
+- **Observed limitation:** Taking the dataset's test descriptions literally
+  agreed with the base paper's per-test Wokwi verdicts only 65% of the time
+  on the 51 tasks without inputs, and golden sketches failed about 115 of
+  their own checks: description times and values are often wrong (e.g. one
+  servo task is a full step early).
+- **Change:** Checks are reconstructed from data: the expected state is the
+  golden sketch's stable state at a check time chosen to agree with the
+  released verdicts of 10 models plus a retrieval variant (1,265 programs),
+  with ties broken by the described time. Input tasks use per-test action
+  plans parsed from the descriptions. Agreement is estimated by
+  leave-one-model-out cross-validation.
+- **Measured effect:** No-input tasks reached 93.2% cross-validated test
+  agreement (DeepSeek-V3: 97.0%).
+
+## 2026-11-11: Simulator fidelity fixes found by calibration
+
+- **Observed limitation:** 35 of 567 programs failed to build only in vHIL
+  (Arduino `B...` binary constants, prototypes swallowed by comments, and
+  const arrays passed to non-const parameters, which GCC's `-fpermissive`
+  accepts). Input tasks agreed 81.8%, with many false passes on button tasks.
+- **Change:** Added `binary.h`, fixed prototype extraction, relaxed const on
+  global arrays, simulated Wokwi's default pushbutton contact bounce, read
+  undriven inputs HIGH as Wokwi does (one golden sketch depends on it), and
+  extracted button presses stated only in description prose.
+- **Measured effect:** Build failures fell to 7 of 1,391 programs. Bounce
+  alone raised input-task agreement from 81.8% to 83.5%. The final
+  calibration agrees with Wokwi on 89.5% of 4,711 test cases and 88.8% of
+  1,234 task verdicts (leave-one-model-out), with equal numbers of false
+  passes and false fails (69 each). See `results/evaluator_agreement.json`.
+- **Remaining limitation:** `int` is 32-bit natively (16-bit on AVR), and
+  four checks could not be placed because the golden state was never stable.
+
+## 2026-11-11: E2 base-paper comparison on the test split
+
+- **Change:** Re-scored the base paper's released programs for the 100 test
+  tasks with the calibrated evaluator.
+- **Measured effect:** vHIL pass@1 is within 6 points of the released Wokwi
+  pass@1 for every model (DeepSeek-V3 38% vs 38%; DeepSeek-R1 53% vs 58%),
+  Cohen's kappa 0.64-0.86. This is in-sample for the evaluator; the
+  cross-validated agreement above is the out-of-sample estimate.
+
+## 2026-11-11: Language model availability
+
+- **Observed limitation:** The DeepSeek key had a zero balance, downloading
+  Ollama was blocked, and Gemma 4 31B (the only never-billed Gemini API
+  model) failed about 88% of requests with HTTP 500/503 during the run
+  window, which would have taken over 30 hours. Gemma 4 26B spent its whole
+  output budget on reasoning; Gemini 2.5 Flash is closed to new users;
+  Gemini 3.8 Flash took over 260 s per call and dropped connections.
+- **Change:** With the user's confirmation that billing is disabled on the
+  project, experiments use Gemini 3.5 Flash-Lite on the free tier
+  (temperature 0, seed 42). Daily-quota errors stop a run cleanly so it can
+  resume; partial Gemma runs were set aside and are not reported.
+- **Measured effect:** The first Flash-Lite calls succeeded in 23-57 s with
+  rare 503 retries.
