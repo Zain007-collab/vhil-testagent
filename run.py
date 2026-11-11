@@ -21,6 +21,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent / "src"))
 
 import click
+import yaml
 from rich.console import Console
 from rich.table import Table
 
@@ -31,11 +32,34 @@ console = Console()
 
 SAMPLES_DIR = Path(__file__).parent / "data" / "embedbench_samples"
 LOG_DIR = Path(__file__).parent / "logs"
+SETTINGS_PATH = Path(__file__).parent / "config" / "settings.yaml"
 
 
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
+
+def _load_b0_settings(path: Path = SETTINGS_PATH) -> dict:
+    """Read the baseline model settings; other settings.yaml sections are unused."""
+    raw = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    model = raw.get("model") or {}
+    b0 = (raw.get("baseline") or {}).get("b0") or {}
+    settings = {
+        "model": model.get("name"),
+        "max_tokens": b0.get("max_tokens", model.get("max_tokens")),
+        "temperature": b0.get("temperature", model.get("temperature")),
+    }
+    if not isinstance(settings["model"], str) or not settings["model"]:
+        raise ValueError(f"{path}: model.name must be a non-empty string")
+    if type(settings["max_tokens"]) is not int or settings["max_tokens"] < 1:
+        raise ValueError(f"{path}: baseline.b0.max_tokens must be a positive integer")
+    if not isinstance(settings["temperature"], (int, float)) or not 0 <= settings["temperature"] <= 1:
+        raise ValueError(f"{path}: baseline.b0.temperature must be between 0 and 1")
+    return settings
+
+
+B0_SETTINGS = _load_b0_settings()
+
 
 def _setup_logging(verbose: bool) -> None:
     LOG_DIR.mkdir(exist_ok=True)
@@ -117,8 +141,8 @@ from simloop.agents import test_intention, knowledge
               help="Generate test intentions after the baseline run (Gap 2)")
 @click.option("--with-knowledge", is_flag=True, default=False,
               help="Run KnowledgeAgent to retrieve pinned SDK docs (Gap 3)")
-@click.option("--model", default="claude-sonnet-4-6", show_default=True,
-              help="Anthropic model ID")
+@click.option("--model", default=B0_SETTINGS["model"], show_default=True,
+              help="Anthropic model ID (default from config/settings.yaml)")
 @click.option("--verbose", is_flag=True, default=False)
 def main(
     task: str,
@@ -162,7 +186,10 @@ def _run_single(
         console.print(f"[red]{exc}[/red]")
         sys.exit(1)
 
-    state = run_baseline_b0(task=task, model=model, mock_mode=mock)
+    state = run_baseline_b0(
+        task=task, model=model, mock_mode=mock,
+        max_tokens=B0_SETTINGS["max_tokens"], temperature=B0_SETTINGS["temperature"],
+    )
 
     if with_intentions:
         state = test_intention.run(state)
@@ -205,7 +232,10 @@ def _run_eval(mock: bool, model: str) -> None:
             had_error = True
             continue
 
-        state = run_baseline_b0(task=task, model=model, mock_mode=mock)
+        state = run_baseline_b0(
+            task=task, model=model, mock_mode=mock,
+            max_tokens=B0_SETTINGS["max_tokens"], temperature=B0_SETTINGS["temperature"],
+        )
         run = state.latest_run
         if state.error_message:
             table.add_row(task_id, "[red]ERROR[/red]", state.error_message, "-", "-", "0")

@@ -1,0 +1,7 @@
+# Tooling configuration only; dependencies are listed in requirements.txt.
+# The code requires Python 3.10 or newer.
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# "src" makes the simloop package importable; "." exposes the top-level CLI scripts.
+pythonpath = ["src", "."]

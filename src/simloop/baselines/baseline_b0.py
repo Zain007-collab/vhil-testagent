@@ -90,6 +90,7 @@ def _call_llm(
     model: str,
     max_tokens: int,
     api_key: str,
+    temperature: float = 0.0,
 ) -> tuple[str, int, int]:
     """Call Anthropic API and return (source_code, prompt_tokens, completion_tokens)."""
     try:
@@ -103,6 +104,7 @@ def _call_llm(
     message = client.messages.create(
         model=model,
         max_tokens=max_tokens,
+        temperature=temperature,
         system=_SYSTEM_PROMPT,
         messages=[{"role": "user", "content": prompt}],
     )
@@ -174,6 +176,7 @@ def run_baseline_b0(
     task: TaskSpec,
     model: str = "claude-sonnet-4-6",
     max_tokens: int = 2048,
+    temperature: float = 0.0,
     mock_mode: bool = False,
     api_key: str = "",
     wokwi_api_key: str = "",
@@ -189,6 +192,8 @@ def run_baseline_b0(
         Anthropic model identifier.
     max_tokens:
         Token budget for the generation call.
+    temperature:
+        Sampling temperature for the generation call (0.0 = greedy).
     mock_mode:
         If True, skip real LLM and Wokwi API calls.
     api_key:
@@ -232,7 +237,7 @@ def run_baseline_b0(
             source, pt, ct = _mock_llm(prompt, task)
             logger.info("[B0] Mock LLM used (mock_mode=%s, api_key_set=%s)", mock_mode, bool(api_key))
         else:
-            source, pt, ct = _call_llm(prompt, model, max_tokens, api_key)
+            source, pt, ct = _call_llm(prompt, model, max_tokens, api_key, temperature)
             logger.info("[B0] LLM call succeeded (%d prompt tokens, %d completion tokens)", pt, ct)
     except Exception as exc:
         logger.error("[B0] LLM call failed: %s", exc)

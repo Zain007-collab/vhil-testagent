@@ -90,6 +90,7 @@ def test_supplied_sketch_is_verified_before_model_repair():
 @pytest.mark.parametrize("response", [
     httpx.Response(200, json={"response": "", "done": True}),
     httpx.Response(200, json={"response": "code", "done": False}),
+    httpx.Response(200, json={"response": "void setup() {", "done": True, "done_reason": "length"}),
     httpx.Response(500, text="failure"),
 ])
 def test_bad_model_responses_fail_explicitly(response):

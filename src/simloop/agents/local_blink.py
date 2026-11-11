@@ -115,6 +115,10 @@ class LocalBlinkProvider:
             raise RuntimeError(f"Local model request failed: {exc}") from exc
         if not isinstance(data, dict) or not isinstance(data.get("response"), str) or data.get("done") is not True:
             raise RuntimeError("Local model returned an invalid or incomplete response")
+        if data.get("done_reason") == "length":
+            raise RuntimeError(
+                f"Local model output was truncated at num_predict={payload['options']['num_predict']} tokens"
+            )
         source = _strip_fences(data["response"])
         if not source.strip():
             raise RuntimeError("Local model returned an empty sketch")

@@ -2,12 +2,16 @@
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import datetime, timezone
 from enum import Enum
 from typing import Any
 from uuid import uuid4
 
 from pydantic import BaseModel, Field, field_validator
+
+
+def _utc_now() -> datetime:
+    return datetime.now(timezone.utc)
 
 
 # ---------------------------------------------------------------------------
@@ -116,7 +120,7 @@ class CodeDraft(BaseModel):
     language: str = "arduino_cpp"
     prompt_tokens: int = 0
     completion_tokens: int = 0
-    generated_at: datetime = Field(default_factory=datetime.utcnow)
+    generated_at: datetime = Field(default_factory=_utc_now)
 
 
 # ---------------------------------------------------------------------------
@@ -186,7 +190,7 @@ class BudgetTracker(BaseModel):
     repair_rounds_used: int = 0
     total_prompt_tokens: int = 0
     total_completion_tokens: int = 0
-    started_at: datetime = Field(default_factory=datetime.utcnow)
+    started_at: datetime = Field(default_factory=_utc_now)
 
     def charge_llm(self, prompt_tokens: int, completion_tokens: int) -> None:
         self.llm_calls_used += 1
@@ -235,15 +239,15 @@ class AgentState(BaseModel):
 
     # Metadata / diagnostics
     error_message: str | None = None
-    created_at: datetime = Field(default_factory=datetime.utcnow)
-    updated_at: datetime = Field(default_factory=datetime.utcnow)
+    created_at: datetime = Field(default_factory=_utc_now)
+    updated_at: datetime = Field(default_factory=_utc_now)
 
     # Stubs for Asif's agents (populated when those nodes run)
     test_intention: dict[str, Any] = Field(default_factory=dict)
     knowledge_context: dict[str, Any] = Field(default_factory=dict)
 
     def touch(self) -> None:
-        self.updated_at = datetime.utcnow()
+        self.updated_at = _utc_now()
 
     def record_draft(self, draft: CodeDraft) -> None:
         self.code_drafts.append(draft)

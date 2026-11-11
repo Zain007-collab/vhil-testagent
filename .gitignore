@@ -32,17 +32,18 @@ ENV/
 *.swp
 *.swo
 
-# Secrets / keys
+# Secrets / keys (any *.env file except the committed template)
+*.env
+!.env.example
 *.key
 *.pem
 secrets.yaml
 .env.local
 
-# Logs & output
+# Logs & scratch output (results/ is committed)
 logs/
 *.log
 output/
-results/
 
 # Build artifacts
 *.hex
@@ -57,3 +58,6 @@ Thumbs.db
 
 # Local working documents (not for GitHub)
 /local docs/
+
+# Base-paper outputs fetched by experiments/calibrate_evaluator.py (pinned commit, hashed)
+/data/base_paper/

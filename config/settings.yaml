@@ -1,3 +1,7 @@
+# Read by run.py (Baseline B0): model.name, baseline.b0.max_tokens and
+# baseline.b0.temperature. The remaining sections are not yet loaded by any
+# code; changing them has no effect. The Wokwi REST client was removed, and
+# the local AVR workflow takes its settings from command-line options.
 model:
   provider: anthropic
   name: claude-sonnet-4-6

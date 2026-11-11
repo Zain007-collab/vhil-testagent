@@ -112,10 +112,48 @@ def apply_debounce_removal(code: str) -> list[FirmwareMutant]:
     ]
 
 
+_ARDUINO_PIN_CONSTANT = re.compile(
+    r"(?m)^[ \t]*(?:"
+    r"#define[ \t]+(?P<macro>\w*PIN\w*)[ \t]+"
+    r"|(?:static[ \t]+)?const[ \t]+(?:unsigned[ \t]+)?(?:int|uint8_t|byte)[ \t]+(?P<const>\w*PIN\w*)[ \t]*=[ \t]*"
+    r")(?P<value>\d+)\b",
+    re.IGNORECASE,
+)
+
+
+def _swap_arduino_pin_constants(code: str) -> list[FirmwareMutant]:
+    """Swap the values of the first two distinct Arduino pin constants."""
+    matches = list(_ARDUINO_PIN_CONSTANT.finditer(code))
+    first = matches[0] if matches else None
+    second = next((m for m in matches[1:] if first and m.group("value") != first.group("value")), None)
+    if first is None or second is None:
+        return []
+    (start1, end1), (start2, end2) = first.span("value"), second.span("value")
+    v1, v2 = first.group("value"), second.group("value")
+    mutated = code[:start1] + v2 + code[end1:start2] + v1 + code[end2:]
+    n1 = first.group("macro") or first.group("const")
+    n2 = second.group("macro") or second.group("const")
+    return [
+        FirmwareMutant(
+            mutant_id="MUT_PIN_SWAP_1",
+            operator="pin_swap",
+            description=f"Swapped pin constants: {n1} {v1} -> {v2}, {n2} {v2} -> {v1}",
+            mutated_code=mutated,
+        )
+    ]
+
+
 def apply_pin_swap(code: str) -> list[FirmwareMutant]:
-    """Operator 4: Swap two pin identifiers to simulate incorrect hardware mapping."""
+    """Operator 4: Swap two pin identifiers to simulate incorrect hardware mapping.
+
+    ESP-style GPIO_NUM_x / PIN_x tokens are swapped first; otherwise the values
+    of two distinct Arduino pin constants (const or #define) are exchanged.
+    A single pin, or two identical tokens, yields no mutant.
+    """
     mutants = []
     pin_match = list(re.finditer(r"GPIO_NUM_(\d+)|PIN_(\w+)", code))
+    if len(pin_match) < 2 or pin_match[0].group(0) == pin_match[1].group(0):
+        return _swap_arduino_pin_constants(code)
     if len(pin_match) >= 2:
         p1, p2 = pin_match[0], pin_match[1]
         s1, s2 = p1.group(0), p2.group(0)
