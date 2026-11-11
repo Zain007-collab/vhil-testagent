@@ -149,6 +149,7 @@ def mutation_analysis(run, workers) -> dict:
         golden = rows[0]
         c["suites"] += 1
         c["suite_accepts_golden"] += bool(golden[1])
+        valid = bool(golden[1])
         for name, suite_pass, hidden_pass in rows[1:]:
             if suite_pass is None:
                 continue
@@ -158,11 +159,22 @@ def mutation_analysis(run, workers) -> dict:
             if hidden_pass is False:
                 c["hidden_killed_mutants"] += 1
                 c["suite_kills_of_hidden_killed"] += suite_pass is False
+            if valid:  # suites that accept the correct program; kills here are meaningful
+                c["valid_mutants"] += 1
+                c["valid_suite_kills"] += suite_pass is False
+                c["valid_hidden_kills"] += hidden_pass is False
+                if hidden_pass is False:
+                    c["valid_hidden_killed"] += 1
+                    c["valid_suite_kills_of_hidden_killed"] += suite_pass is False
     return {**dict(c),
             "suite_validity": round(c["suite_accepts_golden"] / max(1, c["suites"]), 3),
             "suite_mutation_score": round(c["suite_kills"] / max(1, c["mutants"]), 3),
             "hidden_mutation_score": round(c["hidden_kills"] / max(1, c["mutants"]), 3),
-            "suite_score_on_behavioural_mutants": round(c["suite_kills_of_hidden_killed"] / max(1, c["hidden_killed_mutants"]), 3)}
+            "suite_score_on_behavioural_mutants": round(c["suite_kills_of_hidden_killed"] / max(1, c["hidden_killed_mutants"]), 3),
+            "valid_suite_mutation_score": round(c["valid_suite_kills"] / max(1, c["valid_mutants"]), 3),
+            "valid_hidden_mutation_score": round(c["valid_hidden_kills"] / max(1, c["valid_mutants"]), 3),
+            "valid_suite_score_on_behavioural_mutants": round(
+                c["valid_suite_kills_of_hidden_killed"] / max(1, c["valid_hidden_killed"]), 3)}
 
 
 # ---------------------------------------------------------------- failure analysis

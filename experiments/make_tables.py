@@ -86,10 +86,12 @@ def main(split="test"):
         g2 = analysis.get("gap2_mutation_adequacy")
         if g2:
             parts += ["## E4 Gap 2: adequacy of generated test intentions (golden-sketch mutants)\n",
-                      table(["Suites", "Accept golden", "Mutants", "Suite mutation score", "Hidden-test mutation score",
-                             "Suite score on behavioural mutants"],
-                            [[g2["suites"], pct(g2["suite_validity"]), g2["mutants"], pct(g2["suite_mutation_score"]),
-                              pct(g2["hidden_mutation_score"]), pct(g2["suite_score_on_behavioural_mutants"])]]), ""]
+                      "A suite is valid when it accepts the golden sketch; only valid suites' kills are meaningful.\n",
+                      table(["Suites", "Valid (accept golden)", "Mutants (valid suites)", "Valid-suite mutation score",
+                             "Hidden-test mutation score (same mutants)", "Valid-suite score on behavioural mutants"],
+                            [[g2["suites"], pct(g2["suite_validity"]), g2.get("valid_mutants", 0),
+                              pct(g2.get("valid_suite_mutation_score")), pct(g2.get("valid_hidden_mutation_score")),
+                              pct(g2.get("valid_suite_score_on_behavioural_mutants"))]]), ""]
         rows = [[r["run"], r["mean_llm_calls"], r["mean_prompt_tokens"], r["mean_output_tokens"], r["mean_thought_tokens"],
                  r["mean_llm_latency_s"], r["mean_wall_s"], r["mean_verifications"]] for r in analysis["runs"]]
         parts += ["## E6 Efficiency per task (means)\n",
