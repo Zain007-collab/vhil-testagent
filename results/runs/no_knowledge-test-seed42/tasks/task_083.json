@@ -1,0 +1,160 @@
+{
+ "task_id": 83,
+ "status": "done",
+ "config": "no_knowledge",
+ "final_code": "#include <Servo.h>\n\n// Component pin definitions based on the connection schema\nconst int PIN_BTN1 = 2;\nconst int PIN_BTN2 = 3;\nconst int PIN_LED_R = 4;\nconst int PIN_LED_G = 5;\nconst int PIN_LED_B = 6;\nconst int PIN_SERVO1 = 7;\nconst int PIN_SERVO2 = 8;\n\nServo servo1;\nServo servo2;\n\n// Variables for debounce and timing\nunsigned long lastDebounceTime1 = 0;\nunsigned long lastDebounceTime2 = 0;\nconst unsigned long debounceDelay = 30; // Debounce time\n\nint lastButton1State = HIGH;\nint lastButton2State = HIGH;\nint button1State = HIGH;\nint button2State = HIGH;\n\n// State management\nunsigned long actionStartTime = 0;\nconst unsigned long holdDuration = 2000; // 2 seconds minimum hold duration\nbool holdingState = false;\n\nvoid setup() {\n  // Initialize servos\n  servo1.attach(PIN_SERVO1);\n  servo2.attach(PIN_SERVO2);\n  \n  // Initialization: Servos at 0 degrees, RGB LED off\n  servo1.write(0);\n  servo2.write(0);\n  \n  // Initialize push buttons with internal pull-up resistors\n  pinMode(PIN_BTN1, INPUT_PULLUP);\n  pinMode(PIN_BTN2, INPUT_PULLUP);\n  \n  // Initialize RGB LED pins as outputs and turn them off (Common Cathode)\n  pinMode(PIN_LED_R, OUTPUT);\n  pinMode(PIN_LED_G, OUTPUT);\n  pinMode(PIN_LED_B, OUTPUT);\n  setRGB(LOW, LOW, LOW);\n}\n\nvoid loop() {\n  unsigned long currentMillis = millis();\n\n  // Read current states of the buttons\n  int reading1 = digitalRead(PIN_BTN1);\n  int reading2 = digitalRead(PIN_BTN2);\n\n  // Debounce Button 1\n  if (reading1 != lastButton1State) {\n    lastDebounceTime1 = currentMillis;\n  }\n  if ((currentMillis - lastDebounceTime1) > debounceDelay) {\n    if (reading1 != button1State) {\n      button1State = reading1;\n    }\n  }\n  lastButton1State = reading1;\n\n  // Debounce Button 2\n  if (reading2 != lastButton2State) {\n    lastDebounceTime2 = currentMillis;\n  }\n  if ((currentMillis - lastDebounceTime2) > debounceDelay) {\n    if (reading2 != button2State) {\n      button2State = reading2;\n    }\n  }\n  lastButton2State = reading2;\n\n  // Button logic (INPUT_PULLUP means pressed = LOW, unpressed = HIGH)\n  bool btn1Pressed = (button1State == LOW);\n  bool btn2Pressed = (button2State == LOW);\n\n  // Check if we are currently locked in the 2-second hold state\n  if (holdingState) {\n    // If during the hold period, someone presses the other button (or both), trigger Rule 3\n    if (btn1Pressed && btn2Pressed) {\n      servo1.write(0);\n      servo2.write(0);\n      setRGB(LOW, HIGH, LOW); // Green\n      actionStartTime = currentMillis; // Reset hold timer for the new state\n    }\n    // Check if the 2-second duration has elapsed\n    else if (currentMillis - actionStartTime >= holdDuration) {\n      holdingState = false;\n      setRGB(LOW, LOW, LOW); // Turn off LED after hold expires\n    }\n    return; // Skip normal button processing during the hold period\n  }\n\n  // Normal button triggering\n  if (btn1Pressed && btn2Pressed) {\n    // Rule 3: Both buttons pressed simultaneously\n    servo1.write(0);\n    servo2.write(0);\n    setRGB(LOW, HIGH, LOW); // Green\n    \n    actionStartTime = currentMillis;\n    holdingState = true;\n  }\n  else if (btn1Pressed) {\n    // Rule 1: btn1 pressed\n    servo1.write(90);\n    setRGB(HIGH, LOW, LOW); // Red\n    \n    actionStartTime = currentMillis;\n    holdingState = true;\n  }\n  else if (btn2Pressed) {\n    // Rule 2: btn2 pressed\n    servo2.write(180);\n    setRGB(LOW, LOW, HIGH); // Blue\n    \n    actionStartTime = currentMillis;\n    holdingState = true;\n  }\n  else {\n    // Rule 4: No buttons pressed, turn off RGB LED, servos stay in current positions\n    if (!holdingState) {\n      setRGB(LOW, LOW, LOW);\n    }\n  }\n}\n\n// Helper function to control RGB LED (Common Cathode: HIGH = ON, LOW = OFF)\nvoid setRGB(int red, int green, int blue) {\n  digitalWrite(PIN_LED_R, red);\n  digitalWrite(PIN_LED_G, green);\n  digitalWrite(PIN_LED_B, blue);\n}\n",
+ "self_verified": false,
+ "attempts": 3,
+ "final_attempt": 3,
+ "llm_calls": 4,
+ "prompt_tokens": 9193,
+ "output_tokens": 4165,
+ "thought_tokens": 0,
+ "llm_latency_s": 16.352,
+ "wall_s": 27.32,
+ "intention_tests": 4,
+ "verifications": 3,
+ "final_compiled": true,
+ "hidden": {
+  "status": "fail",
+  "msg": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": true,
+    "checks": [
+     {
+      "t": 1.0,
+      "expect": {
+       "servo1": 0.0,
+       "servo2": 0.0,
+       "rgb1": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "observed": {
+       "t": 1.0,
+       "rgb1": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "servo1": 0.0,
+       "servo2": 0.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": false,
+    "checks": [
+     {
+      "t": 4.153,
+      "expect": {
+       "servo1": 90.0,
+       "servo2": 0.0,
+       "rgb1": [
+        1.0,
+        0.0,
+        0.0
+       ]
+      },
+      "observed": {
+       "t": 4.153,
+       "rgb1": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "servo1": 90.0,
+       "servo2": 0.0
+      },
+      "passed": false,
+      "failed": [
+       "rgb1"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": false,
+    "checks": [
+     {
+      "t": 7.156,
+      "expect": {
+       "servo1": 0.0,
+       "servo2": 0.0,
+       "rgb1": [
+        0.0,
+        1.0,
+        0.0
+       ]
+      },
+      "observed": {
+       "t": 7.156,
+       "rgb1": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "servo1": 90.0,
+       "servo2": 180.0
+      },
+      "passed": false,
+      "failed": [
+       "servo1",
+       "servo2",
+       "rgb1"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 4,
+    "passed": false,
+    "checks": [
+     {
+      "t": 10.459,
+      "expect": {
+       "servo1": 0.0,
+       "servo2": 180.0,
+       "rgb1": [
+        0.0,
+        0.0,
+        1.0
+       ]
+      },
+      "observed": {
+       "t": 10.459,
+       "rgb1": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "servo1": 90.0,
+       "servo2": 180.0
+      },
+      "passed": false,
+      "failed": [
+       "servo1",
+       "rgb1"
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

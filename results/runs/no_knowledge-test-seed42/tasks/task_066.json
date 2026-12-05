@@ -1,0 +1,142 @@
+{
+ "task_id": 66,
+ "status": "done",
+ "config": "no_knowledge",
+ "final_code": "#include <Servo.h>\n\n// Define pins based on connections\nconst int btnPin = 2;\nconst int servo1Pin = 3;\nconst int servo2Pin = 4;\nconst int servo3Pin = 5;\n\n// Create servo objects\nServo servo1;\nServo servo2;\nServo servo3;\n\n// State tracking\nint currentState = 1;\nconst int totalStates = 5;\n\n// Timing variables for debouncing\nunsigned long lastDebounceTime = 0;\nunsigned long debounceDelay = 50; // Standard 50ms debounce for simulation responsiveness\n\n// Button state tracking\nint lastButtonState = HIGH;\nint buttonState = HIGH;\n\n// Angle sequences\nconst int angleSeq1[5][3] = {\n  {0, 0, 0},       // State 1\n  {90, 45, 135},   // State 2\n  {180, 90, 0},    // State 3\n  {45, 135, 90},   // State 4\n  {0, 0, 0}        // State 5\n};\n\nvoid applyState(int state) {\n  int index = state - 1;\n  servo1.write(angleSeq1[index][0]);\n  servo2.write(angleSeq1[index][1]);\n  servo3.write(angleSeq1[index][2]);\n}\n\nvoid setup() {\n  // Attach servos\n  servo1.attach(servo1Pin);\n  servo2.attach(servo2Pin);\n  servo3.attach(servo3Pin);\n\n  // Initialize pushbutton pin with internal pullup\n  pinMode(btnPin, INPUT_PULLUP);\n\n  // Initialization: Set all servos to 0 degrees (State 1)\n  currentState = 1;\n  applyState(currentState);\n}\n\nvoid loop() {\n  int reading = digitalRead(btnPin);\n\n  // Check if the button state changed (due to pressing or noise)\n  if (reading != lastButtonState) {\n    lastDebounceTime = millis();\n  }\n\n  // If enough time has passed to consider the signal stable\n  if ((millis() - lastDebounceTime) > debounceDelay) {\n    // If the button state has actually changed\n    if (reading != buttonState) {\n      buttonState = reading;\n\n      // Button is pressed when it goes LOW (INPUT_PULLUP configuration)\n      if (buttonState == LOW) {\n        currentState++;\n        if (currentState > totalStates) {\n          currentState = 1;\n        }\n        applyState(currentState);\n      }\n    }\n  }\n\n  lastButtonState = reading;\n}\n",
+ "self_verified": true,
+ "attempts": 2,
+ "final_attempt": 2,
+ "llm_calls": 3,
+ "prompt_tokens": 5201,
+ "output_tokens": 1932,
+ "thought_tokens": 0,
+ "llm_latency_s": 7.776,
+ "wall_s": 10.92,
+ "intention_tests": 4,
+ "verifications": 2,
+ "final_compiled": true,
+ "hidden": {
+  "status": "pass",
+  "msg": [
+   1,
+   1,
+   1,
+   1,
+   1
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": true,
+    "checks": [
+     {
+      "t": 0.653,
+      "expect": {
+       "servo1": 90.0,
+       "servo2": 45.0,
+       "servo3": 135.0
+      },
+      "observed": {
+       "t": 0.653,
+       "servo1": 90.0,
+       "servo2": 45.0,
+       "servo3": 135.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": true,
+    "checks": [
+     {
+      "t": 3.306,
+      "expect": {
+       "servo1": 180.0,
+       "servo2": 90.0,
+       "servo3": 0.0
+      },
+      "observed": {
+       "t": 3.306,
+       "servo1": 180.0,
+       "servo2": 90.0,
+       "servo3": 0.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": true,
+    "checks": [
+     {
+      "t": 5.959,
+      "expect": {
+       "servo1": 45.0,
+       "servo2": 135.0,
+       "servo3": 90.0
+      },
+      "observed": {
+       "t": 5.959,
+       "servo1": 45.0,
+       "servo2": 135.0,
+       "servo3": 90.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 4,
+    "passed": true,
+    "checks": [
+     {
+      "t": 8.612,
+      "expect": {
+       "servo1": 0.0,
+       "servo2": 0.0,
+       "servo3": 0.0
+      },
+      "observed": {
+       "t": 8.612,
+       "servo1": 0.0,
+       "servo2": 0.0,
+       "servo3": 0.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 5,
+    "passed": true,
+    "checks": [
+     {
+      "t": 11.265,
+      "expect": {
+       "servo1": 0.0,
+       "servo2": 0.0,
+       "servo3": 0.0
+      },
+      "observed": {
+       "t": 11.265,
+       "servo1": 0.0,
+       "servo2": 0.0,
+       "servo3": 0.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   }
+  ]
+ }
+}

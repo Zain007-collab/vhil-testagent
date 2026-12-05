@@ -1,0 +1,95 @@
+{
+ "task_id": 67,
+ "status": "done",
+ "config": "no_knowledge",
+ "final_code": "#include <Servo.h>\n\n// Define component pins based on the connections\nconst int btnPin = 2;\nconst int servo1Pin = 3;\nconst int servo2Pin = 4;\n\n// Create Servo objects\nServo servo1;\nServo servo2;\n\n// State tracking variables\nbool servoState = false; // false: servo1 = 0\u00b0, servo2 = 180\u00b0 | true: servo1 = 180\u00b0, servo2 = 0\u00b0\nint lastButtonState = HIGH;\nint buttonState = HIGH;\nunsigned long lastDebounceTime = 0;\nunsigned long debounceDelay = 50; // 50ms debounce time\n\nvoid setup() {\n  // Configure button pin with internal pull-up resistor\n  pinMode(btnPin, INPUT_PULLUP);\n\n  // Attach servos to their respective PWM pins\n  servo1.attach(servo1Pin);\n  servo2.attach(servo2Pin);\n\n  // Initialization: Both servos set to 0\u00b0 upon powering on or resetting\n  // Wait, the prompt says: \"Initialization: Upon powering on or resetting, both servos (servo1, servo2) should be set to 0\u00b0.\"\n  // Wait, let's re-read carefully: \"Initialization: Upon powering on or resetting, both servos (servo1, servo2) should be set to 0\u00b0. Button Interaction: Each press of the button (btn1) should toggle the positions of the servos. If servo1 is at 0\u00b0 and servo2 is at 180\u00b0, pressing the button...\"\n  // Ah, let's set both to 0\u00b0 initially as requested.\n  servo1.write(0);\n  servo2.write(0);\n  \n  // Set initial state matching servo1 = 0, servo2 = 0 (or adjust based on first toggle)\n  // According to description, first press moves servo1 to 180 and servo2 to 0. \n  // This implies the state before the first press has servo1 at 0 and servo2 at 180? \n  // Wait! \"Initialization: Upon powering on or resetting, both servos (servo1, servo2) should be set to 0\u00b0.\" \n  // Let's strictly follow the initialization rule to write 0\u00b0 to both:\n  servoState = false; \n  // Let's set them explicitly to 0:\n  servo1.write(0);\n  servo2.write(0);\n}\n\nvoid loop() {\n  // Read the state of the switch/button:\n  int reading = digitalRead(btnPin);\n\n  // Check if the button state has changed (due to pressing or noise)\n  if (reading != lastButtonState) {\n    // Reset the debouncing timer\n    lastDebounceTime = millis();\n  }\n\n  if ((millis() - lastDebounceTime) > debounceDelay) {\n    // Whatever the reading is at, it's been there for longer than the debounce\n    // delay, so take it as the actual current state:\n\n    if (reading != buttonState) {\n      buttonState = reading;\n\n      // Only toggle if the new button state is LOW (button pressed)\n      if (buttonState == LOW) {\n        // Toggle the state\n        servoState = !servoState;\n\n        if (servoState) {\n          // State 1: servo1 to 180\u00b0, servo2 to 0\u00b0\n          servo1.write(180);\n          servo2.write(0);\n        } else {\n          // State 2: servo1 to 0\u00b0, servo2 to 180\u00b0\n          servo1.write(0);\n          servo2.write(180);\n        }\n      }\n    }\n  }\n\n  // Save the reading. Next time through the loop, it'll be the lastButtonState:\n  lastButtonState = reading;\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 2,
+ "prompt_tokens": 2248,
+ "output_tokens": 1372,
+ "thought_tokens": 0,
+ "llm_latency_s": 6.063,
+ "wall_s": 7.43,
+ "intention_tests": 4,
+ "verifications": 1,
+ "final_compiled": true,
+ "hidden": {
+  "status": "fail",
+  "msg": [
+   0,
+   0,
+   1
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": false,
+    "checks": [
+     {
+      "t": 0.5,
+      "expect": {
+       "servo1": 0.0,
+       "servo2": 180.0
+      },
+      "observed": {
+       "t": 0.5,
+       "servo1": 0.0,
+       "servo2": 0.0
+      },
+      "passed": false,
+      "failed": [
+       "servo2"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": false,
+    "checks": [
+     {
+      "t": 1.653,
+      "expect": {
+       "servo1": 0.0,
+       "servo2": 180.0
+      },
+      "observed": {
+       "t": 1.653,
+       "servo1": 180.0,
+       "servo2": 0.0
+      },
+      "passed": false,
+      "failed": [
+       "servo1",
+       "servo2"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": true,
+    "checks": [
+     {
+      "t": 3.806,
+      "expect": {
+       "servo1": 0.0,
+       "servo2": 180.0
+      },
+      "observed": {
+       "t": 3.806,
+       "servo1": 0.0,
+       "servo2": 180.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   }
+  ]
+ }
+}

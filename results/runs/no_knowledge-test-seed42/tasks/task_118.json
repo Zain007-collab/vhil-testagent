@@ -1,0 +1,90 @@
+{
+ "task_id": 118,
+ "status": "done",
+ "config": "no_knowledge",
+ "final_code": "#include <Servo.h>\n\n// Component pin definitions based on the connection schema\nconst int servoPin = 5;\nconst int ledPin = 2;\nconst int btn1Pin = 3;\nconst int btn2Pin = 4;\n\nServo servo1;\n\n// State variables\nint currentAngle = 90;\nunsigned long lastDebounceTime1 = 0;\nunsigned long lastDebounceTime2 = 0;\nconst unsigned long debounceDelay = 50; // 50ms debounce time\n\n// Previous button readings for edge detection\nint lastBtn1State = HIGH;\nint lastBtn2State = HIGH;\n\nvoid setup() {\n  // Initialize pins\n  pinMode(ledPin, OUTPUT);\n  pinMode(btn1Pin, INPUT_PULLUP);\n  pinMode(btn2Pin, INPUT_PULLUP);\n\n  // Attach servo\n  servo1.attach(servoPin);\n\n  // Initial state: servo at 90 degrees, LED off\n  digitalWrite(ledPin, LOW);\n  servo1.write(currentAngle);\n}\n\nvoid loop() {\n  // Read current button states (active LOW due to INPUT_PULLUP)\n  int readingBtn1 = digitalRead(btn1Pin);\n  int readingBtn2 = digitalRead(btn2Pin);\n\n  // Check btn1 (Increment angle by 30)\n  if (readingBtn1 == LOW && lastBtn1State == HIGH) {\n    // Basic debounce check\n    if (millis() - lastDebounceTime1 > debounceDelay) {\n      lastDebounceTime1 = millis();\n      \n      // Check if movement is valid (max 180)\n      if (currentAngle < 180) {\n        int targetAngle = currentAngle + 30;\n        if (targetAngle > 180) targetAngle = 180;\n        \n        moveServoWithLED(targetAngle);\n      }\n    }\n  }\n  lastBtn1State = readingBtn1;\n\n  // Check btn2 (Decrement angle by 30)\n  if (readingBtn2 == LOW && lastBtn2State == HIGH) {\n    // Basic debounce check\n    if (millis() - lastDebounceTime2 > debounceDelay) {\n      lastDebounceTime2 = millis();\n      \n      // Check if movement is valid (min 0)\n      if (currentAngle > 0) {\n        int targetAngle = currentAngle - 30;\n        if (targetAngle < 0) targetAngle = 0;\n        \n        moveServoWithLED(targetAngle);\n      }\n    }\n  }\n  lastBtn2State = readingBtn2;\n}\n\n// Function to handle servo movement and LED behavior\nvoid moveServoWithLED(int targetAngle) {\n  unsigned long startTime = millis();\n\n  // Turn on LED when movement starts\n  digitalWrite(ledPin, HIGH);\n\n  // Move the servo to the new angle\n  servo1.write(targetAngle);\n  currentAngle = targetAngle;\n\n  // Ensure LED remains on for at least 2 seconds during/after movement\n  while (millis() - startTime < 2000) {\n    // Wait out the remaining time of the 2-second minimum requirement\n  }\n\n  // Turn off LED once movement and minimum duration are complete\n  digitalWrite(ledPin, LOW);\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 2,
+ "prompt_tokens": 2644,
+ "output_tokens": 1539,
+ "thought_tokens": 0,
+ "llm_latency_s": 4.646,
+ "wall_s": 11.34,
+ "intention_tests": 5,
+ "verifications": 1,
+ "final_compiled": true,
+ "hidden": {
+  "status": "pass",
+  "msg": [
+   1,
+   1,
+   1
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": true,
+    "checks": [
+     {
+      "t": 0.503,
+      "expect": {
+       "led1": "on",
+       "servo1": 119.97
+      },
+      "observed": {
+       "t": 0.503,
+       "led1": 1.0,
+       "servo1": 120.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": true,
+    "checks": [
+     {
+      "t": 1.806,
+      "expect": {
+       "led1": "on",
+       "servo1": 119.97
+      },
+      "observed": {
+       "t": 1.806,
+       "led1": 1.0,
+       "servo1": 120.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": true,
+    "checks": [
+     {
+      "t": 2.959,
+      "expect": {
+       "led1": "on",
+       "servo1": 90.0
+      },
+      "observed": {
+       "t": 2.959,
+       "led1": 1.0,
+       "servo1": 90.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   }
+  ]
+ }
+}

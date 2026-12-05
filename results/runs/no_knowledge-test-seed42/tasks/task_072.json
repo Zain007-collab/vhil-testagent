@@ -1,0 +1,156 @@
+{
+ "task_id": 72,
+ "status": "done",
+ "config": "no_knowledge",
+ "final_code": "const int btnPin = 2;              // Push button connected to pin 2\nconst int barGraphPins[] = {3, 4, 5, 6, 7, 8, 9, 10, 11, 12}; // Anode pins for LEDs A1 to A10\nconst int numLEDs = 10;            // Total number of LEDs in the bar graph\n\nint ledLevel = 0;                  // Current number of lit LEDs (0 to 10)\nint lastButtonState = HIGH;        // Previous state of the button\nint buttonState = HIGH;            // Current stable state of the button\nunsigned long lastDebounceTime = 0;// Last time the button state changed\nunsigned long debounceDelay = 150; // 0.15 seconds debounce period\n\nvoid setup() {\n  // Configure button pin with internal pull-up resistor\n  pinMode(btnPin, INPUT_PULLUP);\n\n  // Configure all LED bar graph pins as outputs and set them LOW (off)\n  for (int i = 0; i < numLEDs; i++) {\n    pinMode(barGraphPins[i], OUTPUT);\n    digitalWrite(barGraphPins[i], LOW);\n  }\n}\n\nvoid loop() {\n  // Read the current state of the button\n  int reading = digitalRead(btnPin);\n\n  // If the button state changed (due to noise or a real press), reset the debounce timer\n  if (reading != lastButtonState) {\n    lastDebounceTime = millis();\n  }\n\n  // Once the reading has been stable for longer than the debounce delay, process it\n  if ((millis() - lastDebounceTime) > debounceDelay) {\n    // Check if the button state has actually changed from the last stable state\n    if (reading != buttonState) {\n      buttonState = reading;\n\n      // React only when the button is pressed (transition from HIGH to LOW)\n      if (buttonState == LOW) {\n        ledLevel++; // Increase lit LED count\n        \n        // Reset to 0 if it exceeds 10\n        if (ledLevel > numLEDs) {\n          ledLevel = 0;\n        }\n\n        // Update the LED bar graph display\n        updateBarGraph(ledLevel);\n      }\n    }\n  }\n\n  // Save the reading for the next loop iteration\n  lastButtonState = reading;\n}\n\n// Helper function to light up the specified number of LEDs\nvoid updateBarGraph(int level) {\n  for (int i = 0; i < numLEDs; i++) {\n    if (i < level) {\n      digitalWrite(barGraphPins[i], HIGH); // Turn LED on\n    } else {\n      digitalWrite(barGraphPins[i], LOW);  // Turn LED off\n    }\n  }\n}\n",
+ "self_verified": false,
+ "attempts": 3,
+ "final_attempt": 3,
+ "llm_calls": 4,
+ "prompt_tokens": 8014,
+ "output_tokens": 2656,
+ "thought_tokens": 0,
+ "llm_latency_s": 72.417,
+ "wall_s": 82.5,
+ "intention_tests": 4,
+ "verifications": 3,
+ "final_compiled": true,
+ "hidden": {
+  "status": "fail",
+  "msg": [
+   0,
+   0,
+   0
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": false,
+    "checks": [
+     {
+      "t": 0.503,
+      "expect": {
+       "bargraph1": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "observed": {
+       "t": 0.503,
+       "bargraph1": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "passed": false,
+      "failed": [
+       "bargraph1"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": false,
+    "checks": [
+     {
+      "t": 2.512,
+      "expect": {
+       "bargraph1": [
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "observed": {
+       "t": 2.512,
+       "bargraph1": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "passed": false,
+      "failed": [
+       "bargraph1"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": false,
+    "checks": [
+     {
+      "t": 7.989,
+      "expect": {
+       "bargraph1": [
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "observed": {
+       "t": 7.989,
+       "bargraph1": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "passed": false,
+      "failed": [
+       "bargraph1"
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

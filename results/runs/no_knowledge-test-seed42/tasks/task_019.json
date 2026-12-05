@@ -1,0 +1,84 @@
+{
+ "task_id": 19,
+ "status": "done",
+ "config": "no_knowledge",
+ "final_code": "const int ledPin = 2; // LED connected to digital pin 2\n\nvoid setup() {\n  // Initialize the LED pin as an output\n  pinMode(ledPin, OUTPUT);\n  \n  // Initialization: Upon powering on or resetting, the LED should be off.\n  digitalWrite(ledPin, LOW);\n}\n\nvoid loop() {\n  // 1. Turn on and remain lit for 1 second\n  digitalWrite(ledPin, HIGH);\n  delay(1000);\n\n  // 2. Turn off and remain off for 2 seconds\n  digitalWrite(ledPin, LOW);\n  delay(2000);\n\n  // 3. Turn on again and remain lit for 3 seconds\n  digitalWrite(ledPin, HIGH);\n  delay(3000);\n\n  // 4. Turn off and remain off for 3 seconds\n  digitalWrite(ledPin, LOW);\n  delay(3000);\n}\n",
+ "self_verified": false,
+ "attempts": 3,
+ "final_attempt": 3,
+ "llm_calls": 4,
+ "prompt_tokens": 5303,
+ "output_tokens": 9885,
+ "thought_tokens": 0,
+ "llm_latency_s": 101.983,
+ "wall_s": 106.38,
+ "intention_tests": 4,
+ "verifications": 3,
+ "final_compiled": true,
+ "hidden": {
+  "status": "pass",
+  "msg": [
+   1,
+   1,
+   1
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": true,
+    "checks": [
+     {
+      "t": 0.5,
+      "expect": {
+       "led1": "on"
+      },
+      "observed": {
+       "t": 0.5,
+       "led1": 1.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": true,
+    "checks": [
+     {
+      "t": 2.5,
+      "expect": {
+       "led1": "off"
+      },
+      "observed": {
+       "t": 2.5,
+       "led1": 0.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": true,
+    "checks": [
+     {
+      "t": 4.5,
+      "expect": {
+       "led1": "on"
+      },
+      "observed": {
+       "t": 4.5,
+       "led1": 1.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   }
+  ]
+ }
+}

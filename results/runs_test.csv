@@ -1,0 +1,6 @@
+run,config,seed,completed,pass_at_1,test_pass_rate,compile_rate,self_verified,false_green_rate,mean_llm_calls,mean_prompt_tokens,mean_output_tokens,mean_thought_tokens,mean_llm_latency_s,mean_wall_s,mean_verifications
+full-test-seed42,full,42,100,0.62,0.7339,1.0,47,0.1915,3.23,8112.09,3230.35,0,44.18,47.4,2.23
+no_intention-test-seed42,no_intention,42,100,0.54,0.646,1.0,100,0.46,1.06,1907.93,1188.18,0,9.93,11.43,1.06
+no_knowledge-test-seed42,no_knowledge,42,100,0.59,0.6718,1.0,40,0.25,3.35,7436.65,3312.73,0,49.65,56.2,2.35
+no_repair-test-seed42,no_repair,42,100,0.53,0.6253,0.94,94,0.4362,1,1694.17,1132.73,0,7.93,9.36,1
+single_shot-test-seed42,single_shot,42,100,0.48,0.5685,0.94,94,0.4894,1,1379.01,1138.44,0,33.26,34.65,1

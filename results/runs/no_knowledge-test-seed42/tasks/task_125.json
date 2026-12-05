@@ -1,0 +1,318 @@
+{
+ "task_id": 125,
+ "status": "done",
+ "config": "no_knowledge",
+ "final_code": "// Pin Definitions based on Connections\nconst int pinLed1 = 2;\nconst int pinLed2 = 3;\nconst int pinLed3 = 4;\nconst int pinBtn1 = 5;\n\n// RGB1 Pins (PWM capable)\nconst int pinRgb1R = 6;\nconst int pinRgb1G = 7;\nconst int pinRgb1B = 8;\n\n// RGB2 Pins (PWM capable)\nconst int pinRgb2R = 9;\nconst int pinRgb2G = 10;\nconst int pinRgb2B = 11;\n\n// RGB3 Pins (PWM capable)\nconst int pinRgb3R = 12;\nconst int pinRgb3G = 13;\nconst int pinRgb3B = 44;\n\n// Mode and timing variables\nint currentMode = 0; // Modes: 0 (Off), 1, 2, 3, 4\nunsigned long lastModeChangeTime = 0;\nconst unsigned long minModeDuration = 2000; // 2 seconds\n\n// Button debouncing variables\nunsigned long lastDebounceTime = 0;\nconst unsigned long debounceDelay = 50; \nint lastButtonState = HIGH;\nint buttonState = HIGH;\n\n// Rainbow effect variables for Mode 2\nunsigned long lastRainbowUpdate = 0;\nconst unsigned long rainbowInterval = 20; // smoothness of transition\nfloat rainbowHue = 0.0;\n\nvoid setup() {\n  // Initialize single-color LEDs\n  pinMode(pinLed1, OUTPUT);\n  pinMode(pinLed2, OUTPUT);\n  pinMode(pinLed3, OUTPUT);\n\n  // Initialize RGB LEDs\n  pinMode(pinRgb1R, OUTPUT);\n  pinMode(pinRgb1G, OUTPUT);\n  pinMode(pinRgb1B, OUTPUT);\n  pinMode(pinRgb2R, OUTPUT);\n  pinMode(pinRgb2G, OUTPUT);\n  pinMode(pinRgb2B, OUTPUT);\n  pinMode(pinRgb3R, OUTPUT);\n  pinMode(pinRgb3G, OUTPUT);\n  pinMode(pinRgb3B, OUTPUT);\n\n  // Initialize Push Button with internal pull-up\n  pinMode(pinBtn1, INPUT_PULLUP);\n\n  // Ensure all LEDs are off upon reset\n  allOff();\n}\n\nvoid loop() {\n  handleButton();\n  updateModeBehavior();\n}\n\nvoid handleButton() {\n  int reading = digitalRead(pinBtn1);\n\n  if (reading != lastButtonState) {\n    lastDebounceTime = millis();\n  }\n\n  if ((millis() - lastDebounceTime) > debounceDelay) {\n    // If the button state has changed and it is pressed (LOW)\n    if (reading == LOW && buttonState == HIGH) {\n      // Check if at least 2 seconds have passed since the last mode change\n      if (millis() - lastModeChangeTime >= minModeDuration) {\n        currentMode++;\n        if (currentMode > 4) {\n          currentMode = 1; // Cycle between 1, 2, 3, 4 (skip 0 after startup)\n        }\n        lastModeChangeTime = millis();\n        allOff(); // Reset outputs on mode change\n      }\n    }\n    buttonState = reading;\n  }\n  lastButtonState = reading;\n}\n\nvoid updateModeBehavior() {\n  switch (currentMode) {\n    case 0: // All off (Initial state before first click)\n      digitalWrite(pinLed1, LOW);\n      digitalWrite(pinLed2, LOW);\n      digitalWrite(pinLed3, LOW);\n      setAllRgb(0, 0, 0);\n      break;\n\n    case 1: // Mode 1: RGB LEDs display red, green, and blue respectively. led1 turns on.\n      digitalWrite(pinLed1, HIGH);\n      digitalWrite(pinLed2, LOW);\n      digitalWrite(pinLed3, LOW);\n      \n      setColor(pinRgb1R, pinRgb1G, pinRgb1B, 255, 0, 0); // Red\n      setColor(pinRgb2R, pinRgb2G, pinRgb2B, 0, 255, 0); // Green\n      setColor(pinRgb3R, pinRgb3G, pinRgb3B, 0, 0, 255); // Blue\n      break;\n\n    case 2: // Mode 2: Rainbow effect (yellow, cyan, purple smoothly transitioning)\n      digitalWrite(pinLed1, LOW);\n      digitalWrite(pinLed2, LOW); \n      digitalWrite(pinLed3, LOW);\n\n      // Smooth rainbow transition\n      if (millis() - lastRainbowUpdate >= rainbowInterval) {\n        lastRainbowUpdate = millis();\n        rainbowHue += 1.0;\n        if (rainbowHue > 360.0) {\n          rainbowHue = 0.0;\n        }\n\n        byte r, g, b;\n        hueToRgb(rainbowHue, r, g, b);\n\n        setAllRgb(r, g, b);\n      }\n      break;\n\n    case 3: // Mode 3: Warm white color (equal red, green, and blue values). led3 turns on.\n      digitalWrite(pinLed1, LOW);\n      digitalWrite(pinLed2, LOW);\n      digitalWrite(pinLed3, HIGH);\n\n      // Warm white: Equal high values for R, G, B\n      setAllRgb(255, 255, 255); \n      break;\n\n    case 4: // Mode 4: All LEDs (single-color and RGB) turn off.\n      digitalWrite(pinLed1, LOW);\n      digitalWrite(pinLed2, LOW);\n      digitalWrite(pinLed3, LOW);\n      setAllRgb(0, 0, 0);\n      break;\n  }\n}\n\nvoid setColor(int rPin, int gPin, int bPin, byte rVal, byte gVal, byte bVal) {\n  analogWrite(rPin, rVal);\n  analogWrite(gPin, gVal);\n  analogWrite(bPin, bVal);\n}\n\nvoid setAllRgb(byte rVal, byte gVal, byte bVal) {\n  setColor(pinRgb1R, pinRgb1G, pinRgb1B, rVal, gVal, bVal);\n  setColor(pinRgb2R, pinRgb2G, pinRgb2B, rVal, gVal, bVal);\n  setColor(pinRgb3R, pinRgb3G, pinRgb3B, rVal, gVal, bVal);\n}\n\nvoid allOff() {\n  digitalWrite(pinLed1, LOW);\n  digitalWrite(pinLed2, LOW);\n  digitalWrite(pinLed3, LOW);\n  setAllRgb(0, 0, 0);\n}\n\n// Helper function to convert HSV/Hue to RGB for smooth rainbow effect\nvoid hueToRgb(float hue, byte &r, byte &g, byte &b) {\n  float sector = hue / 60.0;\n  int i = floor(sector);\n  float fraction = sector - i;\n\n  float q = 255 * (1.0 - fraction);\n  float t = 255 * fraction;\n  float p = 0;\n\n  switch (i % 6) {\n    case 0:\n      r = 255; g = t; b = p;\n      break;\n    case 1:\n      r = q; g = 255; b = p;\n      break;\n    case 2:\n      r = p; g = 255; b = t;\n      break;\n    case 3:\n      r = p; g = q; b = 255;\n      break;\n    case 4:\n      r = t; g = p; b = 255;\n      break;\n    case 5:\n      r = 255; g = p; b = q;\n      break;\n  }\n}\n",
+ "self_verified": false,
+ "attempts": 3,
+ "final_attempt": 3,
+ "llm_calls": 4,
+ "prompt_tokens": 12134,
+ "output_tokens": 6524,
+ "thought_tokens": 0,
+ "llm_latency_s": 26.773,
+ "wall_s": 45.7,
+ "intention_tests": 5,
+ "verifications": 3,
+ "final_compiled": true,
+ "hidden": {
+  "status": "fail",
+  "msg": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": false,
+    "checks": [
+     {
+      "t": 2.0,
+      "expect": {
+       "led1": "on",
+       "led2": "off",
+       "led3": "off",
+       "rgb1": [
+        1.0,
+        0.0,
+        0.0
+       ],
+       "rgb2": [
+        0.0,
+        1.0,
+        0.0
+       ],
+       "rgb3": [
+        0.0,
+        0.0,
+        1.0
+       ]
+      },
+      "observed": {
+       "t": 2.0,
+       "led1": 0.0,
+       "led2": 0.0,
+       "led3": 0.0,
+       "rgb1": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "rgb2": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "rgb3": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "passed": false,
+      "failed": [
+       "led1",
+       "rgb1",
+       "rgb2",
+       "rgb3"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": false,
+    "checks": [
+     {
+      "t": 4.003,
+      "expect": {
+       "led1": "off",
+       "led2": "on",
+       "led3": "off",
+       "rgb1": [
+        1.0,
+        1.0,
+        0.0
+       ],
+       "rgb2": [
+        0.0,
+        1.0,
+        1.0
+       ],
+       "rgb3": [
+        1.0,
+        0.0,
+        1.0
+       ]
+      },
+      "observed": {
+       "t": 4.003,
+       "led1": 1.0,
+       "led2": 0.0,
+       "led3": 0.0,
+       "rgb1": [
+        1.0,
+        0.0,
+        0.0
+       ],
+       "rgb2": [
+        0.0,
+        1.0,
+        0.0
+       ],
+       "rgb3": [
+        0.0,
+        0.0,
+        1.0
+       ]
+      },
+      "passed": false,
+      "failed": [
+       "led1",
+       "led2",
+       "rgb1",
+       "rgb2",
+       "rgb3"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": false,
+    "checks": [
+     {
+      "t": 6.556,
+      "expect": {
+       "led1": "off",
+       "led2": "off",
+       "led3": "on",
+       "rgb1": [
+        1.0,
+        0.784,
+        0.588
+       ],
+       "rgb2": [
+        1.0,
+        0.784,
+        0.588
+       ],
+       "rgb3": [
+        1.0,
+        0.784,
+        0.588
+       ]
+      },
+      "observed": {
+       "t": 6.556,
+       "led1": 0.0,
+       "led2": 0.0,
+       "led3": 0.0,
+       "rgb1": [
+        1.0,
+        0.298,
+        0.0
+       ],
+       "rgb2": [
+        1.0,
+        0.298,
+        0.0
+       ],
+       "rgb3": [
+        1.0,
+        0.298,
+        0.0
+       ]
+      },
+      "passed": false,
+      "failed": [
+       "led3",
+       "rgb1",
+       "rgb2",
+       "rgb3"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 4,
+    "passed": false,
+    "checks": [
+     {
+      "t": 9.459,
+      "expect": {
+       "led1": "off",
+       "led2": "off",
+       "led3": "off",
+       "rgb1": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "rgb2": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "rgb3": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "observed": {
+       "t": 9.459,
+       "led1": 0.0,
+       "led2": 0.0,
+       "led3": 1.0,
+       "rgb1": [
+        1.0,
+        1.0,
+        1.0
+       ],
+       "rgb2": [
+        1.0,
+        1.0,
+        1.0
+       ],
+       "rgb3": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      },
+      "passed": false,
+      "failed": [
+       "led3",
+       "rgb1",
+       "rgb2",
+       "rgb3"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 5,
+    "passed": false,
+    "checks": [
+     {
+      "t": 12.862,
+      "expect": {
+       "led1": "on",
+       "led2": "off",
+       "led3": "off",
+       "rgb1": [
+        1.0,
+        0.0,
+        0.0
+       ],
+       "rgb2": [
+        0.0,
+        1.0,
+        0.0
+       ],
+       "rgb3": [
+        0.0,
+        0.0,
+        1.0
+       ]
+      },
+      "observed": {
+       "t": 12.862,
+       "led1": 0.0,
+       "led2": 0.0,
+       "led3": 0.0,
+       "rgb1": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "rgb2": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "rgb3": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "passed": false,
+      "failed": [
+       "led1",
+       "rgb1",
+       "rgb2",
+       "rgb3"
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

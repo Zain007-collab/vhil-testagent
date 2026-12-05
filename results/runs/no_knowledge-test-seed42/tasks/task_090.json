@@ -1,0 +1,145 @@
+{
+ "task_id": 90,
+ "status": "done",
+ "config": "no_knowledge",
+ "final_code": "#include <Servo.h>\n\n// Define pins based on Connections section\nconst int led1Pin = 2;\nconst int led2Pin = 3;\nconst int led3Pin = 4;\nconst int servo1Pin = 5;\nconst int servo2Pin = 6;\n\nServo servo1;\nServo servo2;\n\nvoid setup() {\n  // Initialize LED pins as outputs\n  pinMode(led1Pin, OUTPUT);\n  pinMode(led2Pin, OUTPUT);\n  pinMode(led3Pin, OUTPUT);\n\n  // Ensure all LEDs are off initially\n  digitalWrite(led1Pin, LOW);\n  digitalWrite(led2Pin, LOW);\n  digitalWrite(led3Pin, LOW);\n\n  // Attach servos to their respective pins\n  servo1.attach(servo1Pin);\n  servo2.attach(servo2Pin);\n\n  // Initialization: Servo1 at 0 degrees, Servo2 at 180 degrees\n  // (Note: rule says \"both servos (servo1, servo2) should be at their 0-degree position\" \n  // in the summary, but the detailed rules state Servo2 starts at 180 and decrements to 0. \n  // We initialize according to the specific movement rules: servo1 = 0, servo2 = 180).\n  servo1.write(0);\n  servo2.write(180);\n  \n  // Wait a moment for servos to reach initial position\n  delay(1000);\n}\n\nvoid loop() {\n  // --- Phase 1: Servo1 moves from 0 to 180 degrees (increment by 30 every 2 seconds) ---\n  digitalWrite(led1Pin, HIGH); // LED1 on when Servo1 is moving\n  digitalWrite(led2Pin, LOW);\n  digitalWrite(led3Pin, LOW);\n\n  for (int angle = 0; angle <= 180; angle += 30) {\n    servo1.write(angle);\n    delay(2000); // Stay for 2 seconds at each step\n  }\n  digitalWrite(led1Pin, LOW); // Turn off LED1 after Servo1 finishes\n\n  // --- Phase 2: Servo2 moves from 180 to 0 degrees (decrement by 30 every 2 seconds) ---\n  digitalWrite(led1Pin, LOW);\n  digitalWrite(led2Pin, HIGH); // LED2 on when Servo2 is moving\n  digitalWrite(led3Pin, LOW);\n\n  for (int angle = 180; angle >= 0; angle -= 30) {\n    servo2.write(angle);\n    delay(2000); // Stay for 2 seconds at each step\n  }\n  digitalWrite(led2Pin, LOW); // Turn off LED2 after Servo2 finishes\n\n  // --- Phase 3: Both servos reach target positions ---\n  // Servo1 is at 180, Servo2 is at 0. LED3 lights up for 2 seconds.\n  digitalWrite(led1Pin, LOW);\n  digitalWrite(led2Pin, LOW);\n  digitalWrite(led3Pin, HIGH);\n  delay(2000);\n  digitalWrite(led3Pin, LOW);\n\n  // --- Reset for Cycle Repetition ---\n  servo1.write(0);\n  servo2.write(180);\n  delay(1000); // Stabilization delay before restarting the cycle\n}\n",
+ "self_verified": false,
+ "attempts": 3,
+ "final_attempt": 1,
+ "llm_calls": 4,
+ "prompt_tokens": 8123,
+ "output_tokens": 3035,
+ "thought_tokens": 0,
+ "llm_latency_s": 12.289,
+ "wall_s": 16.79,
+ "intention_tests": 4,
+ "verifications": 3,
+ "final_compiled": true,
+ "hidden": {
+  "status": "fail",
+  "msg": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": false,
+    "checks": [
+     {
+      "t": 0.7,
+      "expect": {
+       "led1": "on",
+       "led2": "off",
+       "led3": "off",
+       "servo1": 0.0,
+       "servo2": 180.0
+      },
+      "observed": {
+       "t": 0.7,
+       "led1": 0.0,
+       "led2": 0.0,
+       "led3": 0.0,
+       "servo1": 0.0,
+       "servo2": 180.0
+      },
+      "passed": false,
+      "failed": [
+       "led1"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": false,
+    "checks": [
+     {
+      "t": 9.0,
+      "expect": {
+       "led1": "on",
+       "led2": "off",
+       "led3": "off",
+       "servo1": 119.97,
+       "servo2": 180.0
+      },
+      "observed": {
+       "t": 9.0,
+       "led1": 1.0,
+       "led2": 0.0,
+       "led3": 0.0,
+       "servo1": 90.0,
+       "servo2": 180.0
+      },
+      "passed": false,
+      "failed": [
+       "servo1"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": false,
+    "checks": [
+     {
+      "t": 17.0,
+      "expect": {
+       "led1": "off",
+       "led2": "on",
+       "led3": "off",
+       "servo1": 180.0,
+       "servo2": 119.97
+      },
+      "observed": {
+       "t": 17.0,
+       "led1": 0.0,
+       "led2": 1.0,
+       "led3": 0.0,
+       "servo1": 180.0,
+       "servo2": 180.0
+      },
+      "passed": false,
+      "failed": [
+       "servo2"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 4,
+    "passed": false,
+    "checks": [
+     {
+      "t": 25.0,
+      "expect": {
+       "led1": "off",
+       "led2": "off",
+       "led3": "on",
+       "servo1": 180.0,
+       "servo2": 0.0
+      },
+      "observed": {
+       "t": 25.0,
+       "led1": 0.0,
+       "led2": 1.0,
+       "led3": 0.0,
+       "servo1": 180.0,
+       "servo2": 59.9
+      },
+      "passed": false,
+      "failed": [
+       "led2",
+       "led3",
+       "servo2"
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

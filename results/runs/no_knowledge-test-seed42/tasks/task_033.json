@@ -1,0 +1,162 @@
+{
+ "task_id": 33,
+ "status": "done",
+ "config": "no_knowledge",
+ "final_code": "#include <Servo.h>\n\n// Define pins based on the connection mapping\nconst int dataPin = A0;   // mega:A0 to sr1:DS\nconst int latchPin = A1;  // mega:A1 to sr1:STCP\nconst int clockPin = A2;  // mega:A2 to sr1:SHCP\n\n// Define servo control pins\nconst int servo1Pin = 2;\nconst int servo2Pin = 3;\nconst int servo3Pin = 4;\n\nServo servo1;\nServo servo2;\nServo servo3;\n\n// Segment encoding for numbers 0-9 (Common Anode: 0 is ON, 1 is OFF)\n// Order of segments corresponding to Q0-Q6: A, B, C, D, E, F, G\nconst byte digitTable[10] = {\n  0b00000011, // 0: A, B, C, D, E, F ON (0), G OFF (1) -> 0x03\n  0b10011111, // 1: B, C ON, others OFF -> 0x9F\n  0b00100101, // 2: A, B, D, E, G ON -> 0x25\n  0b00001101, // 3: A, B, C, D, G ON -> 0x0D\n  0b10011001, // 4: B, C, F, G ON -> 0x99\n  0b01001001, // 5: A, C, D, F, G ON -> 0x49\n  0b01000001, // 6: A, C, D, E, F, G ON -> 0x41\n  0b00011111, // 7: A, B, C ON -> 0x1F\n  0b00000001, // 8: All ON except G -> 0x01\n  0b00001001  // 9: All ON except D, E -> 0x09\n};\n\nint currentNumber = 0;\nunsigned long previousMillis = 0;\nconst long interval = 2000; // 2 seconds\n\nvoid setup() {\n  // Initialize shift register control pins\n  pinMode(dataPin, OUTPUT);\n  pinMode(clockPin, OUTPUT);\n  pinMode(latchPin, OUTPUT);\n\n  // Initialize servos\n  servo1.attach(servo1Pin);\n  servo2.attach(servo2Pin);\n  servo3.attach(servo3Pin);\n\n  // Initial state: \"00\" and servos at 0 degrees\n  updateDisplay(0);\n  updateServos(0);\n}\n\nvoid loop() {\n  unsigned long currentMillis = millis();\n\n  // Check if 2 seconds have passed\n  if (currentMillis - previousMillis >= interval) {\n    previousMillis = currentMillis;\n\n    // Increment number, reset if > 99\n    currentNumber++;\n    if (currentNumber > 99) {\n      currentNumber = 0;\n    }\n\n    // Update display and servos\n    updateDisplay(currentNumber);\n    updateServos(currentNumber);\n  }\n}\n\nvoid updateDisplay(int num) {\n  int tens = num / 10;\n  int units = num % 10;\n\n  byte byteTens = digitTable[tens];\n  byte byteUnits = digitTable[units];\n\n  // Shift out data: sr2 is connected after sr1 (Q7S of sr1 to DS of sr2)\n  // Depending on shifting order, we send tens then units (or vice versa)\n  digitalWrite(latchPin, LOW);\n  \n  // Shift out to sr2 (Units digit)\n  shiftOut(dataPin, clockPin, LSBFIRST, byteUnits);\n  // Shift out to sr1 (Tens digit)\n  shiftOut(dataPin, clockPin, LSBFIRST, byteTens);\n\n  digitalWrite(latchPin, HIGH);\n}\n\nvoid updateServos(int num) {\n  // Calculate angles based on rules\n  int angle1 = constrain(num * 1.8, 0, 180);\n  int angle2 = constrain(num * 1.2, 0, 180);\n  int angle3 = constrain(num * 0.6, 0, 180);\n\n  servo1.write(angle1);\n  servo2.write(angle2);\n  servo3.write(angle3);\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 2,
+ "prompt_tokens": 3764,
+ "output_tokens": 1471,
+ "thought_tokens": 0,
+ "llm_latency_s": 11.976,
+ "wall_s": 13.5,
+ "intention_tests": 3,
+ "verifications": 1,
+ "final_compiled": true,
+ "hidden": {
+  "status": "pass",
+  "msg": [
+   1,
+   1,
+   1,
+   1,
+   1
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": true,
+    "checks": [
+     {
+      "t": 2.3,
+      "expect": {
+       "sevseg1": "0",
+       "sevseg2": "1",
+       "servo1": 0.97,
+       "servo2": 0.97,
+       "servo3": 0.0
+      },
+      "observed": {
+       "t": 2.3,
+       "sevseg1": "0",
+       "sevseg2": "1",
+       "servo1": 1.0,
+       "servo2": 1.0,
+       "servo3": 0.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": true,
+    "checks": [
+     {
+      "t": 6.3,
+      "expect": {
+       "sevseg1": "0",
+       "sevseg2": "3",
+       "servo1": 4.95,
+       "servo2": 2.91,
+       "servo3": 0.97
+      },
+      "observed": {
+       "t": 6.3,
+       "sevseg1": "0",
+       "sevseg2": "3",
+       "servo1": 4.9,
+       "servo2": 2.9,
+       "servo3": 1.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": true,
+    "checks": [
+     {
+      "t": 10.3,
+      "expect": {
+       "sevseg1": "0",
+       "sevseg2": "5",
+       "servo1": 8.92,
+       "servo2": 5.92,
+       "servo3": 2.91
+      },
+      "observed": {
+       "t": 10.3,
+       "sevseg1": "0",
+       "sevseg2": "5",
+       "servo1": 8.9,
+       "servo2": 5.9,
+       "servo3": 2.9
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 4,
+    "passed": true,
+    "checks": [
+     {
+      "t": 14.3,
+      "expect": {
+       "sevseg1": "0",
+       "sevseg2": "7",
+       "servo1": 11.93,
+       "servo2": 7.95,
+       "servo3": 3.98
+      },
+      "observed": {
+       "t": 14.3,
+       "sevseg1": "0",
+       "sevseg2": "7",
+       "servo1": 11.9,
+       "servo2": 8.0,
+       "servo3": 4.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 5,
+    "passed": true,
+    "checks": [
+     {
+      "t": 24.3,
+      "expect": {
+       "sevseg1": "1",
+       "sevseg2": "2",
+       "servo1": 20.95,
+       "servo2": 13.97,
+       "servo3": 6.98
+      },
+      "observed": {
+       "t": 24.3,
+       "sevseg1": "1",
+       "sevseg2": "2",
+       "servo1": 20.9,
+       "servo2": 14.0,
+       "servo3": 7.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   }
+  ]
+ }
+}

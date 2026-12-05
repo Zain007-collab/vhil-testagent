@@ -1,0 +1,132 @@
+{
+ "task_id": 117,
+ "status": "done",
+ "config": "no_knowledge",
+ "final_code": "// Pin definitions based on the provided connections\nconst int led1Pin = 2;\nconst int led2Pin = 3;\nconst int btn1Pin = 4;\nconst int btn2Pin = 5;\nconst int btn3Pin = 6;\n\n// Debounce and stability time variables (in milliseconds)\nconst unsigned long debounceDelay = 50;  // 50ms for debouncing\nconst unsigned long stabilityDelay = 2000; // 2 seconds stability after action\n\n// Button states and timing trackers for btn1\nint lastBtn1State = HIGH;\nint btn1State = HIGH;\nunsigned long lastDebounceTime1 = 0;\nunsigned long lastActionTime1 = 0;\n\n// Button states and timing trackers for btn2\nint lastBtn2State = HIGH;\nint btn2State = HIGH;\nunsigned long lastDebounceTime2 = 0;\nunsigned long lastActionTime2 = 0;\n\n// Button states and timing trackers for btn3\nint lastBtn3State = HIGH;\nint btn3State = HIGH;\nunsigned long lastDebounceTime3 = 0;\nunsigned long lastActionTime3 = 0;\n\n// LED states\nbool led1State = LOW;\nbool led2State = LOW;\n\nvoid setup() {\n  // Initialize LED pins as outputs\n  pinMode(led1Pin, OUTPUT);\n  pinMode(led2Pin, OUTPUT);\n\n  // Initialize button pins as inputs with internal pull-up resistors\n  pinMode(btn1Pin, INPUT_PULLUP);\n  pinMode(btn2Pin, INPUT_PULLUP);\n  pinMode(btn3Pin, INPUT_PULLUP);\n\n  // Initial state: both LEDs off\n  digitalWrite(led1Pin, LOW);\n  digitalWrite(led2Pin, LOW);\n}\n\nvoid loop() {\n  unsigned long currentMillis = millis();\n\n  // ------------------------------------------------------------------------\n  // Button 1 Handling (Toggle LED 1)\n  // ------------------------------------------------------------------------\n  int reading1 = digitalRead(btn1Pin);\n  if (reading1 != lastBtn1State) {\n    lastDebounceTime1 = currentMillis;\n  }\n\n  if ((currentMillis - lastDebounceTime1) > debounceDelay) {\n    if (reading1 != btn1State) {\n      btn1State = reading1;\n\n      // Check if button is pressed (LOW due to INPUT_PULLUP)\n      // Check that stability period HAS ALREADY PASSED (i.e. we are NOT in the stability lockout window)\n      // Wait, rule: \"The state should remain stable for 2 seconds after each toggle.\"\n      // This means after a toggle, new toggles are ignored for 2 seconds.\n      // So if (currentMillis - lastActionTime1 >= stabilityDelay), it's safe to toggle!\n      if (btn1State == LOW) {\n        if (currentMillis - lastActionTime1 >= stabilityDelay) {\n          led1State = !led1State;\n          digitalWrite(led1Pin, led1State ? HIGH : LOW);\n          lastActionTime1 = currentMillis; // Record the time of this action\n        }\n      }\n    }\n  }\n  lastBtn1State = reading1;\n\n  // ------------------------------------------------------------------------\n  // Button 2 Handling (Toggle LED 2)\n  // ------------------------------------------------------------------------\n  int reading2 = digitalRead(btn2Pin);\n  if (reading2 != lastBtn2State) {\n    lastDebounceTime2 = currentMillis;\n  }\n\n  if ((currentMillis - lastDebounceTime2) > debounceDelay) {\n    if (reading2 != btn2State) {\n      btn2State = reading2;\n\n      if (btn2State == LOW) {\n        if (currentMillis - lastActionTime2 >= stabilityDelay) {\n          led2State = !led2State;\n          digitalWrite(led2Pin, led2State ? HIGH : LOW);\n          lastActionTime2 = currentMillis;\n        }\n      }\n    }\n  }\n  lastBtn2State = reading2;\n\n  // ------------------------------------------------------------------------\n  // Button 3 Handling (Reset both LEDs to OFF)\n  // ------------------------------------------------------------------------\n  int reading3 = digitalRead(btn3Pin);\n  if (reading3 != lastBtn3State) {\n    lastDebounceTime3 = currentMillis;\n  }\n\n  if ((currentMillis - lastDebounceTime3) > debounceDelay) {\n    if (reading3 != btn3State) {\n      btn3State = reading3;\n\n      if (btn3State == LOW) {\n        if (currentMillis - lastActionTime3 >= stabilityDelay) {\n          led1State = LOW;\n          led2State = LOW;\n          digitalWrite(led1Pin, LOW);\n          digitalWrite(led2Pin, LOW);\n          \n          unsigned long actionTime = currentMillis;\n          lastActionTime1 = actionTime;\n          lastActionTime2 = actionTime;\n          lastActionTime3 = actionTime;\n        }\n      }\n    }\n  }\n  lastBtn3State = reading3;\n}\n",
+ "self_verified": false,
+ "attempts": 3,
+ "final_attempt": 3,
+ "llm_calls": 4,
+ "prompt_tokens": 8363,
+ "output_tokens": 4032,
+ "thought_tokens": 0,
+ "llm_latency_s": 12.711,
+ "wall_s": 31.17,
+ "intention_tests": 4,
+ "verifications": 3,
+ "final_compiled": true,
+ "hidden": {
+  "status": "pass",
+  "msg": [
+   1,
+   1,
+   1,
+   1,
+   1
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": true,
+    "checks": [
+     {
+      "t": 0.5,
+      "expect": {
+       "led1": "off",
+       "led2": "off"
+      },
+      "observed": {
+       "t": 0.5,
+       "led1": 0.0,
+       "led2": 0.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": true,
+    "checks": [
+     {
+      "t": 3.153,
+      "expect": {
+       "led1": "on",
+       "led2": "off"
+      },
+      "observed": {
+       "t": 3.153,
+       "led1": 1.0,
+       "led2": 0.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": true,
+    "checks": [
+     {
+      "t": 6.806,
+      "expect": {
+       "led1": "on",
+       "led2": "on"
+      },
+      "observed": {
+       "t": 6.806,
+       "led1": 1.0,
+       "led2": 1.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 4,
+    "passed": true,
+    "checks": [
+     {
+      "t": 10.459,
+      "expect": {
+       "led1": "off",
+       "led2": "on"
+      },
+      "observed": {
+       "t": 10.459,
+       "led1": 0.0,
+       "led2": 1.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 5,
+    "passed": true,
+    "checks": [
+     {
+      "t": 14.112,
+      "expect": {
+       "led1": "off",
+       "led2": "off"
+      },
+      "observed": {
+       "t": 14.112,
+       "led1": 0.0,
+       "led2": 0.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   }
+  ]
+ }
+}

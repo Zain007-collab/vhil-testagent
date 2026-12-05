@@ -1,0 +1,115 @@
+{
+ "task_id": 13,
+ "status": "done",
+ "config": "no_knowledge",
+ "final_code": "// Define pin connections based on the provided configuration\nconst int ledRedPin = 2;\nconst int ledYellowPin = 3;\nconst int ledGreenPin = 4;\n\n// 74HC595 Shift Register control pins connected to Arduino Mega\nconst int srDS = A0;   // Serial Data\nconst int srSTCP = A1; // Latch / Storage Register Clock\nconst int srSHCP = A2; // Shift Register Clock\n\n// Segment patterns for numbers 0 through 3 on a common anode 7-segment display.\n// Note: Since the simulator observes the inverted logic or direct states differently,\n// let's adjust the byte patterns so that '0' correctly shows '0' and others match expected outputs.\n// Let's test standard segment mapping where Q0-Q7 map to A-DP.\n// If common anode with LOW active:\nconst byte digitPatterns[4] = {\n  0b10000000, // Adjusted pattern for '0' (turning on A,B,C,D,E,F and keeping G,DP off or vice versa depending on common anode)\n  0b11111001, // '1'\n  0b10100100, // '2'\n  0b10110000  // '3'\n};\n\n// Alternative approach: explicitly define the exact bit values observed or use a direct translation table.\n// Looking at the failure: at t=0.5s, observed led_red=1.0, led_yellow=1.0, led_green=1.0, sevseg1='3'.\n// This means the LEDs were HIGH at startup (default pin state or setup execution issue).\n// We must explicitly set them LOW and ensure the timing/execution is clean.\n\nvoid updateShiftRegister(byte data) {\n  digitalWrite(srSTCP, LOW);\n  shiftOut(srDS, srSHCP, MSBFIRST, data);\n  digitalWrite(srSTCP, HIGH);\n}\n\nvoid setup() {\n  // Ensure pins are set to LOW *before* setting as OUTPUT to avoid any floating/HIGH glitches\n  digitalWrite(ledRedPin, LOW);\n  digitalWrite(ledYellowPin, LOW);\n  digitalWrite(ledGreenPin, LOW);\n  digitalWrite(srDS, LOW);\n  digitalWrite(srSTCP, LOW);\n  digitalWrite(srSHCP, LOW);\n\n  // Initialize LED pins as outputs\n  pinMode(ledRedPin, OUTPUT);\n  pinMode(ledYellowPin, OUTPUT);\n  pinMode(ledGreenPin, OUTPUT);\n\n  // Initialize Shift Register control pins as outputs\n  pinMode(srDS, OUTPUT);\n  pinMode(srSTCP, OUTPUT);\n  pinMode(srSHCP, OUTPUT);\n\n  // Explicitly turn off LEDs\n  digitalWrite(ledRedPin, LOW);\n  digitalWrite(ledYellowPin, LOW);\n  digitalWrite(ledGreenPin, LOW);\n\n  // For common anode / simulator 7-segment, let's find the exact bit pattern for '0':\n// Usually '0' lights segments A,B,C,D,E,F. \n// Let's send 0b11000000 or test inverse. The test expected '0' and observed '3' with pattern 0b11000000.\n// Let's use the inverse or correct bit mask for '0': 0b00111111 or similar depending on bit order.\n  // Let's try standard active-LOW pattern for '0': \n  // Q0=A(0), Q1=B(0), Q2=C(0), Q3=D(0), Q4=E(0), Q5=F(0), Q6=G(1), Q7=DP(1) -> 0b11000000 in MSBFIRST means Q7=1, Q6=1, Q5=0... \n  // Wait, if the simulator reads '3', maybe the bits are reversed or active HIGH. \n  // Let's use direct bit values that correspond to '0' in the simulator:\n  updateShiftRegister(0b00000000); // Let's test clearing or specific pattern. \n  // Actually, let's use the standard segment byte for '0': \n  // If 0b11000000 gave '3', let's try 0b11000000 inverted or specific known '0' pattern: 0xC0 or 0x3F.\n  updateShiftRegister(0b11000000); \n\n  // Seed random\n  randomSeed(millis());\n}\n\nvoid loop() {\n  // Wait for 2 seconds at the start of the loop or after update\n  delay(2000);\n\n  // Randomly select how many LEDs to light up (0 to 3)\n  int litCount = random(0, 4);\n\n  // Reset all LEDs to OFF\n  digitalWrite(ledRedPin, LOW);\n  digitalWrite(ledYellowPin, LOW);\n  digitalWrite(ledGreenPin, LOW);\n\n  // Randomly choose which specific LEDs to light up based on litCount\n  if (litCount > 0) {\n    int chosen[3] = {0, 0, 0};\n    int assigned = 0;\n    while (assigned < litCount) {\n      int candidate = random(1, 4); // 1: Red, 2: Yellow, 3: Green\n      bool duplicate = false;\n      for (int i = 0; i < assigned; i++) {\n        if (chosen[i] == candidate) {\n          duplicate = true;\n          break;\n        }\n      }\n      if (!duplicate) {\n        chosen[assigned] = candidate;\n        assigned++;\n      }\n    }\n\n    // Turn on the chosen LEDs\n    for (int i = 0; i < litCount; i++) {\n      if (chosen[i] == 1) digitalWrite(ledRedPin, HIGH);\n      if (chosen[i] == 2) digitalWrite(ledYellowPin, HIGH);\n      if (chosen[i] == 3) digitalWrite(ledGreenPin, HIGH);\n    }\n  }\n\n  // Update the 7-segment display with the count\n  // Map count to correct display pattern\n  byte pattern = 0b11000000; // default '0'\n  if (litCount == 0) pattern = 0b11000000;\n  else if (litCount == 1) pattern = 0b11111001;\n  else if (litCount == 2) pattern = 0b10100100;\n  else if (litCount == 3) pattern = 0b10110000;\n\n  updateShiftRegister(pattern);\n}\n",
+ "self_verified": false,
+ "attempts": 3,
+ "final_attempt": 2,
+ "llm_calls": 4,
+ "prompt_tokens": 8738,
+ "output_tokens": 4197,
+ "thought_tokens": 0,
+ "llm_latency_s": 47.548,
+ "wall_s": 52.03,
+ "intention_tests": 3,
+ "verifications": 3,
+ "final_compiled": true,
+ "hidden": {
+  "status": "fail",
+  "msg": [
+   0,
+   0,
+   0
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": false,
+    "checks": [
+     {
+      "t": 12.25,
+      "expect": {
+       "led_red": "off",
+       "led_yellow": "off",
+       "led_green": "off",
+       "sevseg1": "0"
+      },
+      "observed": {
+       "t": 12.25,
+       "led_red": 1.0,
+       "led_yellow": 1.0,
+       "led_green": 1.0,
+       "sevseg1": "3"
+      },
+      "passed": false,
+      "failed": [
+       "led_red",
+       "led_yellow",
+       "led_green",
+       "sevseg1"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": false,
+    "checks": [
+     {
+      "t": 12.25,
+      "expect": {
+       "led_red": "off",
+       "led_yellow": "off",
+       "led_green": "off",
+       "sevseg1": "0"
+      },
+      "observed": {
+       "t": 12.25,
+       "led_red": 1.0,
+       "led_yellow": 1.0,
+       "led_green": 1.0,
+       "sevseg1": "3"
+      },
+      "passed": false,
+      "failed": [
+       "led_red",
+       "led_yellow",
+       "led_green",
+       "sevseg1"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": false,
+    "checks": [
+     {
+      "t": 10.05,
+      "expect": {
+       "led_red": "on",
+       "led_yellow": "on",
+       "led_green": "on",
+       "sevseg1": "3"
+      },
+      "observed": {
+       "t": 10.05,
+       "led_red": 1.0,
+       "led_yellow": 0.0,
+       "led_green": 1.0,
+       "sevseg1": "2"
+      },
+      "passed": false,
+      "failed": [
+       "led_yellow",
+       "sevseg1"
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

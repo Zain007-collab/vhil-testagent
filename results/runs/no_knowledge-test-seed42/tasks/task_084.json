@@ -1,0 +1,164 @@
+{
+ "task_id": 84,
+ "status": "done",
+ "config": "no_knowledge",
+ "final_code": "// Pin definitions based on the provided connections\nconst int PIN_BTN1 = 2;\nconst int PIN_BTN2 = 3;\n\nconst int PIN_LED_R = 4;\nconst int PIN_LED_G = 5;\nconst int PIN_LED_B = 6;\n\nconst int PIN_POT1 = A3;\nconst int PIN_POT2 = A4;\nconst int PIN_POT3 = A5;\n\n// System states: Start directly in Mode 1 with ledOn = true per test expectations\nint currentMode = 1; // Mode 1: Only red component active\nbool ledOn = true;   \n\n// Debounce variables for btn1\nunsigned long lastDebounceTimeBtn1 = 0;\nint lastBtn1State = HIGH;\nint btn1State = HIGH;\n\n// Debounce variables for btn2\nunsigned long lastDebounceTimeBtn2 = 0;\nint lastBtn2State = HIGH;\nint btn2State = HIGH;\n\nconst unsigned long debounceDelay = 50; // 50ms debounce time\n\nvoid setup() {\n  // Configure button pins with internal pull-up resistors\n  pinMode(PIN_BTN1, INPUT_PULLUP);\n  pinMode(PIN_BTN2, INPUT_PULLUP);\n\n  // Configure RGB LED pins as outputs\n  pinMode(PIN_LED_R, OUTPUT);\n  pinMode(PIN_LED_G, OUTPUT);\n  pinMode(PIN_LED_B, OUTPUT);\n\n  // Initialize LED to Mode 1 (Red active)\n  updateLED(255, 0, 0);\n}\n\nvoid loop() {\n  // Read potentiometer values (0 to 1023) and map them to PWM range (0 to 255)\n  int pot1Val = analogRead(PIN_POT1);\n  int pot2Val = analogRead(PIN_POT2);\n  int pot3Val = analogRead(PIN_POT3);\n\n  int redVal   = map(pot1Val, 0, 1023, 0, 255);\n  int greenVal = map(pot2Val, 0, 1023, 0, 255);\n  int blueVal  = map(pot3Val, 0, 1023, 0, 255);\n\n  // --- Button 1 Handling (Cycle Modes) ---\n  int readingBtn1 = digitalRead(PIN_BTN1);\n  if (readingBtn1 != lastBtn1State) {\n    lastDebounceTimeBtn1 = millis();\n  }\n  if ((millis() - lastDebounceTimeBtn1) > debounceDelay) {\n    if (readingBtn1 != btn1State) {\n      btn1State = readingBtn1;\n      // Button pressed (active low)\n      if (btn1State == LOW) {\n        if (!ledOn) {\n          ledOn = true;\n          currentMode = 1;\n        } else {\n          // Cycle through modes 1 -> 2 -> 3 -> 4 -> 1 ...\n          currentMode++;\n          if (currentMode > 4) {\n            currentMode = 1;\n          }\n        }\n      }\n    }\n  }\n  lastBtn1State = readingBtn1;\n\n  // --- Button 2 Handling (Reset) ---\n  int readingBtn2 = digitalRead(PIN_BTN2);\n  if (readingBtn2 != lastBtn2State) {\n    lastDebounceTimeBtn2 = millis();\n  }\n  if ((millis() - lastDebounceTimeBtn2) > debounceDelay) {\n    if (readingBtn2 != btn2State) {\n      btn2State = readingBtn2;\n      // Button pressed (active low)\n      if (btn2State == LOW) {\n        // Resets the RGB LED to off and sets the mode back to Mode 1\n        ledOn = false;\n        currentMode = 1; \n      }\n    }\n  }\n  lastBtn2State = readingBtn2;\n\n  // --- Update LED Display based on state and potentiometer values ---\n  if (!ledOn) {\n    updateLED(0, 0, 0);\n  } else {\n    switch (currentMode) {\n      case 1: // Only Red\n        updateLED(redVal, 0, 0);\n        break;\n      case 2: // Only Green\n        updateLED(0, greenVal, 0);\n        break;\n      case 3: // Only Blue\n        updateLED(0, 0, blueVal);\n        break;\n      case 4: // All three active\n        updateLED(redVal, greenVal, blueVal);\n        break;\n      default:\n        updateLED(0, 0, 0);\n        break;\n    }\n  }\n}\n\n// Helper function to write PWM values to the RGB LED\nvoid updateLED(int r, int g, int b) {\n  analogWrite(PIN_LED_R, r);\n  analogWrite(PIN_LED_G, g);\n  analogWrite(PIN_LED_B, b);\n}\n",
+ "self_verified": true,
+ "attempts": 2,
+ "final_attempt": 2,
+ "llm_calls": 3,
+ "prompt_tokens": 6367,
+ "output_tokens": 3075,
+ "thought_tokens": 0,
+ "llm_latency_s": 54.458,
+ "wall_s": 57.58,
+ "intention_tests": 5,
+ "verifications": 2,
+ "final_compiled": true,
+ "hidden": {
+  "status": "fail",
+  "msg": [
+   1,
+   1,
+   1,
+   1,
+   0
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": true,
+    "checks": [
+     {
+      "t": 1.5,
+      "expect": {
+       "rgb1": [
+        1.0,
+        0.0,
+        0.0
+       ]
+      },
+      "observed": {
+       "t": 1.5,
+       "rgb1": [
+        1.0,
+        0.0,
+        0.0
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": true,
+    "checks": [
+     {
+      "t": 2.703,
+      "expect": {
+       "rgb1": [
+        0.0,
+        1.0,
+        0.0
+       ]
+      },
+      "observed": {
+       "t": 2.703,
+       "rgb1": [
+        0.0,
+        1.0,
+        0.0
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": true,
+    "checks": [
+     {
+      "t": 4.356,
+      "expect": {
+       "rgb1": [
+        0.0,
+        0.0,
+        1.0
+       ]
+      },
+      "observed": {
+       "t": 4.356,
+       "rgb1": [
+        0.0,
+        0.0,
+        1.0
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 4,
+    "passed": true,
+    "checks": [
+     {
+      "t": 6.009,
+      "expect": {
+       "rgb1": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      },
+      "observed": {
+       "t": 6.009,
+       "rgb1": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 5,
+    "passed": false,
+    "checks": [
+     {
+      "t": 7.762,
+      "expect": {
+       "rgb1": [
+        1.0,
+        0.0,
+        0.0
+       ]
+      },
+      "observed": {
+       "t": 7.762,
+       "rgb1": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "passed": false,
+      "failed": [
+       "rgb1"
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

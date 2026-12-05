@@ -1,0 +1,84 @@
+{
+ "task_id": 20,
+ "status": "done",
+ "config": "no_knowledge",
+ "final_code": "#include <Servo.h>\n\n// Create a servo object for servo1\nServo servo1;\n\nvoid setup() {\n  // Attach servo1 to digital pin 2 (as specified in the connections)\n  servo1.attach(2);\n  \n  // Requirement: Upon powering on or resetting, the servo motor should start at the 0\u00b0 position.\n  servo1.write(0);\n}\n\nvoid loop() {\n  // 1. Move from 0\u00b0 to 180\u00b0 in increments of 10\u00b0\n  // Hold at 0\u00b0 for 2 seconds first before moving to 10\u00b0\n  for (int pos = 0; pos <= 180; pos += 10) {\n    servo1.write(pos);\n    delay(2000); // Hold each position for 2 seconds\n  }\n\n  // 2. Move from 180\u00b0 back to 0\u00b0 in decrements of 10\u00b0\n  // Start from 170\u00b0 since 180\u00b0 was already held at the end of the previous loop\n  for (int pos = 170; pos >= 0; pos -= 10) {\n    servo1.write(pos);\n    delay(2000); // Hold each position for 2 seconds\n  }\n}\n",
+ "self_verified": true,
+ "attempts": 2,
+ "final_attempt": 2,
+ "llm_calls": 3,
+ "prompt_tokens": 3005,
+ "output_tokens": 929,
+ "thought_tokens": 0,
+ "llm_latency_s": 92.847,
+ "wall_s": 95.69,
+ "intention_tests": 2,
+ "verifications": 2,
+ "final_compiled": true,
+ "hidden": {
+  "status": "pass",
+  "msg": [
+   1,
+   1,
+   1
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": true,
+    "checks": [
+     {
+      "t": 2.3,
+      "expect": {
+       "servo1": 9.99
+      },
+      "observed": {
+       "t": 2.3,
+       "servo1": 10.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": true,
+    "checks": [
+     {
+      "t": 4.3,
+      "expect": {
+       "servo1": 19.98
+      },
+      "observed": {
+       "t": 4.3,
+       "servo1": 20.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": true,
+    "checks": [
+     {
+      "t": 6.3,
+      "expect": {
+       "servo1": 29.97
+      },
+      "observed": {
+       "t": 6.3,
+       "servo1": 30.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   }
+  ]
+ }
+}

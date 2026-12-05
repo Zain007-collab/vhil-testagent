@@ -1,6 +1,6 @@
 run,config,split,seed,model,tasks,completed,passed,pass_at_1,test_pass_rate,compile_rate,self_verified,false_green,false_green_rate,mean_llm_calls,mean_attempts,mean_prompt_tokens,mean_output_tokens,mean_thought_tokens,mean_llm_latency_s,mean_wall_s,mean_verifications,total_llm_calls
 full-test-seed42,full,test,42,gemini-3.5-flash-lite,100,100,62,0.62,0.7339,1.0,47,9,0.1915,3.23,2.23,8112.09,3230.35,0,44.178,47.397,2.23,323
 no_intention-test-seed42,no_intention,test,42,gemini-3.5-flash-lite,100,100,54,0.54,0.646,1.0,100,46,0.46,1.06,1.06,1907.93,1188.18,0,9.932,11.428,1.06,106
-no_knowledge-test-seed42,no_knowledge,test,42,gemini-3.5-flash-lite,100,37,27,0.27,0.7857,1.0,19,4,0.2105,3.135,2.135,6047.135,2705.703,0,92.453,95.798,2.135,116
+no_knowledge-test-seed42,no_knowledge,test,42,gemini-3.5-flash-lite,100,100,59,0.59,0.6718,1.0,40,10,0.25,3.35,2.35,7436.65,3312.73,0,49.65,56.201,2.35,335
 no_repair-test-seed42,no_repair,test,42,gemini-3.5-flash-lite,100,100,53,0.53,0.6253,0.94,94,41,0.4362,1,1,1694.17,1132.73,0,7.93,9.36,1,100
 single_shot-test-seed42,single_shot,test,42,gemini-3.5-flash-lite,100,100,48,0.48,0.5685,0.94,94,46,0.4894,1,1,1379.01,1138.44,0,33.256,34.648,1,100

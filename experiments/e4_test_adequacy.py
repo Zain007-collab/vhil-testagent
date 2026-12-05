@@ -88,7 +88,7 @@ def evaluate_task(job):
                     try:
                         with Simulation(firmware.binary, circuit) as sim:
                             ok &= all(c.passed for c in run_scenario(sim, steps, n_cases))
-                    except SimulationError:
+                    except (SimulationError, TimeoutError):
                         ok = False
                     if not ok:
                         break
@@ -140,15 +140,24 @@ def main(workers):
         if item["model"] != "golden" and item["id"] in tasks and item["msg"] is not None:
             real[item["id"]].append((item["model"], item["code"], int(item["status"] == "pass")))
     OUT.mkdir(parents=True, exist_ok=True)
+    cache = OUT / "test_adequacy_cache.jsonl"   # per-task results, so a rerun resumes
     rows, available = [], {}
-    with ProcessPoolExecutor(max_workers=workers) as pool:
-        futures = [pool.submit(evaluate_task, (t, real[t])) for t in tasks]
+    if cache.exists():
+        for line in cache.read_text().splitlines():
+            entry = json.loads(line)
+            available[entry["task"]] = entry["kinds"]
+            rows += entry["rows"]
+    todo = [t for t in tasks if t not in available]
+    with ProcessPoolExecutor(max_workers=workers) as pool, cache.open("a") as f:
+        futures = [pool.submit(evaluate_task, (t, real[t])) for t in todo]
         for k, fut in enumerate(as_completed(futures), 1):
             task_id, kinds, task_rows = fut.result()
             available[task_id] = kinds
             rows += task_rows
+            f.write(json.dumps({"task": task_id, "kinds": kinds, "rows": task_rows}) + "\n")
+            f.flush()
             if k % 10 == 0:
-                print(f"{k}/{len(tasks)} tasks", flush=True)
+                print(f"{k}/{len(todo)} tasks", flush=True)
     summary = summarize(rows, available)
     (OUT / "test_adequacy.json").write_text(json.dumps({"description": __doc__, "summary": summary}, indent=1) + "\n")
     with (OUT / "test_adequacy_rows.csv").open("w", newline="") as f:

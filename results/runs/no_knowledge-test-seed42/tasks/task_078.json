@@ -1,0 +1,147 @@
+{
+ "task_id": 78,
+ "status": "done",
+ "config": "no_knowledge",
+ "final_code": "// Arduino Mega Code for Dual 7-Segment Display with Shift Registers, Buttons, and Potentiometers\n\n// Pin Definitions based on Connections\nconst int PIN_BTN1 = 2;       // Increment button\nconst int PIN_BTN2 = 3;       // Decrement button\nconst int PIN_SR_DS = A0;     // Shift Register Data (DS)\nconst int PIN_SR_STCP = A1;   // Shift Register Latch (STCP)\nconst int PIN_SR_SHCP = A2;   // Shift Register Clock (SHCP)\nconst int PIN_POT1 = A3;      // Potentiometer 1 (Tens / Speed 1)\nconst int PIN_POT2 = A4;      // Potentiometer 2 (Units / Speed 2)\n\n// Segment mapping for 74HC595 outputs (Active HIGH for standard common cathode / direct LED connection)\n// Q0:A, Q1:B, Q2:C, Q3:D, Q4:E, Q5:F, Q6:G\nconst byte digitTable[10] = {\n  0b00111111, // 0 -> A,B,C,D,E,F\n  0b00000110, // 1 -> B,C\n  0b01011011, // 2 -> A,B,G,E,D\n  0b01001111, // 3 -> A,B,G,C,D\n  0b01100110, // 4 -> F,G,B,C\n  0b01101101, // 5 -> A,F,G,C,D\n  0b01111101, // 6 -> A,F,E,D,C,G\n  0b00000111, // 7 -> A,B,C\n  0b01111111, // 8 -> A,B,C,D,E,F,G\n  0b01101111  // 9 -> A,B,C,D,F,G\n};\n\nint currentNumber = 0;\n\n// Timing variables for holding buttons\nunsigned long lastIncrementTime = 0;\nunsigned long lastDecrementTime = 0;\n\n// Debounce variables\nunsigned long lastBtn1Debounce = 0;\nunsigned long lastBtn2Debounce = 0;\nbool lastBtn1Reading = HIGH;\nbool lastBtn2Reading = HIGH;\nbool btn1State = HIGH;\nbool btn2State = HIGH;\nconst unsigned long debounceDelay = 15; // 15ms debounce\n\nvoid setup() {\n  // Initialize pins\n  pinMode(PIN_BTN1, INPUT_PULLUP);\n  pinMode(PIN_BTN2, INPUT_PULLUP);\n  \n  pinMode(PIN_SR_DS, OUTPUT);\n  pinMode(PIN_SR_STCP, OUTPUT);\n  pinMode(PIN_SR_SHCP, OUTPUT);\n\n  pinMode(PIN_POT1, INPUT);\n  pinMode(PIN_POT2, INPUT);\n\n  // Initialize display value from potentiometers\n  int pot1Val = analogRead(PIN_POT1);\n  int pot2Val = analogRead(PIN_POT2);\n  \n  int tens = map(pot1Val, 0, 1023, 0, 9);\n  int units = map(pot2Val, 0, 1023, 0, 9);\n  currentNumber = tens * 10 + units;\n\n  updateDisplays(currentNumber);\n}\n\nvoid loop() {\n  // Read potentiometers for speed control (0.1s to 1.0s -> 100ms to 1000ms)\n  int pot1Val = analogRead(PIN_POT1);\n  int pot2Val = analogRead(PIN_POT2);\n  \n  unsigned long incInterval = map(pot1Val, 0, 1023, 100, 1000);\n  unsigned long decInterval = map(pot2Val, 0, 1023, 100, 1000);\n\n  // Handle Button 1 (Increment) with debounce and hold-to-repeat\n  bool reading1 = digitalRead(PIN_BTN1);\n  if (reading1 != lastBtn1Reading) {\n    lastBtn1Debounce = millis();\n  }\n  if ((millis() - lastBtn1Debounce) > debounceDelay) {\n    if (reading1 != btn1State) {\n      btn1State = reading1;\n      if (btn1State == LOW) { // Button pressed (active low)\n        currentNumber++;\n        if (currentNumber > 99) currentNumber = 0;\n        updateDisplays(currentNumber);\n        lastIncrementTime = millis(); // reset timer for holding\n      }\n    }\n  }\n  // Hold down behavior for btn1\n  if (btn1State == LOW) {\n    if (millis() - lastIncrementTime >= incInterval) {\n      currentNumber++;\n      if (currentNumber > 99) currentNumber = 0;\n      updateDisplays(currentNumber);\n      lastIncrementTime = millis();\n    }\n  }\n  lastBtn1Reading = reading1;\n\n  // Handle Button 2 (Decrement) with debounce and hold-to-repeat\n  bool reading2 = digitalRead(PIN_BTN2);\n  if (reading2 != lastBtn2Reading) {\n    lastBtn2Debounce = millis();\n  }\n  if ((millis() - lastBtn2Debounce) > debounceDelay) {\n    if (reading2 != btn2State) {\n      btn2State = reading2;\n      if (btn2State == LOW) { // Button pressed (active low)\n        currentNumber--;\n        if (currentNumber < 0) currentNumber = 99;\n        updateDisplays(currentNumber);\n        lastDecrementTime = millis(); // reset timer for holding\n      }\n    }\n  }\n  // Hold down behavior for btn2\n  if (btn2State == LOW) {\n    if (millis() - lastDecrementTime >= decInterval) {\n      currentNumber--;\n      if (currentNumber < 0) currentNumber = 99;\n      updateDisplays(currentNumber);\n      lastDecrementTime = millis();\n    }\n  }\n  lastBtn2Reading = reading2;\n}\n\nvoid updateDisplays(int num) {\n  int tens = num / 10;\n  int units = num % 10;\n\n  byte dataTens = digitTable[tens];\n  byte dataUnits = digitTable[units];\n\n  // Shift out data to both 74HC595 shift registers\n  // According to the physical connections:\n  // sr1:Q7S is connected to sr2:DS. \n  // When shifting out MSBFIRST, the first byte shifted goes through sr1 and out to sr2 (via Q7S).\n  // Therefore, to place tens on sr1 and units on sr2, we should shift out MSBFIRST with tens then units, \n  // or use the correct order with MSBFIRST/LSBFIRST depending on the daisy-chain flow.\n  // Since sr1 receives DS directly from Arduino and passes Q7S to sr2:DS:\n  // Shifting 2 bytes using MSBFIRST: the first byte goes into the second register in chain (sr2), \n  // and the second byte stays in the first register (sr1).\n  // Thus, to put tens on sr1 and units on sr2, we send units first, then tens!\n  \n  digitalWrite(PIN_SR_STCP, LOW);\n  \n  shiftOut(PIN_SR_DS, PIN_SR_SHCP, MSBFIRST, dataUnits); // Ends up in sr2 (units)\n  shiftOut(PIN_SR_DS, PIN_SR_SHCP, MSBFIRST, dataTens);  // Ends up in sr1 (tens)\n\n  digitalWrite(PIN_SR_STCP, HIGH);\n}\n",
+ "self_verified": false,
+ "attempts": 3,
+ "final_attempt": 3,
+ "llm_calls": 4,
+ "prompt_tokens": 13584,
+ "output_tokens": 5948,
+ "thought_tokens": 0,
+ "llm_latency_s": 19.833,
+ "wall_s": 30.76,
+ "intention_tests": 4,
+ "verifications": 3,
+ "final_compiled": true,
+ "hidden": {
+  "status": "fail",
+  "msg": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": false,
+    "checks": [
+     {
+      "t": 1.0,
+      "expect": {
+       "sevseg1": "0",
+       "sevseg2": "0"
+      },
+      "observed": {
+       "t": 1.0,
+       "sevseg1": null,
+       "sevseg2": null
+      },
+      "passed": false,
+      "failed": [
+       "sevseg1",
+       "sevseg2"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": false,
+    "checks": [
+     {
+      "t": 4.153,
+      "expect": {
+       "sevseg1": "2",
+       "sevseg2": "1"
+      },
+      "observed": {
+       "t": 4.153,
+       "sevseg1": null,
+       "sevseg2": "E"
+      },
+      "passed": false,
+      "failed": [
+       "sevseg1",
+       "sevseg2"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": false,
+    "checks": [
+     {
+      "t": 9.756,
+      "expect": {
+       "sevseg1": "0",
+       "sevseg2": "0"
+      },
+      "observed": {
+       "t": 9.756,
+       "sevseg1": null,
+       "sevseg2": null
+      },
+      "passed": false,
+      "failed": [
+       "sevseg1",
+       "sevseg2"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 4,
+    "passed": false,
+    "checks": [
+     {
+      "t": 15.309,
+      "expect": {
+       "sevseg1": "9",
+       "sevseg2": "7"
+      },
+      "observed": {
+       "t": 15.309,
+       "sevseg1": null,
+       "sevseg2": null
+      },
+      "passed": false,
+      "failed": [
+       "sevseg1",
+       "sevseg2"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 5,
+    "passed": false,
+    "checks": [
+     {
+      "t": 21.012,
+      "expect": {
+       "sevseg1": "0",
+       "sevseg2": "0"
+      },
+      "observed": {
+       "t": 21.012,
+       "sevseg1": null,
+       "sevseg2": null
+      },
+      "passed": false,
+      "failed": [
+       "sevseg1",
+       "sevseg2"
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

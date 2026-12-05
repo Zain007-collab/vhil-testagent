@@ -177,6 +177,22 @@ def mutation_analysis(run, workers) -> dict:
                 c["valid_suite_kills_of_hidden_killed"] / max(1, c["valid_hidden_killed"]), 3)}
 
 
+# ---------------------------------------------------------------- component breakdown (Gap 3)
+
+def component_breakdown(results: dict[str, dict[int, bool]]) -> dict:
+    """pass counts per part type for each configuration, with McNemar full vs no_knowledge."""
+    tasks = load_tasks()
+    out = {}
+    for comp in ("7segment", "74hc595", "servo", "pushbutton", "rgb-led", "led-bar-graph", "slide-potentiometer", "led"):
+        ids = [t for t in results["full"] if any(p["type"] == f"wokwi-{comp}" for p in tasks[t].diagram["parts"])]
+        entry = {"tasks": len(ids), **{c: sum(r.get(t, False) for t in ids) for c, r in results.items()}}
+        if "no_knowledge" in results:
+            entry["full_vs_no_knowledge"] = mcnemar({t: results["no_knowledge"][t] for t in ids},
+                                                    {t: results["full"][t] for t in ids})
+        out[comp] = entry
+    return out
+
+
 # ---------------------------------------------------------------- failure analysis
 
 def categorize(row) -> str:
@@ -257,6 +273,9 @@ def main(split, workers, skip_mutation):
         analysis["failure_analysis"] = failure_analysis(full)
         if not skip_mutation:
             analysis["gap2_mutation_adequacy"] = mutation_analysis(full, workers)
+    if full:
+        analysis["by_component"] = component_breakdown(
+            {c: passed(primary(c)) for c in ("single_shot", "full", "no_repair", "no_intention", "no_knowledge") if primary(c)})
     if full and primary("no_intention"):
         analysis["gap2_false_green"] = {c: run_metrics(primary(c), n_tasks)["false_green_rate"]
                                         for c in ("full", "no_intention") if primary(c)}

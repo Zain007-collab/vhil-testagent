@@ -1,0 +1,235 @@
+{
+ "task_id": 110,
+ "status": "done",
+ "config": "no_knowledge",
+ "final_code": "#include <Servo.h>\n\n// Define pins based on connections\nconst int led1Pin = 2;\n\n// RGB1 Pins\nconst int rgb1R = 3;\nconst int rgb1G = 4;\nconst int rgb1B = 5;\n\n// RGB2 Pins\nconst int rgb2R = 6;\nconst int rgb2G = 7;\nconst int rgb2B = 8;\n\n// Servo Pins\nconst int servo1Pin = 9;\nconst int servo2Pin = 10;\nconst int servo3Pin = 11;\n\nServo servo1;\nServo servo2;\nServo servo3;\n\n// State tracking variables\nbool ledState = false;\nint colorIndex = 0;\n\n// Servo target positions\nint servo1Pos = 0;   // Init at 0, toggles between 0 and 180\nint servo2Pos = 180; // Init at 180, toggles between 180 and 0\nint servo3Pos = 90;  // Init at 90, toggles between 90 and 135\n\n// Rainbow colors sequence: Red, Green, Blue, Yellow, Cyan, Magenta, White\n// Assuming Common Cathode (HIGH = color on)\nconst byte colors[7][3] = {\n  {255, 0,   0},   // Red\n  {0,   255, 0},   // Green\n  {0,   0,   255}, // Blue\n  {255, 255, 0},   // Yellow\n  {0,   255, 255}, // Cyan\n  {255, 0,   255}, // Magenta\n  {255, 255, 255}  // White\n};\n\nvoid setRGBColor(int rPin, int gPin, int bPin, byte rVal, byte gVal, byte bVal) {\n  analogWrite(rPin, rVal);\n  analogWrite(gPin, gVal);\n  analogWrite(bPin, bVal);\n}\n\nvoid setup() {\n  // Initialize digital pins for LEDs\n  pinMode(led1Pin, OUTPUT);\n  pinMode(rgb1R, OUTPUT);\n  pinMode(rgb1G, OUTPUT);\n  pinMode(rgb1B, OUTPUT);\n  pinMode(rgb2R, OUTPUT);\n  pinMode(rgb2G, OUTPUT);\n  pinMode(rgb2B, OUTPUT);\n\n  // Attach servos\n  servo1.attach(servo1Pin);\n  servo2.attach(servo2Pin);\n  servo3.attach(servo3Pin);\n\n  // Initial states per rules:\n  // - led1 off\n  digitalWrite(led1Pin, LOW);\n  ledState = false;\n\n  // - rgb1, rgb2 display red light\n  setRGBColor(rgb1R, rgb1G, rgb1B, 255, 0, 0);\n  setRGBColor(rgb2R, rgb2G, rgb2B, 255, 0, 0);\n  colorIndex = 0; // Red is index 0\n\n  // - servo positions: servo1 at 0, servo2 at 180, servo3 at 90\n  servo1.write(servo1Pos);\n  servo2.write(servo2Pos);\n  servo3.write(servo3Pos);\n}\n\nvoid loop() {\n  // 1. Toggle LED (led1) state every 2 seconds\n  ledState = !ledState;\n  digitalWrite(led1Pin, ledState ? HIGH : LOW);\n\n  // 2. Cycle RGB colors every 2 seconds\n  colorIndex = (colorIndex + 1) % 7;\n  setRGBColor(rgb1R, rgb1G, rgb1B, colors[colorIndex][0], colors[colorIndex][1], colors[colorIndex][2]);\n  setRGBColor(rgb2R, rgb2G, rgb2B, colors[colorIndex][0], colors[colorIndex][1], colors[colorIndex][2]);\n\n  // 3. Update Servo positions every 2 seconds according to rules\n  if (servo1Pos == 0) {\n    servo1Pos = 180;\n  } else {\n    servo1Pos = 0;\n  }\n\n  if (servo2Pos == 180) {\n    servo2Pos = 0;\n  } else {\n    servo2Pos = 180;\n  }\n\n  if (servo3Pos == 90) {\n    servo3Pos = 135;\n  } else {\n    servo3Pos = 90;\n  }\n\n  servo1.write(servo1Pos);\n  servo2.write(servo2Pos);\n  servo3.write(servo3Pos);\n\n  // 2-second interval synchronized for all actions\n  delay(2000);\n}\n",
+ "self_verified": false,
+ "attempts": 3,
+ "final_attempt": 1,
+ "llm_calls": 4,
+ "prompt_tokens": 8993,
+ "output_tokens": 4087,
+ "thought_tokens": 0,
+ "llm_latency_s": 15.225,
+ "wall_s": 28.41,
+ "intention_tests": 4,
+ "verifications": 3,
+ "final_compiled": true,
+ "hidden": {
+  "status": "fail",
+  "msg": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": false,
+    "checks": [
+     {
+      "t": 2.25,
+      "expect": {
+       "led1": "on",
+       "rgb1": [
+        0.0,
+        1.0,
+        0.0
+       ],
+       "rgb2": [
+        0.0,
+        1.0,
+        0.0
+       ],
+       "servo1": 180.0,
+       "servo2": 0.0,
+       "servo3": 135.0
+      },
+      "observed": {
+       "t": 2.25,
+       "led1": 0.0,
+       "rgb1": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "rgb2": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "servo1": 0.0,
+       "servo2": 180.0,
+       "servo3": 90.0
+      },
+      "passed": false,
+      "failed": [
+       "led1",
+       "rgb1",
+       "rgb2",
+       "servo1",
+       "servo2",
+       "servo3"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": false,
+    "checks": [
+     {
+      "t": 6.25,
+      "expect": {
+       "led1": "on",
+       "rgb1": [
+        1.0,
+        1.0,
+        0.0
+       ],
+       "rgb2": [
+        1.0,
+        1.0,
+        0.0
+       ],
+       "servo1": 180.0,
+       "servo2": 0.0,
+       "servo3": 135.0
+      },
+      "observed": {
+       "t": 6.25,
+       "led1": 0.0,
+       "rgb1": [
+        0.0,
+        1.0,
+        1.0
+       ],
+       "rgb2": [
+        0.0,
+        1.0,
+        1.0
+       ],
+       "servo1": 0.0,
+       "servo2": 180.0,
+       "servo3": 90.0
+      },
+      "passed": false,
+      "failed": [
+       "led1",
+       "rgb1",
+       "rgb2",
+       "servo1",
+       "servo2",
+       "servo3"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": false,
+    "checks": [
+     {
+      "t": 10.25,
+      "expect": {
+       "led1": "on",
+       "rgb1": [
+        1.0,
+        0.0,
+        1.0
+       ],
+       "rgb2": [
+        1.0,
+        0.0,
+        1.0
+       ],
+       "servo1": 180.0,
+       "servo2": 0.0,
+       "servo3": 135.0
+      },
+      "observed": {
+       "t": 10.25,
+       "led1": 0.0,
+       "rgb1": [
+        1.0,
+        1.0,
+        1.0
+       ],
+       "rgb2": [
+        1.0,
+        1.0,
+        1.0
+       ],
+       "servo1": 0.0,
+       "servo2": 180.0,
+       "servo3": 90.0
+      },
+      "passed": false,
+      "failed": [
+       "led1",
+       "rgb1",
+       "rgb2",
+       "servo1",
+       "servo2",
+       "servo3"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 4,
+    "passed": false,
+    "checks": [
+     {
+      "t": 14.25,
+      "expect": {
+       "led1": "on",
+       "rgb1": [
+        1.0,
+        0.0,
+        0.0
+       ],
+       "rgb2": [
+        1.0,
+        0.0,
+        0.0
+       ],
+       "servo1": 180.0,
+       "servo2": 0.0,
+       "servo3": 135.0
+      },
+      "observed": {
+       "t": 14.25,
+       "led1": 0.0,
+       "rgb1": [
+        0.0,
+        1.0,
+        0.0
+       ],
+       "rgb2": [
+        0.0,
+        1.0,
+        0.0
+       ],
+       "servo1": 0.0,
+       "servo2": 180.0,
+       "servo3": 90.0
+      },
+      "passed": false,
+      "failed": [
+       "led1",
+       "rgb1",
+       "rgb2",
+       "servo1",
+       "servo2",
+       "servo3"
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

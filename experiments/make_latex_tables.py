@@ -103,6 +103,14 @@ def main():
         rows = [[k, v["count"], f"{100 * v['share']:.0f}"] for k, v in fa["categories"].items()]
         write("failures", f"Failure categories of the full system ({fa['failures']} failing test tasks, first failing check).",
               "tab:failures", ["Category", "Tasks", "Share (\\%)"], rows, "lrr")
+    comps = analysis.get("by_component")
+    if comps:
+        names = {"7segment": "7-segment", "74hc595": "Shift register", "servo": "Servo", "pushbutton": "Push button",
+                 "rgb-led": "RGB LED", "led-bar-graph": "LED bar graph", "slide-potentiometer": "Slide potentiometer", "led": "LED"}
+        rows = [[names[k], v["tasks"], v.get("single_shot", ""), v["full"], v.get("no_knowledge", ""),
+                 f"{v['full_vs_no_knowledge']['p_value']:.3f}" if "full_vs_no_knowledge" in v else ""] for k, v in comps.items()]
+        write("by_component", "Passed test tasks by part type (a task counts once per part type it contains); $p$: McNemar, full vs w/o knowledge.",
+              "tab:components", ["Part type", "Tasks", "E1", "Full", "w/o know.", "$p$"], rows, "lrrrrr")
     adequacy = load("e4/test_adequacy.json")
     if adequacy:
         names = {"human": "Human-authored (base paper)", "automated": "Automated (from descriptions)", "agent": "Agent (test intention)"}

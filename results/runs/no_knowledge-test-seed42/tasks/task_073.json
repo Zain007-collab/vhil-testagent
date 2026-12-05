@@ -1,0 +1,199 @@
+{
+ "task_id": 73,
+ "status": "done",
+ "config": "no_knowledge",
+ "final_code": "#include <Servo.h>\n\n// Component Pin Definitions based on Connections\nconst int btn1Pin = 2;\nconst int btn2Pin = 3;\nconst int btn3Pin = 4;\n\nconst int servoPin = 45;\n\n// LED Bar Graph Anode pins (A1 to A10 connected to digital pins 5-13 and 44)\nconst int ledPins[10] = {5, 6, 7, 8, 9, 10, 11, 12, 13, 44};\n\nServo servo1;\n\n// Debounce parameters\nunsigned long lastDebounceTime1 = 0;\nunsigned long lastDebounceTime2 = 0;\nunsigned long lastDebounceTime3 = 0;\nconst unsigned long debounceDelay = 50; // 50ms debounce time\n\n// State maintenance timer\nunsigned long lastActionTime = 0;\nconst unsigned long holdDuration = 2000; // 2 seconds minimum hold time\n\nvoid setup() {\n  // Initialize buttons with internal pull-up resistors\n  pinMode(btn1Pin, INPUT_PULLUP);\n  pinMode(btn2Pin, INPUT_PULLUP);\n  pinMode(btn3Pin, INPUT_PULLUP);\n\n  // Initialize LED bar graph pins as outputs\n  for (int i = 0; i < 10; i++) {\n    pinMode(ledPins[i], OUTPUT);\n    digitalWrite(ledPins[i], LOW); // Ensure all LEDs are off initially\n  }\n\n  // Attach servo\n  servo1.attach(servoPin);\n\n  // Initialization requirement: servo at 0 degrees, LED bar graph off\n  setServoAndLEDs(0, 0);\n}\n\nvoid loop() {\n  // Read current states of buttons (active LOW)\n  int reading1 = digitalRead(btn1Pin);\n  int reading2 = digitalRead(btn2Pin);\n  int reading3 = digitalRead(btn3Pin);\n\n  unsigned long currentMillis = millis();\n\n  // Handle btn1 (30 degrees, first 3 LEDs)\n  if (reading1 == LOW) {\n    if (currentMillis - lastDebounceTime1 > debounceDelay) {\n      setServoAndLEDs(30, 3);\n      lastActionTime = currentMillis;\n    }\n    lastDebounceTime1 = currentMillis;\n  }\n\n  // Handle btn2 (60 degrees, first 6 LEDs)\n  if (reading2 == LOW) {\n    if (currentMillis - lastDebounceTime2 > debounceDelay) {\n      setServoAndLEDs(60, 6);\n      lastActionTime = currentMillis;\n    }\n    lastDebounceTime2 = currentMillis;\n  }\n\n  // Handle btn3 (90 degrees, all 10 LEDs)\n  if (reading3 == LOW) {\n    if (currentMillis - lastDebounceTime3 > debounceDelay) {\n      setServoAndLEDs(90, 10);\n      lastActionTime = currentMillis;\n    }\n    lastDebounceTime3 = currentMillis;\n  }\n  \n  // State maintenance handling can be incorporated here if timed automation is needed,\n  // but the current implementation maintains the state indefinitely until another button is pressed,\n  // satisfying the \"at least 2 seconds\" requirement.\n}\n\n// Helper function to set the servo angle and light up a specified number of LEDs\nvoid setServoAndLEDs(int angle, int numLeds) {\n  servo1.write(angle);\n\n  for (int i = 0; i < 10; i++) {\n    if (i < numLeds) {\n      digitalWrite(ledPins[i], HIGH);\n    } else {\n      digitalWrite(ledPins[i], LOW);\n    }\n  }\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 2,
+ "prompt_tokens": 3260,
+ "output_tokens": 1394,
+ "thought_tokens": 0,
+ "llm_latency_s": 5.473,
+ "wall_s": 8.86,
+ "intention_tests": 4,
+ "verifications": 1,
+ "final_compiled": true,
+ "hidden": {
+  "status": "pass",
+  "msg": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": true,
+    "checks": [
+     {
+      "t": 0.5,
+      "expect": {
+       "servo1": 0.0,
+       "bargraph1": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "observed": {
+       "t": 0.5,
+       "bargraph1": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       "servo1": 0.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": true,
+    "checks": [
+     {
+      "t": 3.153,
+      "expect": {
+       "servo1": 29.97,
+       "bargraph1": [
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "observed": {
+       "t": 3.153,
+       "bargraph1": [
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       "servo1": 30.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": true,
+    "checks": [
+     {
+      "t": 5.806,
+      "expect": {
+       "servo1": 90.0,
+       "bargraph1": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+       ]
+      },
+      "observed": {
+       "t": 5.806,
+       "bargraph1": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+       ],
+       "servo1": 90.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 4,
+    "passed": true,
+    "checks": [
+     {
+      "t": 8.459,
+      "expect": {
+       "servo1": 59.94,
+       "bargraph1": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "observed": {
+       "t": 8.459,
+       "bargraph1": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0
+       ],
+       "servo1": 59.9
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   }
+  ]
+ }
+}

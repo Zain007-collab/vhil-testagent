@@ -425,3 +425,46 @@
   resume; partial Gemma runs were set aside and are not reported.
 - **Measured effect:** The first Flash-Lite calls succeeded in 23-57 s with
   rare 503 retries.
+
+## 2026-11-14 to 2026-12-05: Completing the seed-42 experiments
+
+- **Observed limitation:** The experiment driver stopped on 2026-11-14 when
+  the machine slept, with the knowledge ablation at 58/100 tasks. A local
+  stash had been re-applied on `main`, leaving the Phase 1 code checked out.
+- **Change:** Restored the Phase 2 branch, committed the finished runs,
+  fast-forwarded `main` on GitHub to the Phase 2 branch, and restarted the
+  driver, which finished the knowledge ablation.
+- **Measured effect:** All five configurations are complete for seed 42:
+  baseline 48, full 62, without repair 53, without intention 54, without
+  knowledge 59 (pass@1 on 100 test tasks). Repair within the full run:
+  48 → 62 (McNemar p = 0.0043). False-green rate 19.1% with intention vs
+  46.0% without (Fisher p = 0.0012).
+
+## 2026-12-05: Requirements audit and seed-scope experiment
+
+- **Observed limitation:** An audit against the course documents
+  (`docs/requirements/AUDIT_2026-12-05.md`) found that the seed project's
+  required comparison with human-authored and automated-test baselines on
+  seeded faults was missing, and that the failure analysis lacked
+  representative trajectories.
+- **Change:** Added E4 test adequacy (`experiments/e4_test_adequacy.py`):
+  the base paper's tests (human-authored), tests derived mechanically from the
+  dataset descriptions (automated) and the agent's own tests, run on seeded
+  mutants and on the base paper's real programs. Added
+  `experiments/case_studies.py` (two successes, two false greens, two
+  exhausted repairs with trajectories) and a per-part-type breakdown.
+- **Measured effect:** Knowledge helped 7-segment / shift-register tasks
+  (18 vs 13 of 32) but hurt push-button tasks (13 vs 19 of 36), so its
+  overall effect is small (62 vs 59, p = 0.69). The notes were not changed
+  afterwards, to avoid tuning on the test split.
+
+## 2026-12-05: Simulator start-up hangs under load
+
+- **Observed limitation:** While three jobs shared the CPU, a firmware
+  process missed the 20 s start-up deadline and the raw `TimeoutError`
+  aborted a scoring run and the first test-adequacy run.
+- **Change:** A start-up timeout is now handled like any other hang (the
+  firmware is recorded as frozen); the adequacy experiment caches per-task
+  results and resumes.
+- **Measured effect:** Rescoring completed; a regression test covers
+  firmware that loops inside a static initializer before `setup()`.

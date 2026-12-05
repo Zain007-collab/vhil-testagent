@@ -1,0 +1,119 @@
+{
+ "task_id": 121,
+ "status": "done",
+ "config": "no_knowledge",
+ "final_code": "// Pin definitions based on the provided connections\nconst int led1Pin = 2; // PWM pin\nconst int led2Pin = 3; // PWM pin\nconst int led3Pin = 4; // PWM pin\n\nconst int btn1Pin = 5;\nconst int btn2Pin = 6;\nconst int btn3Pin = 7;\n\nconst int pot1Pin = A3;\nconst int pot2Pin = A4;\nconst int pot3Pin = A5;\n\n// Variables to keep track of LED states\nint led1Brightness = 0;\nint led2Brightness = 0;\nint led3Brightness = 0;\n\nvoid setup() {\n  // Initialize LED pins as outputs and ensure they are off\n  pinMode(led1Pin, OUTPUT);\n  pinMode(led2Pin, OUTPUT);\n  pinMode(led3Pin, OUTPUT);\n  \n  analogWrite(led1Pin, 0);\n  analogWrite(led2Pin, 0);\n  analogWrite(led3Pin, 0);\n\n  // Initialize Button pins as inputs with internal pull-up resistors\n  pinMode(btn1Pin, INPUT_PULLUP);\n  pinMode(btn2Pin, INPUT_PULLUP);\n  pinMode(btn3Pin, INPUT_PULLUP);\n}\n\nvoid loop() {\n  // --- Button 1 & LED 1 Logic ---\n  if (digitalRead(btn1Pin) == LOW) {\n    int potValue = analogRead(pot1Pin);          \n    led1Brightness = map(potValue, 0, 1023, 0, 255); \n    analogWrite(led1Pin, led1Brightness);\n  } \n\n  // --- Button 2 & LED 2 Logic ---\n  if (digitalRead(btn2Pin) == LOW) {\n    int potValue = analogRead(pot2Pin);\n    led2Brightness = map(potValue, 0, 1023, 0, 255);\n    analogWrite(led2Pin, led2Brightness);\n  }\n\n  // --- Button 3 & LED 3 Logic ---\n  if (digitalRead(btn3Pin) == LOW) {\n    int potValue = analogRead(pot3Pin);\n    led3Brightness = map(potValue, 0, 1023, 0, 255);\n    analogWrite(led3Pin, led3Brightness);\n  }\n\n  // Maintain current brightness levels continuously to satisfy stability requirements\n  analogWrite(led1Pin, led1Brightness);\n  analogWrite(led2Pin, led2Brightness);\n  analogWrite(led3Pin, led3Brightness);\n\n  // A small delay for debouncing and stability\n  delay(15);\n}\n",
+ "self_verified": false,
+ "attempts": 3,
+ "final_attempt": 2,
+ "llm_calls": 4,
+ "prompt_tokens": 7993,
+ "output_tokens": 2872,
+ "thought_tokens": 0,
+ "llm_latency_s": 68.192,
+ "wall_s": 88.04,
+ "intention_tests": 3,
+ "verifications": 3,
+ "final_compiled": true,
+ "hidden": {
+  "status": "pass",
+  "msg": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": true,
+    "checks": [
+     {
+      "t": 0.5,
+      "expect": {
+       "led1": "off",
+       "led2": "off",
+       "led3": "off"
+      },
+      "observed": {
+       "t": 0.5,
+       "led1": 0.0,
+       "led2": 0.0,
+       "led3": 0.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": true,
+    "checks": [
+     {
+      "t": 3.153,
+      "expect": {
+       "led1": "on",
+       "led2": "off",
+       "led3": "off"
+      },
+      "observed": {
+       "t": 3.153,
+       "led1": 1.0,
+       "led2": 0.0,
+       "led3": 0.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": true,
+    "checks": [
+     {
+      "t": 5.806,
+      "expect": {
+       "led1": "on",
+       "led2": "on",
+       "led3": "off"
+      },
+      "observed": {
+       "t": 5.806,
+       "led1": 1.0,
+       "led2": 1.0,
+       "led3": 0.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 4,
+    "passed": true,
+    "checks": [
+     {
+      "t": 8.459,
+      "expect": {
+       "led1": "on",
+       "led2": "on",
+       "led3": "on"
+      },
+      "observed": {
+       "t": 8.459,
+       "led1": 1.0,
+       "led2": 1.0,
+       "led3": 1.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   }
+  ]
+ }
+}

@@ -147,8 +147,10 @@ token count and latency to `results/runs/<run>/trajectories/`.
 | E2 Base paper on our data | `python experiments/e2_base_paper.py` | `results/e2/e2_base_paper.{json,csv}` |
 | E3 Full system | `python experiments/run_agent.py --config full --split test` | `results/runs/full-test-seed42/` |
 | E4 Gap-wise tests, E5 ablations | `run_agent.py --config no_repair|no_intention|no_knowledge --split test`, then `python experiments/analyze.py` | `results/analysis_test.json` |
+| E4 Test adequacy vs human and automated baselines | `python experiments/e4_test_adequacy.py` | `results/e4/test_adequacy.json` |
 | E6 Efficiency and reliability | `python experiments/analyze.py` | `results/runs_test.csv`, `results/analysis_test.json` |
-| Scoring and tables | `python experiments/score_runs.py && python experiments/make_tables.py` | `results/runs/*/summary.json`, `results/tables_test.md` |
+| Failure cases with trajectories | `python experiments/case_studies.py` | `results/case_studies.md` |
+| Scoring, tables, figures | `python experiments/score_runs.py && python experiments/make_tables.py && python experiments/make_latex_tables.py && python experiments/make_figures.py` | `results/runs/*/summary.json`, `results/tables_test.md`, `paper/tables/`, `results/figures/` |
 
 All agent runs in one command, paced around the free tier's daily quota (waits for the reset and resumes; keep the machine awake, e.g. with `caffeinate -i` on macOS):
 
@@ -163,10 +165,10 @@ takes about 20 minutes on 6 cores.
 
 ## Results
 
-**Status (2026-11-11):** E1, E2 and the evaluator validation are complete.
-E3-E6 are running with `experiments/run_all.py`, which is paced by the free
-tier's limit of 500 requests per day; it regenerates `results/tables_test.md`
-and `results/figures/` when the runs finish. All numbers below are read from
+**Status (2026-12-05):** all configurations are complete for seed 42.
+Repeats with seeds 43 and 44 (baseline and full system) are running under
+`experiments/run_all.py`, paced by the free tier's 500 requests per day;
+mean ± s.d. will be added when they finish. All numbers below are read from
 files in `results/`.
 
 ### Evaluator validity
@@ -205,15 +207,38 @@ evaluator (`results/e2/e2_base_paper.csv`).
 task, on average 1,379 prompt and 1,138 output tokens and 33 s of model
 latency (including retries).
 
+### E3 and E5: full system and ablations (seed 42)
+
+From `results/runs/*/summary.json` and `results/analysis_test.json`; paired
+p-values are exact McNemar tests over the 100 tasks.
+
+| Configuration | pass@1 | Test cases passed | Compiles | False-green rate | LLM calls / task | Tokens / task (prompt + output) |
+|---|---|---|---|---|---|---|
+| E1 single-shot baseline | 48 | 56.9% | 94% | 48.9% | 1.0 | 1,379 + 1,138 |
+| **E3 full system** | **62** (p = 0.0066 vs E1) | 73.4% | 100% | 19.1% | 3.2 | 8,112 + 3,230 |
+| without repair | 53 (p = 0.064 vs full) | 62.5% | 94% | 43.6% | 1.0 | 1,694 + 1,133 |
+| without test intention | 54 (p = 0.077 vs full) | 64.6% | 100% | 46.0% | 1.1 | 1,908 + 1,188 |
+| without knowledge | 59 (p = 0.69 vs full) | 67.2% | 100% | 25.0% | 3.4 | 7,437 + 3,313 |
+
+Within the full run, repair raised pass@1 from 48 (first attempt) to 62
+(18 tasks fixed, 4 lost; p = 0.0043). By part type
+(`results/analysis_test.json`, `by_component`), knowledge helped 7-segment /
+shift-register tasks (18 vs 13 of 32) but hurt push-button tasks (13 vs 19 of
+36); neither difference is significant. Failures of the full system (38
+tasks): LED/bar-graph state 11, RGB colour 11, 7-segment 8, servo 7, other 1.
+Representative cases with trajectories: `results/case_studies.md`.
+
 ### Gap-resolution table
+
+Verdict rule, fixed in `experiments/make_latex_tables.py`: Fully = predicted
+direction and p < 0.05 on the gap's primary test; Partially = predicted
+direction, not significant; Not = no improvement.
 
 | Gap | Method / component | Metric | Base paper result | Our result | Addressed? |
 |---|---|---|---|---|---|
-| Gap 1: simulator-in-the-loop repair | compile + run own tests in vHIL, repair from feedback (`repair`) | pass@1, hidden tests, 100 test tasks | single-shot only: DeepSeek-R1 58%, DeepSeek-V3 38% (Wokwi, test split, taken) | E1 single-shot 48%; full system: pending (E3/E4) | pending |
-| Gap 2: test intention, false greens | acceptance tests generated from the problem text (`intention`) | false-green rate; mutation score of generated tests | no agent-side verification | pending (E4) | pending |
-| Gap 3: knowledge grounding | pinned notes for the circuit's parts (`knowledge`) | pass@1 with vs without | DeepSeek-R1 58% to 65% with retrieved examples (Wokwi, test split, taken) | pending (E4/E5) | pending |
-
-The table is completed from `results/tables_test.md` when E3-E6 finish.
+| Gap 1: simulator-in-the-loop repair | compile + run own tests in vHIL, repair from feedback (`repair`) | pass@1, first vs final attempt (100 test tasks) | single-shot only: DeepSeek-R1 58%, DeepSeek-V3 38% (Wokwi, test split, taken) | 48 → 62 (p = 0.004); full 62 vs E1 48 | Fully |
+| Gap 2: test intention, false greens | acceptance tests generated from the problem text (`intention`) | false-green rate (Fisher exact) | no agent-side verification | 19.1% vs 46.0% without (p = 0.0012) | Fully |
+| Gap 3: knowledge grounding | pinned notes for the circuit's parts (`knowledge`) | pass@1, full vs without (McNemar) | DeepSeek-R1 58% → 65% with retrieved examples (Wokwi, test split, taken) | 62 vs 59 (p = 0.69) | Partially |
 
 ## Limitations
 
@@ -226,6 +251,17 @@ The table is completed from `results/tables_test.md` when E3-E6 finish.
   comparable to the base paper's models; E2 compares on the same tasks.
 - Native execution relies on the sandbox for safety; run on macOS or in a
   container.
+- The evaluator was calibrated with the base paper's programs for all 126
+  tasks, including the test split (never with our agent's outputs), and the
+  knowledge notes were written while those tasks were being studied.
+- Gap 3 was planned in Phase 1 around ESP-IDF errors; only Arduino (Setting 1)
+  is evaluated here.
+- The seed project asked for test-suite generation on three firmware targets
+  with human and automated-test baselines and a Jetson HIL bench; this project
+  evaluates firmware generation with self-testing on EmbedBench and compares
+  test suites against human-authored and automated baselines in E4.
+- Free-tier quotas limit repeats; at temperature 0 they mainly measure API
+  nondeterminism.
 
 ## Earlier work
 

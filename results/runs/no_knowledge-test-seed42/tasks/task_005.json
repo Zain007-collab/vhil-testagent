@@ -1,0 +1,84 @@
+{
+ "task_id": 5,
+ "status": "done",
+ "config": "no_knowledge",
+ "final_code": "// Define pin connections\nconst int ledPin = 3;\nconst int buttonPin = 2;\n\n// State variables\nint ledState = HIGH;         // Initialization: LED should be in the \"on\" state upon startup\nint lastButtonState = HIGH;  // Previous state of the button (HIGH because of pull-up)\nint buttonState;             // Current reading from the input pin\n\n// Debounce parameters\nunsigned long lastDebounceTime = 0;  // Last time the output pin was toggled\nunsigned long debounceDelay = 50;    // Debounce time in milliseconds (adjusted for reliable 0.15s press handling)\n\nvoid setup() {\n  // Initialize the LED pin as an output\n  pinMode(ledPin, OUTPUT);\n  \n  // Initialize the pushbutton pin as an input with internal pull-up resistor\n  pinMode(buttonPin, INPUT_PULLUP);\n  \n  // Set initial LED state\n  digitalWrite(ledPin, ledState);\n}\n\nvoid loop() {\n  // Read the state of the switch into a local variable\n  int reading = digitalRead(buttonPin);\n\n  // If the switch changed, due to noise or pressing:\n  if (reading != lastButtonState) {\n    // Reset the debouncing timer\n    lastDebounceTime = millis();\n  }\n\n  if ((millis() - lastDebounceTime) > debounceDelay) {\n    // Whatever the reading is at, it's been there for longer than the debounce\n    // delay, so take it as the actual current state:\n\n    // If the button state has changed:\n    if (reading != buttonState) {\n      buttonState = reading;\n\n      // Only toggle the LED if the new button state is LOW (button pressed)\n      if (buttonState == LOW) {\n        // Toggle LED state\n        ledState = !ledState;\n        digitalWrite(ledPin, ledState);\n      }\n    }\n  }\n\n  // Save the reading. Next time through the loop, it's known as the lastButtonState:\n  lastButtonState = reading;\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 2,
+ "prompt_tokens": 1968,
+ "output_tokens": 968,
+ "thought_tokens": 0,
+ "llm_latency_s": 20.592,
+ "wall_s": 21.61,
+ "intention_tests": 4,
+ "verifications": 1,
+ "final_compiled": true,
+ "hidden": {
+  "status": "pass",
+  "msg": [
+   1,
+   1,
+   1
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": true,
+    "checks": [
+     {
+      "t": 0.5,
+      "expect": {
+       "led1": "on"
+      },
+      "observed": {
+       "t": 0.5,
+       "led1": 1.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": true,
+    "checks": [
+     {
+      "t": 3.153,
+      "expect": {
+       "led1": "off"
+      },
+      "observed": {
+       "t": 3.153,
+       "led1": 0.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": true,
+    "checks": [
+     {
+      "t": 5.806,
+      "expect": {
+       "led1": "on"
+      },
+      "observed": {
+       "t": 5.806,
+       "led1": 1.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   }
+  ]
+ }
+}
