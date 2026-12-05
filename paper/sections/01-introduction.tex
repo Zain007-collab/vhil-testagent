@@ -1,13 +1,51 @@
 \section{Introduction}
 \label{sec:intro}
-\guide{Para 1 --- Motivation (120--150 words). Why embedded firmware matters and why it is hard for LLMs: timing, wiring, hardware-specific encodings. Evidence: base paper's best Setting-1 pass@1 is 55.6\% (DeepSeek-R1), and 7-segment displays caused 41.4\% (48/116) of Setting-1 errors~\cite{xu2026embedagent}. Who is affected (embedded developers, testing engineers).}
-\writehere
 
-\guide{Para 2 --- The gap in current practice (100--130 words). EmbedAgent measures single-shot generation; nothing in the loop checks behaviour before the answer is returned; real HIL testing is manual and slow (link to the seed project: agentic HIL testing). Introduce the idea: let the agent run its own firmware in a simulator, test it against intentions derived from the task, and repair it.}
-\writehere
+Embedded firmware combines deterministic timing, hardware-specific encodings and
+multi-peripheral coordination. A generated sketch may compile and even run while
+driving the wrong pin or sequencing outputs in the wrong order. This gap between
+syntactic validity and behavioural correctness is severe in the EmbedBench
+setting~\cite{xu2026embedagent}: the best single-shot model (DeepSeek-R1)
+achieves only 55.6\% pass@1, and 7-segment displays alone are involved in 41.4\%
+(48 of 116) of Setting-1 errors. These failures cannot be detected without
+actually executing the firmware against a circuit model.
 
-\guide{Para 3 --- The three research gaps, one sentence each, matching Phase 1 wording (100--130 words). Gap 1: no simulator-in-the-loop repair. Gap 2: no agent-side test intentions, so self-checks give false greens. Gap 3: no version-pinned component knowledge. Then the three research questions RQ1--RQ3 (copy the exact RQs from your Phase 1 proposal).}
-\writehere
+Current evaluation practice, as exemplified by EmbedAgent, is single-shot:
+the model receives a problem description and circuit diagram once and returns a
+sketch. No simulation step verifies the sketch's behaviour before it is returned;
+no test harness exposes timing or wiring errors to the model; and real hardware-in-the-loop testing is manual and slow. This creates three distinct gaps in the
+generation pipeline that motivate the SimLoop design: (1)~there is no simulator
+in the loop to provide repair feedback; (2)~the agent produces no acceptance
+tests from the problem statement, so self-verification produces misleading false
+greens; (3)~the agent has no access to version-pinned component documentation,
+relying entirely on pre-training knowledge.
 
-\guide{Para 4 --- Contributions as a bullet list (4 items, 100--140 words in total). (i) SimLoop agent with switchable components (\texttt{src/simloop/agents/embedbench\_agent.py}); (ii) vHIL, a sandboxed native Arduino Mega simulator, plus reconstructed hidden tests validated against the base paper's Wokwi verdicts (89.5\% test / 88.8\% task agreement, leave-one-model-out); (iii) gap-wise experiments on 100 held-out tasks with ablations and a test-adequacy comparison against human-authored and automated baselines; (iv) open-source release (repository link and phase2-final tag). End with a one-line roadmap of the paper's sections.}
-\writehere
+SimLoop addresses all three gaps with switchable components. This yields three
+research questions.
+\emph{RQ1:} Does simulator-in-the-loop repair improve pass@1 over single-shot
+generation?
+\emph{RQ2:} Do agent-generated test intentions reduce the false-green rate
+without introducing new false failures?
+\emph{RQ3:} Does injecting version-pinned component knowledge improve pass@1,
+particularly on tasks involving complex parts such as 7-segment displays?
+
+The contributions of this paper are:
+\begin{itemize}
+  \item \textbf{SimLoop}, a configurable agent for embedded firmware generation
+        with three switchable components (\texttt{src/simloop/agents/embedbench\_agent.py}).
+  \item \textbf{vHIL}, a sandboxed native Arduino~Mega simulator with
+        reconstructed hidden tests validated against Wokwi verdicts
+        (89.5\% test / 88.8\% task agreement, leave-one-model-out).
+  \item \textbf{Gap-wise experiments} on 100 held-out tasks including ablations,
+        a McNemar-tested repair comparison, and a mutation-based test-adequacy
+        analysis against human-authored and automated baselines.
+  \item An \textbf{open-source release} of all code, results and reconstructed
+        evaluator under the phase2-final tag.
+\end{itemize}
+
+Section~\ref{sec:related} reviews related work.
+Section~\ref{sec:problem} formalises the problem.
+Section~\ref{sec:system} describes SimLoop and vHIL.
+Sections~\ref{sec:setup}--\ref{sec:ablation} present experiments and analysis.
+Section~\ref{sec:limitations} discusses threats to validity.
+Section~\ref{sec:conclusion} concludes.

@@ -1,15 +1,58 @@
 \section{Related Work}
 \label{sec:related}
-\guide{Synthesis, not a list of summaries (rubric B5: "strong positioning"). 700--900 words in 3--4 themed paragraphs. Use the $\geq$10 papers from 2025--2026 in your Phase 1 review; add each to \texttt{references.bib} with its DOI. For every theme: what prior work does, what it misses, how SimLoop differs.}
 
-\guide{Para 1 --- LLMs for embedded and hardware code (200--250 words). The base paper~\cite{xu2026embedagent} (benchmark, three settings, findings) and your Phase 1 papers on embedded code generation. Position: they evaluate generation; you add closed-loop verification and repair.}
-\writehere
+\subsection{LLMs for Embedded and Hardware Code Generation}
+Xu~\emph{et al.}~\cite{xu2026embedagent} introduce EmbedBench, a benchmark of
+126 Arduino~Mega firmware tasks evaluated via Wokwi simulation, and show that
+the best single-shot model achieves 55.6\% pass@1; a retrieval variant raises
+this to 65.1\%. Their evaluation is entirely single-shot and post-hoc: the
+model never observes simulation feedback. AutoChip~\cite{thakur2023autochip}
+applies LLM feedback loops to Verilog HDL generation, demonstrating that
+simulation-driven repair transfers to hardware description languages.
+Liu~\emph{et al.}~\cite{liu2023verilogeval} benchmark LLMs on RTL synthesis and
+identify the same gap between compilation and functional correctness.
+SimLoop targets C++ firmware for 8-bit MCUs at a higher abstraction level, but
+closes the same feedback gap by executing generated programs in a circuit
+simulator before returning the answer.
 
-\guide{Para 2 --- Agentic self-correction and tool use (180--220 words). ReAct~\cite{yao2023react}, Reflexion~\cite{shinn2023reflexion}, Self-Refine~\cite{madaan2023selfrefine}, plus 2025--2026 agent papers from Phase 1. Position: they rely on generic feedback or unit tests; embedded behaviour needs a circuit simulator and timed observations.}
-\writehere
+\subsection{Agentic Self-Correction and Tool Use}
+ReAct~\cite{yao2023react} interleaves chain-of-thought reasoning with tool
+calls, allowing agents to refine answers based on tool feedback.
+Reflexion~\cite{shinn2023reflexion} stores verbal feedback in an episodic
+buffer and shows improved success across repeated attempts.
+Self-Refine~\cite{madaan2023selfrefine} uses iterative self-critique to improve
+generation quality. Olausson~\emph{et al.}~\cite{olausson2023selfrepair} study
+the limits of self-repair and find it is effective only when the model receives
+informative external feedback---a finding that directly motivates the vHIL
+simulator in SimLoop. Xia~\emph{et al.}~\cite{xia2023chatrepair} show that
+iterative LLM repair guided by test output outperforms one-shot generation on
+standard APR benchmarks. These works rely on generic textual feedback or
+standard unit tests; embedded behaviour requires a circuit simulator producing
+timed per-pin observations, which SimLoop provides.
 
-\guide{Para 3 --- Test generation and mutation analysis (180--220 words). Mutation testing~\cite{jia2011mutation,papadakis2019mutation}, mutants as fault proxies~\cite{just2014mutants}, LLM test generation papers from Phase 1, HIL testing papers (seed topic). Position: you measure whether self-written tests detect seeded and real faults.}
-\writehere
+\subsection{Test Generation and Mutation Analysis}
+Mutation testing establishes fault-detection effectiveness by measuring how
+many seeded faults a test suite kills~\cite{jia2011mutation,papadakis2019mutation}.
+Just~\emph{et al.}~\cite{just2014mutants} show that mutation score correlates
+with real fault detection. LLM-based test generation has been evaluated by
+Schäfer~\emph{et al.}~\cite{schafer2024testpilot}, who find that generated
+suites achieve high coverage but frequently produce incorrect assertions, and
+by Chen~\emph{et al.}~\cite{chen2023chatunitest}, who iterate tests to pass
+compilation. SWE-bench~\cite{jimenez2024swebench} and
+AgentBench~\cite{liu2024agentbench} benchmark agents on real-world software
+tasks and underscore the need for faithful oracles. SimLoop's Gap~2 component
+measures whether agent-written tests actually detect seeded and real faults;
+only 40\% of suites are valid (Section~\ref{sec:results}), confirming that
+validity is the principal bottleneck.
 
-\guide{Para 4 --- Retrieval / knowledge grounding (120--180 words). RAG~\cite{lewis2020rag} and 2025--2026 grounding papers; the base paper's retrieval variant (DeepSeek-R1 55.6 $\rightarrow$ 65.1). Position: curated, version-pinned notes per part type instead of retrieved examples.}
-\writehere
+\subsection{Retrieval and Knowledge Grounding}
+Lewis~\emph{et al.}~\cite{lewis2020rag} show that retrieval-augmented generation
+improves knowledge-intensive NLP tasks. The EmbedAgent retrieval variant
+(DeepSeek-R1 55.6\%~$\to$~65.1\%) provides direct evidence that hardware
+documentation retrieval helps firmware generation~\cite{xu2026embedagent}.
+Packer~\emph{et al.}~\cite{packer2023memgpt} extend RAG to agent memory
+management. SimLoop's Gap~3 component injects version-pinned curated notes
+per part type rather than retrieved examples, targeting the specific encoding
+and wiring conventions of Arduino~AVR~1.8.6. The null overall result
+(Section~\ref{sec:results}) suggests the model already carries this information
+from pre-training for most part types.

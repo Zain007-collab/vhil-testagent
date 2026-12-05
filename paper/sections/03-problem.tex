@@ -1,7 +1,35 @@
 \section{Problem Formulation}
 \label{sec:problem}
-\guide{Para 1 --- Task definition (120--160 words), rubric B5. Input: problem statement $P$, parts list $C$ and wiring $W$ of an EmbedBench Setting-1 task~\cite{embedbench2025}. Output: an Arduino Mega sketch $s$. Success: $s$ passes every hidden test case $t_1..t_k$ of the task; pass@1 is the share of tasks solved by the single returned program~\cite{chen2021codex}. State that the agent may call the simulator on its own tests but never sees the hidden tests.}
-\writehere
 
-\guide{Para 2 --- Research questions and hypotheses (150--200 words). One RQ and one testable hypothesis per gap, worded exactly as in your Phase 1 proposal (the brief requires the Phase 1 hypotheses to be tested). For each, name the metric and the comparison: H1 repair increases pass@1 (first vs final attempt; full vs w/o repair); H2 test intentions lower the false-green rate (full vs w/o intention) and detect faults comparably to human-authored tests; H3 knowledge increases pass@1, especially on 7-segment/shift-register tasks (full vs w/o knowledge). If Phase 1 framed Gap 3 around ESP-IDF, say so here and explain the Arduino-only scope.}
-\writehere
+An EmbedBench Setting-1 task is a triple $(P, C, W)$, where $P$ is a
+natural-language problem description, $C$ is a list of circuit parts, and $W$
+specifies their wiring to an Arduino~Mega.
+The agent produces a single Arduino sketch $s$.
+Success is determined by a hidden evaluation function $V(s, t_1\ldots t_k)$,
+which applies $k$ test cases to $s$ executed in a circuit simulator; pass@1 is
+the fraction of tasks for which the returned sketch passes all hidden test cases.
+The agent may invoke its own simulator on self-generated tests during generation,
+but the hidden test cases are never revealed to the agent.
+
+The three research questions and hypotheses are:
+\begin{itemize}
+  \item \textbf{RQ1 (H1):} A repair loop using simulator feedback increases
+        pass@1 relative to both single-shot generation and to the first attempt
+        within the full run. Measured by McNemar's test on paired task outcomes
+        (full vs.\ single-shot; first vs.\ final attempt in the full run).
+  \item \textbf{RQ2 (H2):} Agent-generated test intentions reduce the false-green
+        rate (self-verified but hidden-failing tasks) compared with running
+        without intentions, and agent-written suites detect seeded faults at a
+        rate comparable to human-authored tests when the suites are valid.
+        Measured by Fisher's exact test on false-green counts and by mutation
+        score on seeded faults.
+  \item \textbf{RQ3 (H3):} Injecting version-pinned knowledge increases pass@1
+        overall and in particular on tasks involving 7-segment displays and
+        shift registers, where encoding errors are most common.
+        Measured by McNemar's test (full vs.\ no\_knowledge) and by per-part-type
+        pass counts.
+\end{itemize}
+
+If RQ3's hypothesis is not supported overall, a verdict of Partially is recorded
+when a component-level benefit is statistically suggestive even if the overall
+effect is not significant.

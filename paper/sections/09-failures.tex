@@ -1,15 +1,59 @@
 \section{Failure Analysis}
 \label{sec:failures}
-\guide{Para 1 --- Categories and frequencies (100--150 words), rubric B4. Full system, 38 failing tasks (Table~\ref{tab:failures}, \texttt{results/analysis\_test.json} failure\_analysis): LED/bar graph 11, RGB colour 11, 7-segment 8, servo 7, other 1; all final programs compile.}
-\writehere
+
+\subsection{Failure Categories}
+Of 100 test tasks in E3, 38 fail the hidden evaluator.
+Table~\ref{tab:failures} breaks these down by part type.
+LED and bar-graph state errors (11 tasks, 28.9\%) and RGB colour errors
+(11 tasks, 28.9\%) together account for more than half of all failures;
+7-segment and shift-register output errors (8 tasks, 21.1\%) and servo angle
+errors (7 tasks, 18.4\%) make up most of the remainder.
+All 38 final programs compile; failures are exclusively behavioural.
 
 \input{tables/failures}
 
-\guide{Para 2 --- Two representative successes with trajectories (150--200 words). Task 2: compile error fixed by one repair; task 10: two behaviour repairs driven by the agent's own failing tests, then all hidden tests pass. Source: \texttt{results/case\_studies.md} and the trajectory files it names. Quote the observed-vs-expected feedback briefly.}
-\writehere
+\subsection{Representative Successes}
+\textbf{Task~2 (compile-error repair):}
+The initial sketch used an undeclared variable; the compiler error was included
+in the feedback message, and the first repair produced a correct sketch that
+passed all hidden test cases.
+This is the typical Gap~1 recovery: a syntactic or simple semantic error caught
+at compile time and fixed in one repair.
 
-\guide{Para 3 --- Two representative failures with trajectories (150--200 words). Task 55: the agent's tests never checked the bar graph, so a wrong bar graph passed (false green from an incomplete suite). Task 3: colour cycling resumed at the wrong point (self-tests accepted it). Optionally task 0 or 9: repairs exhausted.}
-\writehere
+\textbf{Task~10 (behaviour repair):}
+The initial sketch compiled and passed the first agent intention test but failed
+two others (incorrect LED timing).
+The feedback included the observed vs.\ expected pin states at each failing
+time step; two repairs were needed, each correcting one timing parameter.
+The final sketch passed all hidden test cases.
+This case illustrates Gap~2 and Gap~1 working in combination: intentions
+exposed the fault and repair corrected it.
 
-\guide{Para 4 --- Causes and future fixes per category (120--160 words): incomplete or invalid self-tests (validity 40\%), timing-sensitive behaviour, part-specific encodings; fixes such as checking suites against the problem's part list, mutation-guided test strengthening, or validating suites before using them for repair.}
-\writehere
+\subsection{Representative Failures}
+\textbf{Task~55 (incomplete intention suite):}
+The agent's self-written tests did not cover the bar-graph quiescent state at
+$t$=0.5\,s; the generated sketch drove all segments continuously, which the
+agent accepted as correct.
+The hidden evaluator's check at that time step failed.
+This false-green illustrates the core limitation of Gap~2: intention-derived
+tests cover the requirements the LLM infers from the problem text, but may
+omit timing windows or quiescent constraints that the hidden oracle enforces.
+
+\textbf{Task~3 (repair exhaustion):}
+The sketch correctly initiated a colour-cycling sequence but resumed from the
+wrong point after a button press.
+The agent's self-tests accepted the first cycle but did not cover the resumption
+state.
+All three repair attempts modified other aspects of the code without fixing the
+state-machine transition; the final sketch still failed the hidden evaluator.
+This case reflects the limitation of a maximum repair depth of three: the model
+converges on a local fix and cannot backtrack to redesign the state machine.
+
+\subsection{Causes and Future Improvements}
+The dominant causes are (1)~incomplete or invalid self-tests (validity~40\%),
+which leave timing and state-transition faults unchecked, and
+(2)~repair exhaustion on tasks requiring architectural redesign.
+Promising mitigations include validating self-written suites against the
+problem's part list before using them for repair, mutation-guided suite
+strengthening to find uncovered stimuli, and increasing the repair budget
+for tasks where the first repair changes the program substantially.

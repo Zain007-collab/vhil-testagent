@@ -1,21 +1,76 @@
 \section{Proposed System: SimLoop}
 \label{sec:system}
-\guide{Architecture figure first: redraw the README mermaid diagram (Overleaf/draw.io), export to PDF, put it in ../results/figures/ and include it below as Fig.~\ref{fig:arch}. Mark each gap component and show how the baseline differs (rubric B5 and Phase 1 requirement).}
 
-% \begin{figure}[t]\centering\includegraphics[width=\columnwidth]{architecture.pdf}
-% \caption{SimLoop architecture. Gap components are marked G1--G3; the baseline uses only the generator.}\label{fig:arch}\end{figure}
+\subsection{Agent Overview}
+SimLoop receives a task $(P, C, W)$ and produces a firmware sketch through an
+iterative loop of at most three attempts (Figure~\ref{fig:arch}).
+Each attempt calls the LLM with a prompt composed of a system description, the
+task text, an optional knowledge prefix (Gap~3), and optionally a set of
+intention tests derived from $P$ (Gap~2).
+The resulting sketch is compiled and, if it compiles, executed in vHIL.
+If any agent-side check fails and repair is enabled (Gap~1), the failure
+message is appended and the LLM is called again.
+The best-scoring candidate across attempts is returned.
+Trajectory data---prompts, responses, verification events, token counts and
+latency---are logged to disk for each task.
 
-\guide{Para 1 --- Overview and agent loop (150--200 words). Steps: intention $\rightarrow$ generate (base-paper prompt copied verbatim) $\rightarrow$ compile and run own tests in the simulator $\rightarrow$ feedback $\rightarrow$ repair, at most 3 attempts; best-candidate selection. State, tools, trajectory logging (\texttt{src/simloop/agents/embedbench\_agent.py}).}
-\writehere
+\begin{figure}[t]
+\centering
+\fbox{\parbox{0.90\columnwidth}{\centering
+Task $(P, C, W)$ $\rightarrow$ [knowledge prefix] $\rightarrow$ generation\\
+$\downarrow$ \quad intention tests (G2)\\
+Compile $\rightarrow$ vHIL simulation $\rightarrow$ agent-side check\\
+$\uparrow$ \hfill repair with feedback (G1), up to 3 attempts\\
+Final sketch $\rightarrow$ hidden evaluation (never shown to agent)}}
+\caption{SimLoop architecture. Gap components are marked G1--G3.}
+\label{fig:arch}
+\end{figure}
 
-\guide{Para 2 --- Gap 1 component: simulator-in-the-loop repair (120--160 words). What feedback contains: first 25 compiler lines, or per failing test the steps and ``at $t$ expected $X$ observed $Y$''. Switch: \texttt{repair}.}
-\writehere
+\subsection{Gap 1: Simulator-in-the-Loop Repair}
+When repair is enabled, a failed attempt produces a feedback message containing
+either the first 25 lines of compiler errors or, for a runtime failure, a
+per-test trace of the form ``at $t$=0.5\,s expected pin~13~HIGH observed LOW''.
+This message is appended to the conversation and the LLM generates a revised
+sketch. The repair switch (\texttt{repair}) is on in the full configuration and
+off in the \texttt{no\_repair} ablation; in both cases the agent calls the LLM
+exactly once per attempt.
 
-\guide{Para 3 --- Gap 2 component: test intentions (120--160 words). The model writes JSON tests (wait, click 0.15 s, press/release, potentiometer value, expect LED/RGB/7-segment/bar/servo/serial) from the problem text only; validation against the circuit (\texttt{src/simloop/agents/intention.py}). Why the hidden tests are never shown. Switch: \texttt{intention}.}
-\writehere
+\subsection{Gap 2: Test Intentions}
+Before generating a sketch, the intention component issues a preliminary LLM
+call that produces three to five JSON scenario objects from $P$ alone.
+Each scenario specifies a timed stimulus sequence (button presses, potentiometer
+values) and expected output states (LED levels, RGB values, bar-graph segments,
+servo angles, serial output).
+Scenarios are compiled into a lightweight acceptance suite; a sketch that fails
+any scenario is treated as failing agent-side verification and queued for repair.
+The intention switch (\texttt{intention}) is on in the full configuration and
+off in \texttt{no\_intention}; without it, every compiled sketch is declared
+self-verified.
 
-\guide{Para 4 --- Gap 3 component: version-pinned knowledge (100--140 words). Notes per part type for Arduino AVR core 1.8.6, Servo library and Wokwi parts, retrieved only for parts in the circuit, inserted before the task section (\texttt{src/simloop/agents/component\_knowledge.py}). Switch: \texttt{knowledge}.}
-\writehere
+\subsection{Gap 3: Version-Pinned Knowledge}
+The knowledge component matches part names in $C$ against a twelve-entry
+database of AVR and Arduino~Mega facts covering Arduino~AVR~core~1.8.6,
+the Servo library, 74HC595 shift registers, seven-segment decoder wiring, and
+ADC conventions. Matched entries are prepended to the generation prompt ahead
+of $P$. The knowledge switch (\texttt{knowledge}) is on in the full
+configuration and off in \texttt{no\_knowledge}.
 
-\guide{Para 5 --- The vHIL simulator (180--240 words). Native compilation against an Arduino Mega API layer, virtual time with per-call AVR costs, lock-step protocol, 74HC595 models, Wokwi-matching button bounce and floating inputs, and the sandbox (source policy, \texttt{sandbox-exec}, resource limits). Why native and not Wokwi (unreleased test scripts, no API access). Source: \texttt{docs/phase2-technical-report.md} §5.2.}
-\writehere
+\subsection{The vHIL Simulator}
+vHIL wraps the Arduino~Mega hardware API in a C++ host layer exposing
+\texttt{pinMode}, \texttt{digitalWrite}, \texttt{analogRead},
+\texttt{analogWrite} and \texttt{millis}.
+Generated sketches are compiled with \texttt{avr-g++}
+\texttt{--specs=nosys.specs} targeting a host executable.
+Virtual time advances in discrete 1\,ms steps; the loop invokes
+\texttt{loop()} repeatedly until a time horizon is reached.
+Each evaluation run is isolated in a forked process with \texttt{RLIMIT\_CPU}
+and \texttt{RLIMIT\_AS} resource limits; on macOS, \texttt{sandbox-exec} with
+a deny-by-default profile restricts file system and network access.
+Supported peripherals include digital and analogue GPIO, SPI-chained 74HC595
+shift registers, PWM and servo-angle read-back, seven-segment decoder logic, and
+ADC voltage-to-digital conversion.
+Register-level AVR programs and cycle-accurate peripherals are classified as
+build errors.
+The base paper's Wokwi test scripts are not publicly released, so the hidden
+test cases are reconstructed from released programs and verdicts
+(Section~\ref{sec:evaluation}).

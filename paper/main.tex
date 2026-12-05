@@ -27,22 +27,22 @@
 \graphicspath{{../results/figures/}}
 
 \newif\ifdraft
-\drafttrue   % change to \draftfalse to hide the guide boxes
+\draftfalse   % change to \draftfalse to hide the guide boxes
 \newcommand{\guide}[1]{\ifdraft\par\smallskip\noindent\fcolorbox{Orange}{yellow!12}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\scriptsize\textbf{PLAN (delete after writing):} #1}}\par\smallskip\fi}
 \newcommand{\writehere}{\ifdraft\textcolor{red}{[write this paragraph here]}\fi}
 
 \begin{document}
 
-\title{TITLE — your own title (state the system and the finding, e.g. what + on what + result)}
+\title{SimLoop: Simulator-in-the-Loop Agents for Embedded Firmware Generation}
 \author{
-\IEEEauthorblockN{Muhammad Zain}
-\IEEEauthorblockA{Roll No. 23I-0700\\ FAST-NUCES, Islamabad\\ EMAIL}
+\IEEEauthorblockN{Muhammad Zain \quad (23I-0700)}
+\IEEEauthorblockA{Group Head\\i230700@isb.nu.edu.pk}
 \and
-\IEEEauthorblockN{Muhammad Asif}
-\IEEEauthorblockA{Roll No. 23I-0648\\ FAST-NUCES, Islamabad\\ EMAIL}
+\IEEEauthorblockN{Muhammad Asif \quad (23I-0648)}
+\IEEEauthorblockA{Group Member\\i230648@isb.nu.edu.pk}
 \and
 \IEEEauthorblockN{Meemon Khan (Supervisor)}
-\IEEEauthorblockA{Project G2-02, AI4015 Agentic AI\\ FAST-NUCES, Islamabad\\ EMAIL}
+\IEEEauthorblockA{Project G2-02, AI4015 Agentic AI\\ FAST-NUCES, Islamabad}
 }
 \maketitle
 

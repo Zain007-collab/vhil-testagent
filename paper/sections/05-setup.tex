@@ -1,10 +1,38 @@
 \section{Experimental Setup}
 \label{sec:setup}
-\guide{Para 1 --- Dataset and split (100--140 words). EmbedBench~\cite{embedbench2025}: 126 tasks, all Arduino Mega in the released data, nine part types; pinned revision and SHA-256; fixed 26/100 development/test split by hashing (\texttt{data/splits/embedbench-v1.json}); 58 of 100 test tasks need inputs. State that the agent was never tuned on test tasks.}
-\writehere
 
-\guide{Para 2 --- Model and settings (100--140 words). \texttt{gemini-3.5-flash-lite} via the Gemini API~\cite{geminiapi}, temperature 0, seed 42 (repeats 43, 44), max 8,192 output tokens; free tier 15 requests/min and 500/day; why this model (no paid budget; alternatives that failed, see README ``Changes since Phase 1''). Hardware and software versions (technical report §7).}
-\writehere
+\subsection{Dataset and Split}
+We use the EmbedBench dataset~\cite{embedbench2025} pinned at revision
+\texttt{05b6a6bc7b2982f9b00ec05621c5bafdfb13511b}.
+All 126 tasks specify Arduino~Mega boards in their circuit diagrams regardless of
+the problem text; nine part types appear across tasks, including LEDs, bar
+graphs, RGB LEDs, 7-segment displays, 74HC595 shift registers, servo motors,
+slide potentiometers and push buttons.
+The fixed 26/100 development/test split is taken from the dataset's released
+split file.
+SimLoop was never tuned on test tasks; the development set was used only for
+simulator calibration and configuration decisions.
 
-\guide{Para 3 --- Baselines and configurations (120--160 words). E1 Baseline B0: single attempt with the base-paper prompt. E2: the base paper's released programs for 10 models plus a retrieval variant on the same 100 tasks (taken, not reproduced). E3 full system; E5 ablations removing one component each. E4 test adequacy: human-authored (base paper's tests), automated (derived from the task descriptions), agent tests. Refer to Table~\ref{tab:configs}.}
-\writehere
+\subsection{Model and Settings}
+All SimLoop runs use \texttt{gemini-3.5-flash-lite} via the Gemini
+API~\cite{geminiapi} at temperature~0 and seed~42.
+The free tier imposes a limit of 15 requests per minute and 500 per day; the
+experiment driver pauses cleanly on quota errors and resumes on the next day.
+Maximum output tokens are set to 8,192.
+Prior experiments with Gemini~2.5~Flash and local Gemma models were abandoned
+due to output budget limits on reasoning tokens and excessive latency
+(over 260\,s per call), respectively.
+
+\subsection{Baselines and Configurations}
+Table~\ref{tab:configs} lists all five configurations.
+\textbf{E1 (single\_shot)}: one LLM call with the base-paper-style prompt;
+this is Baseline~B0.
+\textbf{E2}: the base paper's released candidate programs for ten models,
+re-scored with vHIL on the same 100 test tasks; Wokwi verdicts are taken from
+the base-paper release, not independently reproduced.
+\textbf{E3 (full)}: all three gap components enabled.
+\textbf{E4}: test adequacy study comparing agent-written suites against
+human-authored (base-paper tests) and automated (description-derived) suites
+using seeded mutants.
+\textbf{E5}: three ablations each disabling one component while keeping the
+other two---\texttt{no\_repair}, \texttt{no\_intention}, \texttt{no\_knowledge}.

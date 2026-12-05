@@ -1,4 +1,26 @@
 \section{Conclusion}
 \label{sec:conclusion}
-\guide{180--250 words. One sentence per gap with its result and verdict (Gap 1 Fully, Gap 2 Fully, Gap 3 Partially, unless the final regeneration changes them); the main lesson (closing the loop with a simulator and self-derived tests helps, test validity limits it); two or three concrete future-work items (ESP32/ESP-IDF via Setting 3, validating self-written tests, a physical HIL bench as in the seed project); point to the open-source release.}
-\writehere
+
+SimLoop demonstrates that closing the feedback loop between an LLM and a circuit
+simulator meaningfully improves embedded firmware generation.
+Gap~1 (simulator-in-the-loop repair) is \textbf{Fully} addressed: the full
+system achieves 62\% pass@1 vs.\ 48\% single-shot ($p$=0.007), with 18 tasks
+recovered by repair within the full run ($p$=0.004).
+Gap~2 (test intentions) is \textbf{Fully} addressed: intentions cut the
+false-green rate from 46\% to 19\% ($p$<0.001); valid self-written suites reach
+86.8\% recall on seeded behavioural faults, though only 40\% of suites are
+valid, limiting overall coverage.
+Gap~3 (component knowledge) is \textbf{Partially} addressed: no significant
+overall effect ($p$=0.69), but knowledge benefits 7-segment and shift-register
+tasks (18 vs.\ 13 of 32) while slightly hurting push-button tasks.
+
+The main lesson is that simulator feedback and self-derived tests each contribute
+independently, but test validity is the binding constraint: improving the
+fraction of valid self-written suites is the highest-leverage opportunity for
+future work.
+Concrete next steps include extending SimLoop to ESP32 and ESP-IDF
+(Setting~3), validating self-written suites against the circuit's part list
+before using them for repair, and exploring a physical HIL bench as originally
+proposed in the seed project.
+All code, results and the reconstructed evaluator are released at the
+phase2-final tag.

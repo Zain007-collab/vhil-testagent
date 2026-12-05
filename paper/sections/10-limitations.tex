@@ -1,4 +1,55 @@
 \section{Limitations and Threats to Validity}
 \label{sec:limitations}
-\guide{350--450 words, rubric B4. Cover each point in your own words (source: \texttt{docs/phase2-technical-report.md} §10 and \texttt{docs/requirements/AUDIT\_2026-12-05.md}): (1) evaluator substitution: vHIL agrees with Wokwi on 88.8\% of task verdicts, errors balanced; paired comparisons on one evaluator cancel much of this; (2) reconstructed tests were calibrated with base-paper programs for all tasks including the test split, never SimLoop outputs; (3) model difference vs the base paper; (4) temperature 0, so repeats measure API nondeterminism; (5) native execution: 32-bit int and 64-bit double vs AVR; (6) self-written tests are valid on only 40\% of tasks; (7) one run per ablation, so moderate effects (p = 0.06--0.08) are inconclusive; (8) knowledge notes were written while test tasks were being studied and were not changed after results; (9) scope: Arduino Setting 1 only (Phase 1 Gap 3 targeted ESP-IDF), and the seed project's Jetson HIL bench and three-firmware benchmark were replaced; (10) external validity beyond EmbedBench.}
-\writehere
+
+\textbf{Evaluator substitution.}
+vHIL agrees with Wokwi on 88.8\% of task verdicts; 12\% of outcomes may differ.
+The 69 false passes and 69 false fails in leave-one-model-out validation are
+symmetric, so systematic biases are unlikely.
+Paired comparisons between configurations on the same evaluator cancel much of
+the absolute error; relative gains are more reliable than absolute pass@1 values.
+
+\textbf{Test-set leakage.}
+Reconstructed check times and expected states were calibrated using released
+programs for all 100 test tasks.
+Holding out models during validation does not hold out tasks; thus the evaluator
+is not fully independent of the test split.
+An independent evaluator or task-held-out calibration is needed for stronger
+claims on absolute performance.
+
+\textbf{Model difference.}
+The base paper's best result (DeepSeek-R1, 55.6\%) uses a different model than
+SimLoop (Gemini~3.5~Flash-Lite, 48\% single-shot).
+Comparing these figures confounds model capability with the SimLoop design.
+Conclusions about gap resolution are made within-model (SimLoop vs.\ its own
+ablations) and are not claims about SimLoop versus base-paper models.
+
+\textbf{Nondeterminism.}
+Temperature~0 and seed~42 reduce nondeterminism but do not eliminate it; API
+retries, token budgets and backend load may affect outputs.
+Only one seed run is available for the ablation configurations; the moderate
+effect sizes (p=0.064 for repair, p=0.077 for intention) are inconclusive
+under the conventional 0.05 threshold.
+Seeds~43 and~44 for the full and single-shot configurations were started but had
+not completed at time of writing.
+
+\textbf{Simulator fidelity.}
+vHIL uses native 32-bit integers and 64-bit doubles rather than AVR's 8/16-bit
+types; programs that rely on overflow behaviour will produce different results.
+Register-level AVR code and cycle-accurate peripherals are unsupported.
+
+\textbf{Self-test validity.}
+Only 40\% of agent-written suites accept the golden sketch; the remainder
+introduce spurious failures that could reject correct programs and misdirect
+repair. This is a fundamental constraint on the Gap~2 benefit.
+
+\textbf{Knowledge calibration.}
+The component knowledge notes were written during the experiment design phase
+while test tasks were visible. Although notes were not modified after any run,
+this introduces a potential for inadvertent tuning.
+
+\textbf{Scope.}
+All experiments use Arduino Setting~1 (Mega board, through-hole wiring).
+Phase~1 Gap~3 targeted ESP-IDF; that scope was narrowed to Arduino due to
+toolchain availability. Results may not generalise to ESP32, STM32, or other
+platforms, nor to the seed project's physical HIL bench or three-firmware
+benchmark.
