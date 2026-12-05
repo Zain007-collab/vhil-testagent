@@ -72,7 +72,7 @@ def pdf_pages(path: Path) -> int | None:
 
 def main() -> int:
     problems = []
-    main_tex = (HERE / "main.tex").read_text()
+    main_tex = (HERE / "Phase2_G2-02_23I-0700.tex").read_text()
     body = main_tex.split("\\begin{document}", 1)[1]
     sources = {p.name: p.read_text() for p in SECTIONS}
 
@@ -117,11 +117,11 @@ def main() -> int:
         problems.append(f"abstract has {abstract} words; the brief asks for 150-250")
 
     if "--build" in sys.argv:
-        proc = subprocess.run(["tectonic", "main.tex"], cwd=HERE, capture_output=True, text=True)
+        proc = subprocess.run(["tectonic", "Phase2_G2-02_23I-0700.tex"], cwd=HERE, capture_output=True, text=True)
         if proc.returncode:
             problems.append("LaTeX build failed: " + proc.stderr.strip().splitlines()[-1])
         else:
-            pages = pdf_pages(HERE / "main.pdf")
+            pages = pdf_pages(HERE / "Phase2_G2-02_23I-0700.pdf")
             print(f"PDF pages: {pages}")
             if pages is not None and not 8 <= pages <= 10:
                 problems.append(f"paper has {pages} pages; the brief requires 8-10 including references")

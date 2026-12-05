@@ -69,6 +69,7 @@ Thumbs.db
 /paper/*.log
 /paper/*.out
 /paper/main.pdf
+/paper/Phase2_G2-02_23I-0700.pdf
 
 # Experiment caches
 /results/e4/*cache*.jsonl

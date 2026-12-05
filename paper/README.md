@@ -9,7 +9,7 @@ and checks it with Turnitin's AI-writing report.
 
 | File | Content |
 |---|---|
-| `main.tex` | Preamble, title page, section includes, bibliography |
+| `Phase2_G2-02_23I-0700.tex` | Preamble, title page, section includes, bibliography |
 | `sections/00-abstract.tex` … `11-conclusion.tex` | One file per required section |
 | `tables/*.tex` | Generated from `results/` by `experiments/make_latex_tables.py` |
 | `references.bib` | 17 starter references (DOIs checked); add your Phase 1 papers |
@@ -24,7 +24,7 @@ and checks it with Turnitin's AI-writing report.
    then delete the box.
 3. Cite with `\cite{key}`; add every 2025–2026 paper from your Phase 1 review
    to `references.bib` with its DOI (25–30 references in total).
-4. Build: `tectonic main.tex` (or upload this folder and `../results/figures/`
+4. Build: `tectonic Phase2_G2-02_23I-0700.tex` (or upload this folder and `../results/figures/`
    to Overleaf and adjust `\graphicspath`).
 5. Check: `python paper/check_paper.py --build`. It lists remaining plan
    boxes, title placeholders, missing or uncited references, the word count
