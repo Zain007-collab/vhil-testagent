@@ -37,3 +37,56 @@ Paper Table 4 is over all 126 tasks; the Wokwi column re-computes the released v
 | o3-mini | 47.6 | 44.0 | 47.0 | 0.845 | 0.69 |
 | starcoder2-15b | 11.1 | 10.0 | 14.0 | 0.927 | 0.788 |
 
+## E1, E3, E5 Pass@1 on the hidden tests (Gemma 4 31B)
+
+| Configuration | Runs | pass@1 % (mean ± sd) | Test-case pass rate | Compiles | False-green rate |
+|---|---|---|---|---|---|
+| E1 Baseline B0 (single-shot, base-paper prompt) | 1 | 48.0 | 56.9% | 94.0% | 48.9% |
+| E3 SimLoop full (knowledge + intention + repair) | 1 | 62.0 | 73.4% | 100.0% | 19.1% |
+| E5 without simulator repair (Gap 1) | 1 | 53.0 | 62.5% | 94.0% | 43.6% |
+| E5 without test intention (Gap 2) | 1 | 54.0 | 64.6% | 100.0% | 46.0% |
+| E5 without component knowledge (Gap 3) | 1 | 59.0 | 67.2% | 100.0% | 25.0% |
+
+## Paired comparisons (exact McNemar test over tasks)
+
+| Comparison (full vs other) | Tasks | Full passes | Other passes | Only full | Only other | p |
+|---|---|---|---|---|---|---|
+| full vs single_shot | 100 | 62 | 48 | 19 | 5 | 0.0066 |
+| full vs no_repair | 100 | 62 | 53 | 14 | 5 | 0.0636 |
+| full vs no_intention | 100 | 62 | 54 | 12 | 4 | 0.0768 |
+| full vs no_knowledge | 100 | 62 | 59 | 14 | 11 | 0.69 |
+
+## E4 Gap 1: first attempt vs after simulator-in-the-loop repair (same full run)
+
+| Tasks | First attempt passes | Final passes | Fixed by repair | Broken by repair | p |
+|---|---|---|---|---|---|
+| 100 | 48 | 62 | 18 | 4 | 0.0043 |
+
+## E4 Gap 2: adequacy of generated test intentions (golden-sketch mutants)
+
+A suite is valid when it accepts the golden sketch; only valid suites' kills are meaningful.
+
+| Suites | Valid (accept golden) | Mutants (valid suites) | Valid-suite mutation score | Hidden-test mutation score (same mutants) | Valid-suite score on behavioural mutants |
+|---|---|---|---|---|---|
+| 100 | 40.0% | 106 | 50.9% | 50.0% | 86.8% |
+
+## E6 Efficiency per task (means)
+
+| Run | LLM calls | Prompt tokens | Output tokens | Reasoning tokens | LLM latency s | Wall time s | Simulator verifications |
+|---|---|---|---|---|---|---|---|
+| full-test-seed42 | 3.23 | 8112.09 | 3230.35 | 0 | 44.18 | 47.4 | 2.23 |
+| no_intention-test-seed42 | 1.06 | 1907.93 | 1188.18 | 0 | 9.93 | 11.43 | 1.06 |
+| no_knowledge-test-seed42 | 3.35 | 7436.65 | 3312.73 | 0 | 49.65 | 56.2 | 2.35 |
+| no_repair-test-seed42 | 1 | 1694.17 | 1132.73 | 0 | 7.93 | 9.36 | 1 |
+| single_shot-test-seed42 | 1 | 1379.01 | 1138.44 | 0 | 33.26 | 34.65 | 1 |
+
+## Failure categories of the full system (38 failing tasks)
+
+| Category | Count | Share | Example tasks |
+|---|---|---|---|
+| LED / bar-graph state | 11 | 28.9% | 0, 9, 26, 41, 53 |
+| RGB colour | 11 | 28.9% | 3, 47, 65, 68, 69 |
+| 7-segment / shift-register output | 8 | 21.1% | 13, 42, 43, 63, 78 |
+| servo angle | 7 | 18.4% | 34, 49, 66, 67, 70 |
+| other | 1 | 2.6% | 94 |
+

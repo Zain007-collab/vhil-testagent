@@ -1,0 +1,16 @@
+\begin{table*}[t]
+\centering
+\footnotesize
+\caption{E4: fault detection by three test-suite sources. Validity = accepts the golden sketch; mutation score on seeded faults and recall/specificity on the base paper's real programs are computed over valid suites only.}
+\label{tab:adequacy}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lrrrrrr}
+\toprule
+Suite & Tasks & Valid & Mutants & Mut. score & Recall & Specificity \\
+\midrule
+Human-authored (base paper) & 100 & 99 & 289 & 59.2 & 89.1 & 88.3 \\
+Automated (from descriptions) & 79 & 33 & 65 & 53.8 & 88.0 & 94.2 \\
+Agent (test intention) & 100 & 40 & 106 & 50.9 & 82.1 & 87.3 \\
+\bottomrule
+\end{tabular}}
+\end{table*}

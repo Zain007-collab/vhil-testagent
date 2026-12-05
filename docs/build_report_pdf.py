@@ -75,7 +75,7 @@ def make_table(lines):
     lengths = [min(max(len(plain(r[i])) if i < len(r) else 0 for r in [header] + body), 60) for i in range(ncol)]
     # Each column is at least as wide as its longest word (bold header font is wider).
     floor = [max(max((len(w) for r in body if i < len(r) for w in plain(r[i]).split()), default=1) * 4.4,
-                 max(len(w) for w in plain(header[i]).split() or ["x"]) * 4.9) + 8 for i in range(ncol)]
+                 max(len(w) for w in plain(header[i]).split() or ["x"]) * 5.6) + 8 for i in range(ncol)]
     widths = [width * l / sum(lengths) for l in lengths]
     for _ in range(10):
         fixed = [i for i in range(ncol) if widths[i] < floor[i]]

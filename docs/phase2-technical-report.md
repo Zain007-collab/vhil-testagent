@@ -1,7 +1,8 @@
 # SimLoop Phase 2 — Technical Report (internal reference)
 
-Project G2-02 · AI4015 Agentic AI · status as of 2026-11-11, commit `cd46f8c`
-(branch `phase2-embedbench`).
+Project G2-02 · AI4015 Agentic AI · status as of 2026-12-05 (branch
+`phase2-embedbench`, also on `main`). Seed-42 results are final; repeats with
+seeds 43 and 44 are still running.
 
 > **How to use this document.** It is an internal record of everything built,
 > measured and decided in Phase 2, so that nothing is missed when the group
@@ -22,8 +23,11 @@ Project G2-02 · AI4015 Agentic AI · status as of 2026-11-11, commit `cd46f8c`
 | Evaluator validity | 89.5% test-case and 88.8% task agreement with the base paper's Wokwi verdicts, leave-one-model-out; 69 false passes, 69 false fails | `results/evaluator_agreement.json` |
 | E2 (base paper, test split) | DeepSeek-V3 38% (Wokwi) vs 38% (our evaluator); every model within 6 points; Cohen's κ 0.64–0.86 | `results/e2/e2_base_paper.csv` |
 | E1 baseline | Gemini 3.5 Flash-Lite single-shot, base-paper prompt: **48/100**, 94% compile | `results/runs/single_shot-test-seed42/summary.json` |
-| E3–E6 | running under `experiments/run_all.py`, paced by the free tier's 500 requests/day | §8 |
-| Tests | 140 passed, 23 opt-in skipped | `python -m pytest` |
+| E3 full system | **62/100** (McNemar p = 0.0066 vs E1) | `results/runs/full-test-seed42/summary.json` |
+| E5 ablations | without repair 53, without intention 54, without knowledge 59 | `results/runs_test.csv` |
+| Gap verdicts | Gap 1 Fully (48 → 62, p = 0.0043), Gap 2 Fully (false greens 19.1% vs 46.0%, p = 0.0012), Gap 3 Partially (62 vs 59, p = 0.69) | `paper/tables/gap_resolution.tex` |
+| E4 test adequacy | agent tests valid on 40% of tasks; when valid, real-fault recall 82% vs 89% for the base paper's tests | `results/e4/test_adequacy.json` |
+| Tests | 141 passed, 23 opt-in skipped | `python -m pytest` |
 
 ---
 
@@ -281,12 +285,12 @@ Experiments:
 
 | ID | What | Status |
 |---|---|---|
-| E1 | `single_shot`, seed 42 (+43, 44) | seed 42 done |
+| E1 | `single_shot`, seed 42 (+43, 44) | seeds 42 and 43 done; 44 running |
 | E2 | base paper's released programs on the test split, Wokwi vs vHIL | done |
-| E3 | `full`, seed 42 (+43, 44) | running |
-| E4 | Gap 1: first vs final attempt within `full` and `full` vs `no_repair`; Gap 2: false-green rate `full` vs `no_intention`, mutation adequacy; Gap 3: `full` vs `no_knowledge`, overall and by component | running |
-| E5 | ablations `no_repair`, `no_intention`, `no_knowledge` (seed 42) | running |
-| E6 | tokens, calls, latency, wall time, verifications, API errors | from the same runs |
+| E3 | `full`, seed 42 (+43, 44) | seed 42 done; 43, 44 running |
+| E4 | Gap 1: first vs final attempt within `full`, `full` vs `no_repair`; Gap 2: false-green rate `full` vs `no_intention`, test adequacy vs human and automated suites; Gap 3: `full` vs `no_knowledge`, overall and by part type | done (seed 42) |
+| E5 | ablations `no_repair`, `no_intention`, `no_knowledge` (seed 42) | done |
+| E6 | tokens, calls, latency, wall time, verifications, API errors | done (seed 42) |
 
 Command for all agent runs: `caffeinate -i python experiments/run_all.py`
 (scores, analyses and regenerates tables and figures at the end).
@@ -345,22 +349,78 @@ shift-register output 11 (21%), RGB colour 9 (17%), does not compile 6 (12%),
 other 1. Example tasks: compile errors 14, 15, 40; servo 20, 21, 28;
 7-segment 39, 41, 42; RGB 3, 47, 65; successes 1, 2, 4.
 
-### 8.3 E3–E6
+### 8.3 E3 and E5 — full system and ablations (seed 42)
 
-Final numbers will be in `results/tables_test.md`, `results/analysis_test.json`
-and `results/figures/` when `run_all.py` finishes. See Appendix A for
-preliminary values (do not report them).
+Source: `results/runs_test.csv`, `results/analysis_test.json`.
 
-### 8.4 Gap-resolution table (current)
+| Configuration | pass@1 | Test cases | Compiles | False green | Calls/task | Tokens/task (prompt + output) | LLM s/task |
+|---|---|---|---|---|---|---|---|
+| E1 single-shot | 48 | 56.9% | 94% | 48.9% | 1.00 | 1,379 + 1,138 | 33.3 |
+| **E3 full** | **62** | 73.4% | 100% | 19.1% | 3.23 | 8,112 + 3,230 | 44.2 |
+| without repair | 53 | 62.5% | 94% | 43.6% | 1.00 | 1,694 + 1,133 | 7.9 |
+| without intention | 54 | 64.6% | 100% | 46.0% | 1.06 | 1,908 + 1,188 | 9.9 |
+| without knowledge | 59 | 67.2% | 100% | 25.0% | 3.35 | 7,437 + 3,313 | 49.7 |
+
+LLM latency includes API retries and rate-limit waits, so it reflects load
+on the free tier more than model speed; compare calls and tokens instead.
+
+**Paired tests (exact McNemar, 100 tasks):** full vs E1 62 vs 48, only-full 19,
+only-E1 5, p = 0.0066; full vs without repair 62 vs 53, p = 0.064; full vs
+without intention 62 vs 54, p = 0.077; full vs without knowledge 62 vs 59,
+p = 0.69. Within the full run, first attempt 48 vs final 62 (18 fixed, 4
+lost), p = 0.0043.
+
+**Gap 2, false greens:** of the tasks the agent judged correct, 19.1% failed
+the hidden tests with test intention vs 46.0% without (one-sided Fisher exact
+p = 0.0012).
+
+**Gap 3, by part type** (passed tasks; McNemar full vs without knowledge):
+7-segment 18 vs 13 of 32 (p = 0.18), shift register 18 vs 13 of 32 (p = 0.18),
+servo 20 vs 17 of 33, push button 13 vs 19 of 36 (p = 0.15), RGB LED 23 vs 23
+of 38, bar graph 25 vs 23 of 37, potentiometer 21 vs 23 of 34, and LED 21 vs
+19 of 33. Knowledge helps the 7-segment tasks it targets and hurts push-button tasks;
+neither is significant. The notes were not revised after this result.
+
+**Failures of the full system** (38 tasks, first failing check): LED / bar
+graph 11, RGB colour 11, 7-segment 8, servo 7, other 1. All 100 final
+programs compile.
+
+**Representative cases** (`results/case_studies.md`): repaired successes
+tasks 2 (compile error fixed) and 10 (two behaviour repairs driven by the
+agent's own tests); first-try successes tasks 1 and 4; false greens tasks 3
+(colour cycling resumed at the wrong point) and 55 (the agent's tests never
+checked the bar graph); exhausted repairs tasks 0 and 9.
+
+### 8.4 E4 — test adequacy against human and automated baselines
+
+Source: `results/e4/test_adequacy.json`. Seeded faults: mutants of each golden
+sketch (5 operators); real faults: the base paper's released programs with
+Wokwi verdicts. Mutation score, recall and specificity use valid suites only.
+
+| Suite | Tasks with a suite | Valid | Mutants | Mutation score | Real-fault recall | Specificity |
+|---|---|---|---|---|---|---|
+| Human-authored (base paper's tests, reconstructed) | 100 | 99% | 289 | 59.2% | 89.1% | 88.3% |
+| Automated (derived from the descriptions, no LLM) | 79 | 33% | 65 | 53.8% | 88.0% | 94.2% |
+| Agent (test intention) | 100 | 40% | 106 | 50.9% | 82.1% | 87.3% |
+
+The human-authored suite's real-fault figures are in-sample (it was
+calibrated on these programs). Mutation scores by operator (agent / human):
+boundary shift 8% / 24%, constant change 61% / 59%, delay removal 50% / 63%,
+debounce removal 83% / 87%, pin swap 93% / 87%. When the agent's tests are
+valid they detect faults nearly as well as the human-authored ones; validity
+(40%) is the bottleneck.
+
+### 8.5 Gap-resolution table
+
+Verdict rule (fixed in `experiments/make_latex_tables.py`): Fully = predicted
+direction and p < 0.05 on the gap's primary test; Partially = predicted
+direction, not significant; Not = no improvement.
 
 | Gap | Method / component | Metric | Base paper result | Our result | Addressed? |
 |---|---|---|---|---|---|
-| 1 | Simulator-in-the-loop repair | pass@1, 100 test tasks | Single-shot only: DeepSeek-R1 58%, DeepSeek-V3 38% (Wokwi, test split, taken) | E1 48%; E3 pending | pending |
-| 2 | Test intention | false-green rate; valid-suite mutation score | No agent-side verification | E1 smoke-only false-green 48.9%; E3/E5 pending | pending |
-| 3 | Component knowledge | pass@1 with/without | DeepSeek-R1 58% → 65% with retrieved examples (Wokwi, test split, taken) | pending (E5) | pending |
-
-Decide "Fully / Partially / Not" from the McNemar p-values in
-`results/analysis_test.json`, not from point differences alone.
+| 1 | Simulator-in-the-loop repair | pass@1, first vs final attempt | Single-shot only: DeepSeek-R1 58%, DeepSeek-V3 38% (Wokwi, test split, taken) | 48 → 62 (p = 0.0043); full 62 vs E1 48 | Fully |
+| 2 | Test intention | false-green rate | No agent-side verification | 19.1% vs 46.0% without (p = 0.0012) | Fully |
+| 3 | Component knowledge | pass@1 with/without | DeepSeek-R1 58% → 65% with retrieved examples (Wokwi, test split, taken) | 62 vs 59 (p = 0.69) | Partially |
 
 ---
 
@@ -377,7 +437,10 @@ Decide "Fully / Partially / Not" from the McNemar p-values in
 | 11-11 | Literal test descriptions agree 65% with Wokwi | Data-driven reconstruction | 93.2% (no-input tasks) |
 | 11-11 | Build mismatches; button false passes | binary.h, prototypes, const; bounce; floating HIGH; prose actions | 89.5% / 88.8% overall |
 | 11-11 | API availability (DeepSeek $0, Gemma 88% errors) | Gemini 3.5 Flash-Lite free tier; quota-aware client and driver | Runs proceed at the 15 RPM / 500 RPD limits |
-| 11-11 | Inflated mutation score from suites that reject the golden sketch | Report valid-suite metrics | See Appendix A |
+| 11-11 | Inflated mutation score from suites that reject the golden sketch | Report valid-suite metrics | Valid-suite scores in §8.4 |
+| 12-05 | Driver stopped when the Mac slept; stash re-applied on `main` | Restored branch; restarted driver; `main` fast-forwarded on GitHub | All seed-42 runs complete |
+| 12-05 | Seed scope: no human/automated test baselines; no representative trajectories | E4 test adequacy; case studies; per-part-type breakdown | §8.3, §8.4 |
+| 12-05 | Start-up timeout escaped as `TimeoutError` under load | Treated as a hang (frozen); resumable adequacy run | Regression test added |
 
 Robustness mechanisms in the system: API retries with server-suggested
 delays; daily-quota detection and automatic resume; resumable runs; hang and
@@ -406,13 +469,26 @@ attempts.
    mainly measure API nondeterminism, not sampling variance.
 5. **Native execution.** 32-bit `int` and 64-bit `double` differ from AVR;
    some overflow-dependent behaviour may differ.
-6. **Self-written tests can be wrong.** About half of the agent's suites
-   reject the golden sketch (preliminary), so repair can be steered toward
-   wrong behaviour; this is part of the Gap 2 analysis.
-7. **Single run of each ablation**, 100 tasks: modest power for small effects.
-8. **Phase 1 artefacts.** The legacy `test_intention.py` and `knowledge.py`
+6. **Self-written tests can be wrong.** Only 40% of the agent's suites accept
+   the golden sketch (E4), so repair can be steered toward wrong behaviour,
+   and incomplete suites produce false greens (task 55 never checked the bar
+   graph).
+7. **Single run of each ablation**, 100 tasks: modest power for small effects
+   (the repair and intention ablations give p = 0.06 and 0.08).
+8. **Knowledge notes and the test split.** The Gap 3 notes were written while
+    test-split tasks were being studied for the evaluator, and the push-button
+    note appears to hurt (13 vs 19 of 36 tasks). They were not changed after
+    seeing results.
+9. **Seed scope.** The seed project asked for test-suite generation on three
+    firmware targets with human and automated-test baselines on a Jetson HIL
+    bench; this project generates firmware with self-testing on EmbedBench and
+    compares test suites with human-authored and automated baselines (E4). The
+    change needs the supervisor's written approval.
+10. **Gap 3 platform.** Phase 1 framed Gap 3 around ESP-IDF errors; only
+    Arduino (Setting 1) is evaluated.
+11. **Phase 1 artefacts.** The legacy `test_intention.py` and `knowledge.py`
    (ESP-IDF tables) are not the components used here.
-9. **Deadline.** The course deadline (8 Nov 2026) passed before these results;
+12. **Deadline.** The course deadline (8 Nov 2026) passed before these results;
    commits are dated 11 Nov.
 
 ---
@@ -422,13 +498,16 @@ attempts.
 | What | Command | Output |
 |---|---|---|
 | Install | `python3.11 -m venv .venv && .venv/bin/pip install -r requirements.txt` | — |
-| Tests | `python -m pytest` | 140 pass, 23 skipped |
+| Tests | `python -m pytest` | 141 pass, 23 skipped |
 | Calibrate evaluator | `python experiments/calibrate_evaluator.py` | `data/embedbench/scenarios.json`, `results/evaluator_agreement.json` |
 | E2 | `python experiments/e2_base_paper.py` | `results/e2/` |
 | E1, E3, E5 (+ repeats) | `caffeinate -i python experiments/run_all.py` | `results/runs/*` |
 | Scoring | `python experiments/score_runs.py` | `results/runs/*/summary.json`, `results/runs_summary.csv` |
 | E4–E6, failures | `python experiments/analyze.py` | `results/analysis_test.json`, `results/runs_test.csv` |
-| Tables, figures | `python experiments/make_tables.py && python experiments/make_figures.py` | `results/tables_test.md`, `results/figures/*.pdf` |
+| E4 test adequacy | `python experiments/e4_test_adequacy.py` | `results/e4/test_adequacy.json` |
+| Case studies | `python experiments/case_studies.py` | `results/case_studies.md` |
+| Live demo | `python experiments/demo.py --task 7` | terminal |
+| Tables, figures | `python experiments/make_tables.py && python experiments/make_latex_tables.py && python experiments/make_figures.py` | `results/tables_test.md`, `paper/tables/`, `results/figures/*.pdf` |
 
 Pinned inputs: dataset SHA-256 above; base-paper results at commit `877bae6`
 with per-file hashes in `data/embedbench/scenarios.json`. Figures are 3.5 in
@@ -451,9 +530,9 @@ wide for one IEEE column, colour plus hatching for grayscale printing.
 
 | Task | Owner |
 |---|---|
-| Keep the Mac on until `run_all.py` finishes (about 3 days of quota) | group |
-| Commit final `results/`, fill "Our result" / "Addressed?" in the README gap table | group (or ask the assistant) |
-| Push branch, merge, tag `phase2-final` | group (GitHub login needed) |
+| Keep the Mac on until `run_all.py` finishes the seed-43/44 repeats | group |
+| Commit the repeats and tag `phase2-final` | assistant (done when the repeats finish) |
+| Get written supervisor approval for the scope and model changes | group |
 | Address Phase 1 supervisor feedback | group |
 | Write the paper in your own words (8–10 pages IEEE, 25–30 references with DOIs) | group |
 | Turnitin similarity and AI-writing reports | group |
@@ -462,21 +541,10 @@ wide for one IEEE column, colour plus hatching for grayscale printing.
 
 ---
 
-## Appendix A — Preliminary partial results (do not report)
+## Appendix A — Earlier preliminary values (superseded)
 
-From the first 34 completed test tasks of the full system (seed 42), scored
-with the same evaluator, on 2026-11-11 before the daily quota stopped the
-runs. These change as runs complete.
-
-- Full system passed 28 of the 34 tasks.
-- Gap 1 within the full run: first attempt passed 19 of 34, final 28 of 34
-  (9 fixed by repair, 0 broken; McNemar p = 0.0039).
-- Full vs single-shot on the same tasks: only-full 9, only-single-shot 1
-  (p = 0.0215).
-- Full-run false-green rate 5%, vs 48.9% for single-shot smoke checks.
-- Intention suites: 17 of 34 (50%) accept the golden sketch; on mutants of
-  tasks with valid suites, valid-suite mutation score 59.0% vs hidden tests
-  53.8%; valid suites caught 85.7% of the mutants the hidden tests caught.
+The partial values reported on 2026-11-11 (first 34 tasks) are superseded by
+the complete seed-42 results in §8 and must not be cited.
 
 ## Appendix B — Files
 
@@ -486,5 +554,7 @@ runs. These change as runs complete.
 | Evaluation | `src/simloop/embedbench/dataset.py`, `base_prompt.py`, `plans.py`, `scenario.py`, `scenarios.py`, `calibration.py`, `evaluate.py` |
 | Simulator | `src/simloop/vhil/runtime/`, `sketch.py`, `netlist.py`, `simulator.py`, `sandbox.py` |
 | Experiments | `experiments/*.py` |
-| Results | `results/evaluator_agreement.json`, `results/e2/`, `results/runs/`, `results/figures/` |
+| Results | `results/evaluator_agreement.json`, `results/e2/`, `results/e4/`, `results/runs/`, `results/case_studies.md`, `results/figures/` |
+| Paper kit | `paper/main.tex`, `paper/tables/`, `paper/references.bib` |
+| Requirements and audit | `docs/requirements/` |
 | History | `docs/devlog.md` |

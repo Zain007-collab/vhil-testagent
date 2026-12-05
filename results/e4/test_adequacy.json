@@ -1,0 +1,59 @@
+{
+ "description": "E4 (Gap 2 / seed scope): fault detection of three test-suite sources on seeded and real faults.\n\nSuites per test task:\n  human     - the base paper's tests (authored by its authors for Wokwi), as reconstructed here\n  automated - tests derived mechanically from the dataset's test descriptions (no LLM)\n  agent     - the acceptance tests SimLoop's intention component wrote (full run, seed 42)\nPrograms per task:\n  golden    - the reference sketch (a valid suite must accept it)\n  seeded    - mutants of the golden sketch (5 operators in harness/mutant_generator.py)\n  real      - the base paper's released programs, labelled by the paper's Wokwi verdicts\nMetrics: validity, mutation score on valid suites, and recall/specificity on real\nfaults (a suite \"detects\" a program when it fails it). The human suites were\ncalibrated on these real programs, so their real-fault numbers are in-sample.\n",
+ "summary": {
+  "human": {
+   "tasks_with_suite": 100,
+   "valid_suites": 99,
+   "validity": 0.99,
+   "mutants": 289,
+   "mutation_score": 0.592,
+   "real_faulty": 533,
+   "real_fault_recall": 0.891,
+   "real_correct": 429,
+   "real_specificity": 0.883,
+   "per_operator": {
+    "boundary_shift": 0.242,
+    "constant_change": 0.594,
+    "debounce_removal": 0.87,
+    "delay_removal": 0.629,
+    "pin_swap": 0.87
+   }
+  },
+  "automated": {
+   "tasks_with_suite": 79,
+   "valid_suites": 26,
+   "validity": 0.329,
+   "mutants": 65,
+   "mutation_score": 0.538,
+   "real_faulty": 92,
+   "real_fault_recall": 0.88,
+   "real_correct": 172,
+   "real_specificity": 0.942,
+   "per_operator": {
+    "boundary_shift": 0.231,
+    "constant_change": 0.591,
+    "debounce_removal": 0.5,
+    "delay_removal": 0.579,
+    "pin_swap": 0.857
+   }
+  },
+  "agent": {
+   "tasks_with_suite": 100,
+   "valid_suites": 40,
+   "validity": 0.4,
+   "mutants": 106,
+   "mutation_score": 0.509,
+   "real_faulty": 162,
+   "real_fault_recall": 0.821,
+   "real_correct": 245,
+   "real_specificity": 0.873,
+   "per_operator": {
+    "boundary_shift": 0.08,
+    "constant_change": 0.606,
+    "debounce_removal": 0.833,
+    "delay_removal": 0.5,
+    "pin_swap": 0.929
+   }
+  }
+ }
+}

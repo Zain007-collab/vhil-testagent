@@ -241,6 +241,27 @@
    ]
   }
  },
+ "gap2_mutation_adequacy": {
+  "suites": 100,
+  "suite_accepts_golden": 40,
+  "mutants": 293,
+  "hidden_kills": 175,
+  "suite_kills": 239,
+  "hidden_killed_mutants": 175,
+  "suite_kills_of_hidden_killed": 168,
+  "valid_mutants": 106,
+  "valid_suite_kills": 54,
+  "valid_hidden_kills": 53,
+  "valid_hidden_killed": 53,
+  "valid_suite_kills_of_hidden_killed": 46,
+  "suite_validity": 0.4,
+  "suite_mutation_score": 0.816,
+  "hidden_mutation_score": 0.597,
+  "suite_score_on_behavioural_mutants": 0.96,
+  "valid_suite_mutation_score": 0.509,
+  "valid_hidden_mutation_score": 0.5,
+  "valid_suite_score_on_behavioural_mutants": 0.868
+ },
  "by_component": {
   "7segment": {
    "tasks": 32,
