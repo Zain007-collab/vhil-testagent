@@ -1,0 +1,247 @@
+{
+ "task_id": 63,
+ "status": "done",
+ "config": "full",
+ "final_code": "// Arduino Mega Synchronized Display System Code\n\n// Pin definitions based on connections\nconst int rgbRedPin = 2;\nconst int rgbGreenPin = 3;\nconst int rgbBluePin = 4;\n\n// Shift Register pins for 7-segment display\nconst int srDS = A0;   // Data\nconst int srSTCP = A1; // Latch\nconst int srSHCP = A2; // Clock\n\n// LED Bar Graph pins (A1 to A10 connected to Mega pins 5 to 13 and 44)\nconst int barGraphPins[10] = {5, 6, 7, 8, 9, 10, 11, 12, 13, 44};\n\n// Current counting number (0-9)\nint currentNum = 0;\nunsigned long previousMillis = 0;\nconst long interval = 2000; // 2 seconds interval\n\n// 7-segment display segment patterns (Common Anode: 0 = segment ON, 1 = segment OFF)\n// Q0=A, Q1=B, Q2=C, Q3=D, Q4=E, Q5=F, Q6=G, Q7=DP (using LSBFIRST)\nconst byte digitSegments[10] = {\n  0b11000000, // 0: A,B,C,D,E,F ON\n  0b11111001, // 1: B,C ON\n  0b10100100, // 2: A,B,D,E,G ON\n  0b10110000, // 3: A,B,C,D,G ON\n  0b10011001, // 4: B,C,F,G ON\n  0b10010010, // 5: A,C,D,F,G ON\n  0b10000010, // 6: A,C,D,E,F,G ON\n  0b11111000, // 7: A,B,C ON\n  0b10000000, // 8: A,B,C,D,E,F,G ON\n  0b10010000  // 9: A,B,C,D,F,G ON\n};\n\nvoid updateShiftRegister(byte data) {\n  digitalWrite(srSTCP, LOW);\n  shiftOut(srDS, srSHCP, LSBFIRST, data);\n  digitalWrite(srSTCP, HIGH);\n}\n\nvoid updateRGB(int num) {\n  // Red for 0-3, Green for 4-6, Blue for 7-9\n  if (num >= 0 && num <= 3) {\n    // Red\n    digitalWrite(rgbRedPin, HIGH);\n    digitalWrite(rgbGreenPin, LOW);\n    digitalWrite(rgbBluePin, LOW);\n  } else if (num >= 4 && num <= 6) {\n    // Green\n    digitalWrite(rgbRedPin, LOW);\n    digitalWrite(rgbGreenPin, HIGH);\n    digitalWrite(rgbBluePin, LOW);\n  } else if (num >= 7 && num <= 9) {\n    // Blue\n    digitalWrite(rgbRedPin, LOW);\n    digitalWrite(rgbGreenPin, LOW);\n    digitalWrite(rgbBluePin, HIGH);\n  }\n}\n\nvoid updateBarGraph(int num) {\n  for (int i = 0; i < 10; i++) {\n    if (i < num) {\n      digitalWrite(barGraphPins[i], HIGH);\n    } else {\n      digitalWrite(barGraphPins[i], LOW);\n    }\n  }\n}\n\nvoid setup() {\n  // Initialize RGB pins\n  pinMode(rgbRedPin, OUTPUT);\n  pinMode(rgbGreenPin, OUTPUT);\n  pinMode(rgbBluePin, OUTPUT);\n\n  // Initialize Shift Register pins\n  pinMode(srDS, OUTPUT);\n  pinMode(srSHCP, OUTPUT);\n  pinMode(srSTCP, OUTPUT);\n  digitalWrite(srSTCP, LOW);\n  digitalWrite(srSHCP, LOW);\n\n  // Initialize Bar Graph pins\n  for (int i = 0; i < 10; i++) {\n    pinMode(barGraphPins[i], OUTPUT);\n  }\n\n  // Initial State: 0\n  currentNum = 0;\n  updateShiftRegister(digitSegments[currentNum]);\n  updateRGB(currentNum);\n  updateBarGraph(currentNum);\n  \n  previousMillis = millis();\n}\n\nvoid loop() {\n  unsigned long currentMillis = millis();\n\n  if (currentMillis - previousMillis >= interval) {\n    previousMillis = currentMillis;\n\n    // Increment number and wrap around after 9\n    currentNum++;\n    if (currentNum > 9) {\n      currentNum = 0;\n    }\n\n    // Update all components\n    updateShiftRegister(digitSegments[currentNum]);\n    updateRGB(currentNum);\n    updateBarGraph(currentNum);\n  }\n}\n",
+ "self_verified": false,
+ "attempts": 3,
+ "final_attempt": 3,
+ "llm_calls": 4,
+ "prompt_tokens": 17741,
+ "output_tokens": 12454,
+ "thought_tokens": 0,
+ "llm_latency_s": 50.509,
+ "wall_s": 54.87,
+ "intention_tests": 4,
+ "verifications": 3,
+ "final_compiled": true,
+ "hidden": {
+  "status": "fail",
+  "msg": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": false,
+    "checks": [
+     {
+      "t": 2.3,
+      "expect": {
+       "sevseg1": "1",
+       "rgb1": [
+        1.0,
+        0.0,
+        0.0
+       ],
+       "bargraph1": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "observed": {
+       "t": 2.3,
+       "rgb1": [
+        1.0,
+        0.0,
+        0.0
+       ],
+       "sevseg1": null,
+       "bargraph1": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "passed": false,
+      "failed": [
+       "sevseg1"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": false,
+    "checks": [
+     {
+      "t": 6.3,
+      "expect": {
+       "sevseg1": "3",
+       "rgb1": [
+        1.0,
+        0.0,
+        0.0
+       ],
+       "bargraph1": [
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "observed": {
+       "t": 6.3,
+       "rgb1": [
+        1.0,
+        0.0,
+        0.0
+       ],
+       "sevseg1": null,
+       "bargraph1": [
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "passed": false,
+      "failed": [
+       "sevseg1"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": false,
+    "checks": [
+     {
+      "t": 12.3,
+      "expect": {
+       "sevseg1": "6",
+       "rgb1": [
+        0.0,
+        1.0,
+        0.0
+       ],
+       "bargraph1": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "observed": {
+       "t": 12.3,
+       "rgb1": [
+        0.0,
+        1.0,
+        0.0
+       ],
+       "sevseg1": null,
+       "bargraph1": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "passed": false,
+      "failed": [
+       "sevseg1"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 4,
+    "passed": false,
+    "checks": [
+     {
+      "t": 22.3,
+      "expect": {
+       "sevseg1": "1",
+       "rgb1": [
+        1.0,
+        0.0,
+        0.0
+       ],
+       "bargraph1": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "observed": {
+       "t": 22.3,
+       "rgb1": [
+        1.0,
+        0.0,
+        0.0
+       ],
+       "sevseg1": null,
+       "bargraph1": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "passed": false,
+      "failed": [
+       "sevseg1"
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

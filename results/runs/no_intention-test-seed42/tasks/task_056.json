@@ -1,0 +1,191 @@
+{
+ "task_id": 56,
+ "status": "done",
+ "config": "no_intention",
+ "final_code": "// Pins definition based on Connections\nconst int rgb1_R = 2;\nconst int rgb1_G = 3;\nconst int rgb1_B = 4;\nconst int rgb2_R = 5;\nconst int rgb2_G = 6;\nconst int rgb2_B = 7;\n\nconst int sr_DS   = A0;\nconst int sr_STCP = A1;\nconst int sr_SHCP = A2;\n\n// Color sequence definitions (Common Cathode: HIGH = on, LOW = off)\n// Colors: Red, Green, Blue, Yellow, Cyan, Magenta, White\nstruct Color {\n  uint8_t r, g, b;\n};\n\nColor colorSequence[] = {\n  {HIGH, LOW,  LOW},  // Red\n  {LOW,  HIGH, LOW},  // Green\n  {LOW,  LOW,  HIGH}, // Blue\n  {HIGH, HIGH, LOW},  // Yellow (R+G)\n  {LOW,  HIGH, HIGH}, // Cyan (G+B)\n  {HIGH, LOW,  HIGH}, // Magenta (R+B)\n  {HIGH, HIGH, HIGH}  // White (R+G+B)\n};\nconst int numColors = 7;\nint currentColorIndex = 0;\n\n// 7-Segment encoding (Common Anode: LOW = segment on, HIGH = segment off)\n// Connections mapping: Q0->A, Q1->B, Q2->C, Q3->D, Q4->E, Q5->F, Q6->G, Q7->Unused\n// Bits order for MSBFIRST: Q7 Q6 Q5 Q4 Q3 Q2 Q1 Q0\n// For each segment from A to G, if it is ON, its bit is 0, otherwise 1.\n// A=bit0, B=bit1, C=bit2, D=bit3, E=bit4, F=bit5, G=bit6\nconst uint8_t digitTable[10] = {\n  0b11000000, // 0: A,B,C,D,E,F ON (bits 0-5 LOW, 6-7 HIGH) -> ~0x3F = 0xC0\n  0b11111001, // 1: B,C ON (bits 1,2 LOW) -> ~0x06 = 0xF9\n  0b10100100, // 2: A,B,D,E,G ON -> ~0x5B = 0xA4\n  0b10110000, // 3: A,B,C,D,G ON -> ~0x4F = 0xB0\n  0b10011001, // 4: B,C,F,G ON -> ~0x66 = 0x99\n  0b10010010, // 5: A,C,D,F,G ON -> ~0x6D = 0x92\n  0b10000010, // 6: A,C,D,E,F,G ON -> ~0x7D = 0x82\n  0b11111000, // 7: A,B,C ON -> ~0x07 = 0xF8\n  0b10000000, // 8: A,B,C,D,E,F,G ON -> ~0x7F = 0x80\n  0b10010000  // 9: A,B,C,D,F,G ON -> ~0x6F = 0x90\n};\n\nint currentNumber = 0; // 0 to 99\n\nunsigned long lastUpdateTime = 0;\nconst unsigned long interval = 2000; // 2 seconds\n\nvoid setup() {\n  // Setup RGB LED pins\n  pinMode(rgb1_R, OUTPUT);\n  pinMode(rgb1_G, OUTPUT);\n  pinMode(rgb1_B, OUTPUT);\n  pinMode(rgb2_R, OUTPUT);\n  pinMode(rgb2_G, OUTPUT);\n  pinMode(rgb2_B, OUTPUT);\n\n  // Setup Shift Register pins\n  pinMode(sr_DS, OUTPUT);\n  pinMode(sr_STCP, OUTPUT);\n  pinMode(sr_SHCP, OUTPUT);\n\n  // Initial State: Red color, \"00\" on 7-segment displays\n  setRGBColor(colorSequence[0]);\n  updateDisplays(0, 0);\n  \n  lastUpdateTime = millis();\n}\n\nvoid loop() {\n  unsigned long currentMillis = millis();\n\n  // Check if 2 seconds have passed\n  if (currentMillis - lastUpdateTime >= interval) {\n    lastUpdateTime = currentMillis;\n\n    // Update RGB Color Index\n    currentColorIndex = (currentColorIndex + 1) % numColors;\n    setRGBColor(colorSequence[currentColorIndex]);\n\n    // Update 7-segment Number\n    currentNumber = (currentNumber + 1) % 100;\n    int tens = currentNumber / 10;\n    int units = currentNumber % 10;\n    updateDisplays(tens, units);\n  }\n}\n\nvoid setRGBColor(Color col) {\n  // RGB1\n  digitalWrite(rgb1_R, col.r);\n  digitalWrite(rgb1_G, col.g);\n  digitalWrite(rgb1_B, col.b);\n\n  // RGB2\n  digitalWrite(rgb2_R, col.r);\n  digitalWrite(rgb2_G, col.g);\n  digitalWrite(rgb2_B, col.b);\n}\n\nvoid updateDisplays(int tens, int units) {\n  uint8_t tensByte = digitTable[tens];\n  uint8_t unitsByte = digitTable[units];\n\n  digitalWrite(sr_STCP, LOW);\n  \n  // Since registers are chained (sr1:Q7S -> sr2:DS):\n  // We shift out the data for the LAST register in the chain (sr2 -> units) first,\n  // then the data for the FIRST register (sr1 -> tens).\n  shiftOut(sr_DS, sr_SHCP, MSBFIRST, unitsByte);\n  shiftOut(sr_DS, sr_SHCP, MSBFIRST, tensByte);\n\n  digitalWrite(sr_STCP, HIGH);\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 2207,
+ "output_tokens": 1509,
+ "thought_tokens": 0,
+ "llm_latency_s": 4.02,
+ "wall_s": 5.34,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true,
+ "hidden": {
+  "status": "pass",
+  "msg": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": true,
+    "checks": [
+     {
+      "t": 2.25,
+      "expect": {
+       "rgb1": [
+        0.0,
+        1.0,
+        0.0
+       ],
+       "rgb2": [
+        0.0,
+        1.0,
+        0.0
+       ],
+       "sevseg1": "0",
+       "sevseg2": "1"
+      },
+      "observed": {
+       "t": 2.25,
+       "rgb1": [
+        0.0,
+        1.0,
+        0.0
+       ],
+       "rgb2": [
+        0.0,
+        1.0,
+        0.0
+       ],
+       "sevseg1": "0",
+       "sevseg2": "1"
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": true,
+    "checks": [
+     {
+      "t": 8.4,
+      "expect": {
+       "rgb1": [
+        0.0,
+        1.0,
+        1.0
+       ],
+       "rgb2": [
+        0.0,
+        1.0,
+        1.0
+       ],
+       "sevseg1": "0",
+       "sevseg2": "4"
+      },
+      "observed": {
+       "t": 8.4,
+       "rgb1": [
+        0.0,
+        1.0,
+        1.0
+       ],
+       "rgb2": [
+        0.0,
+        1.0,
+        1.0
+       ],
+       "sevseg1": "0",
+       "sevseg2": "4"
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": true,
+    "checks": [
+     {
+      "t": 18.6,
+      "expect": {
+       "rgb1": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "rgb2": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "sevseg1": "0",
+       "sevseg2": "9"
+      },
+      "observed": {
+       "t": 18.6,
+       "rgb1": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "rgb2": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "sevseg1": "0",
+       "sevseg2": "9"
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 4,
+    "passed": true,
+    "checks": [
+     {
+      "t": 32.8,
+      "expect": {
+       "rgb1": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "rgb2": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "sevseg1": "1",
+       "sevseg2": "6"
+      },
+      "observed": {
+       "t": 32.8,
+       "rgb1": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "rgb2": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "sevseg1": "1",
+       "sevseg2": "6"
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   }
+  ]
+ }
+}

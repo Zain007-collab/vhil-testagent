@@ -1,0 +1,115 @@
+{
+ "task_id": 13,
+ "status": "done",
+ "config": "full",
+ "final_code": "// Pin definitions based on Connections\nconst int ledRedPin = 2;\nconst int ledYellowPin = 3;\nconst int ledGreenPin = 4;\n\n// Shift register pins (74HC595 connected via Mega pins A0, A2, A1)\nconst int srDS = A0;    // Serial data\nconst int srSTCP = A1;  // Latch (Storage Register Clock)\nconst int srSHCP = A2;  // Shift Register Clock\n\n// 7-segment display (common anode, connected via 74HC595 Q0-Q6 to A-G)\n// Common Anode means a segment is lit when its output is LOW.\n// Using MSBFIRST: Q7 -> bit 7, Q6 (G) -> bit 6, Q5 (F) -> bit 5, Q4 (E) -> bit 4, Q3 (D) -> bit 3, Q2 (C) -> bit 2, Q1 (B) -> bit 1, Q0 (A) -> bit 0\n// Common anode: Segment ON = LOW (0), Segment OFF = HIGH (1).\n// Digit '0': segments A, B, C, D, E, F ON; G OFF -> 0b11000000\n// Digit '1': segments B, C ON; others OFF -> 0b11111001\n// Digit '2': segments A, B, D, E, G ON; C, F OFF -> 0b10100100\n// Digit '3': segments A, B, C, D, G ON; E, F OFF -> 0b10110000\n\nconst byte digitPatterns[4] = {\n  0b11000000, // '0'\n  0b11111001, // '1'\n  0b10100100, // '2'\n  0b10110000  // '3'\n};\n\nunsigned long previousMillis = 0;\nconst long interval = 2000; // 2 seconds\n\nvoid setup() {\n  // Initialize LED pins\n  pinMode(ledRedPin, OUTPUT);\n  pinMode(ledYellowPin, OUTPUT);\n  pinMode(ledGreenPin, OUTPUT);\n\n  // Initialize Shift Register pins\n  pinMode(srDS, OUTPUT);\n  pinMode(srSTCP, OUTPUT);\n  pinMode(srSHCP, OUTPUT);\n\n  // Seed random number generator using an unconnected analog pin\n  randomSeed(analogRead(A15));\n\n  // Initialization state: All LEDs OFF, 7-segment shows '0'\n  updateDisplay(0, 0, 0, 0);\n  \n  // Reset timer so the first update happens exactly after 2 seconds from start\n  previousMillis = millis();\n}\n\nvoid loop() {\n  unsigned long currentMillis = millis();\n\n  // Every 2 seconds\n  if (currentMillis - previousMillis >= interval) {\n    previousMillis = currentMillis;\n\n    // Randomly select 0 to 3 LEDs to light up by choosing an exact count from 0 to 3,\n    // and then picking that many unique LEDs randomly to avoid bias.\n    int litCount = random(0, 4); // Generates 0, 1, 2, or 3\n    \n    int redState = 0;\n    int yellowState = 0;\n    int greenState = 0;\n\n    if (litCount == 1) {\n      int chosen = random(0, 3);\n      if (chosen == 0) redState = 1;\n      else if (chosen == 1) yellowState = 1;\n      else greenState = 1;\n    } else if (litCount == 2) {\n      int skipped = random(0, 3);\n      if (skipped != 0) redState = 1;\n      if (skipped != 1) yellowState = 1;\n      if (skipped != 2) greenState = 1;\n    } else if (litCount == 3) {\n      redState = 1;\n      yellowState = 1;\n      greenState = 1;\n    }\n    // if litCount == 0, all remain 0\n\n    // Apply states to LEDs\n    digitalWrite(ledRedPin, redState ? HIGH : LOW);\n    digitalWrite(ledYellowPin, yellowState ? HIGH : LOW);\n    digitalWrite(ledGreenPin, greenState ? HIGH : LOW);\n\n    // Update 7-segment display via shift register\n    writeShiftRegister(digitPatterns[litCount]);\n  }\n}\n\nvoid updateDisplay(int r, int y, int g, int count) {\n  digitalWrite(ledRedPin, r ? HIGH : LOW);\n  digitalWrite(ledYellowPin, y ? HIGH : LOW);\n  digitalWrite(ledGreenPin, g ? HIGH : LOW);\n  writeShiftRegister(digitPatterns[count]);\n}\n\nvoid writeShiftRegister(byte data) {\n  digitalWrite(srSTCP, LOW);\n  shiftOut(srDS, srSHCP, MSBFIRST, data);\n  digitalWrite(srSTCP, HIGH);\n}\n",
+ "self_verified": false,
+ "attempts": 3,
+ "final_attempt": 2,
+ "llm_calls": 4,
+ "prompt_tokens": 9766,
+ "output_tokens": 3950,
+ "thought_tokens": 0,
+ "llm_latency_s": 186.524,
+ "wall_s": 190.51,
+ "intention_tests": 2,
+ "verifications": 3,
+ "final_compiled": true,
+ "hidden": {
+  "status": "fail",
+  "msg": [
+   0,
+   0,
+   0
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": false,
+    "checks": [
+     {
+      "t": 12.25,
+      "expect": {
+       "led_red": "off",
+       "led_yellow": "off",
+       "led_green": "off",
+       "sevseg1": "0"
+      },
+      "observed": {
+       "t": 12.25,
+       "led_red": 1.0,
+       "led_yellow": 1.0,
+       "led_green": 0.0,
+       "sevseg1": "2"
+      },
+      "passed": false,
+      "failed": [
+       "led_red",
+       "led_yellow",
+       "sevseg1"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": false,
+    "checks": [
+     {
+      "t": 12.25,
+      "expect": {
+       "led_red": "off",
+       "led_yellow": "off",
+       "led_green": "off",
+       "sevseg1": "0"
+      },
+      "observed": {
+       "t": 12.25,
+       "led_red": 1.0,
+       "led_yellow": 1.0,
+       "led_green": 0.0,
+       "sevseg1": "2"
+      },
+      "passed": false,
+      "failed": [
+       "led_red",
+       "led_yellow",
+       "sevseg1"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": false,
+    "checks": [
+     {
+      "t": 10.05,
+      "expect": {
+       "led_red": "on",
+       "led_yellow": "on",
+       "led_green": "on",
+       "sevseg1": "3"
+      },
+      "observed": {
+       "t": 10.05,
+       "led_red": 0.0,
+       "led_yellow": 0.0,
+       "led_green": 0.0,
+       "sevseg1": "0"
+      },
+      "passed": false,
+      "failed": [
+       "led_red",
+       "led_yellow",
+       "led_green",
+       "sevseg1"
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

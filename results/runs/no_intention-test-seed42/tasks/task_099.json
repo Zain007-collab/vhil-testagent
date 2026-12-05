@@ -1,0 +1,156 @@
+{
+ "task_id": 99,
+ "status": "done",
+ "config": "no_intention",
+ "final_code": "// Pin definitions based on Connections\nconst int ledPin = 2;          // led1:A connected to mega:2 (PWM capable)\nconst int potPin = A3;         // pot1:SIG connected to mega:A3\n\n// Bar graph anode pins connected to digital pins 3 through 12\nconst int barPins[10] = {3, 4, 5, 6, 7, 8, 9, 10, 11, 12};\n\n// Blinking variables for 0.25 Hz (2 seconds ON, 2 seconds OFF -> 4 seconds total period)\nunsigned long previousMillis = 0;\nconst long interval = 2000;    // 2000 ms = 2 seconds\nbool blinkState = false;\n\nvoid setup() {\n  // Initialize LED pin as output\n  pinMode(ledPin, OUTPUT);\n  digitalWrite(ledPin, LOW);\n\n  // Initialize all bar graph pins as outputs and turn them off\n  for (int i = 0; i < 10; i++) {\n    pinMode(barPins[i], OUTPUT);\n    digitalWrite(barPins[i], LOW);\n  }\n}\n\nvoid loop() {\n  // Read the slide potentiometer value (0 to 1023)\n  int potValue = analogRead(potPin);\n\n  // 1. Bar Graph Activation (10 segments mapped linearly from 0 to 1023)\n  // Each segment roughly corresponds to a 102.3 step range\n  int numSegments = map(potValue, 0, 1023, 0, 10);\n  \n  // Ensure strict bounds for 0-102 -> 0 segments and 921-1023 -> 10 segments\n  if (potValue == 1023) {\n    numSegments = 10;\n  }\n\n  for (int i = 0; i < 10; i++) {\n    if (i < numSegments) {\n      digitalWrite(barPins[i], HIGH);\n    } else {\n      digitalWrite(barPins[i], LOW);\n    }\n  }\n\n  // 2. LED Brightness & Blinking Condition\n  if (potValue == 1023) {\n    // Blinking at 0.25 Hz (2 seconds on, 2 seconds off)\n    unsigned long currentMillis = millis();\n    if (currentMillis - previousMillis >= interval) {\n      previousMillis = currentMillis;\n      blinkState = !blinkState;\n    }\n    \n    // When blinking, use digital write for full ON/OFF states\n    digitalWrite(ledPin, blinkState ? HIGH : LOW);\n  } else {\n    // Reset blink timer state when not at max\n    blinkState = false;\n    \n    // LED Brightness directly proportional to potentiometer value (0 to 1023 -> 0 to 255)\n    int pwmValue = map(potValue, 0, 1023, 0, 255);\n    analogWrite(ledPin, pwmValue);\n  }\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 1622,
+ "output_tokens": 724,
+ "thought_tokens": 0,
+ "llm_latency_s": 2.461,
+ "wall_s": 3.9,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true,
+ "hidden": {
+  "status": "pass",
+  "msg": [
+   1,
+   1,
+   1
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": true,
+    "checks": [
+     {
+      "t": 1.0,
+      "expect": {
+       "led1": "off",
+       "bargraph1": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "observed": {
+       "t": 1.0,
+       "led1": 0.0,
+       "bargraph1": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": true,
+    "checks": [
+     {
+      "t": 2.0,
+      "expect": {
+       "led1": "off",
+       "bargraph1": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "observed": {
+       "t": 2.0,
+       "led1": 0.0,
+       "bargraph1": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": true,
+    "checks": [
+     {
+      "t": 4.0,
+      "expect": {
+       "led1": "off",
+       "bargraph1": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "observed": {
+       "t": 4.0,
+       "led1": 0.0,
+       "bargraph1": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,97 @@
+{
+ "task_id": 124,
+ "status": "done",
+ "config": "no_repair",
+ "final_code": "// Pin definitions based on Connections\nconst int ledPin = 2;       // led1:A\nconst int btn1Pin = 3;      // btn1:1.l (Increment)\nconst int btn2Pin = 4;      // btn2:1.l (Decrement)\n\nconst int srDS = A0;        // sr1:DS\nconst int srSTCP = A1;      // sr1:STCP\nconst int srSHCP = A2;      // sr1:SHCP\n\n// Variables for state tracking\nint currentNumber = 0;\n\n// Debounce variables\nunsigned long lastDebounceTime1 = 0;\nunsigned long lastDebounceTime2 = 0;\nconst unsigned long debounceDelay = 50; // 50 ms debounce\nint lastButtonState1 = HIGH;\nint lastButtonState2 = HIGH;\nint buttonState1 = HIGH;\nint buttonState2 = HIGH;\n\n// 7-segment encoding for Common Anode display via 74HC595\n// Connections: Q0->A, Q1->B, Q2->C, Q3->D, Q4->E, Q5->F, Q6->G\n// For Common Anode, a segment is lit when its pin is LOW (0).\n// Bit mapping: bit0=A, bit1=B, bit2=C, bit3=D, bit4=E, bit5=F, bit6=G, bit7=DP\n// Unlit = 1, Lit = 0.\nconst byte digitSegments[10] = {\n  0b11000000, // 0: A, B, C, D, E, F are ON (0), G and DP are OFF (1) -> ~0x3F = 0xC0\n  0b11111001, // 1: B, C are ON -> ~0x06 = 0xF9\n  0b10100100, // 2: A, B, D, E, G are ON -> ~0x5B = 0xA4\n  0b10110000, // 3: A, B, C, D, G are ON -> ~0x4F = 0xB0\n  0b10011001, // 4: B, C, F, G are ON -> ~0x66 = 0x99\n  0b10010010, // 5: A, C, D, F, G are ON -> ~0x6D = 0x92\n  0b10000010, // 6: A, C, D, E, F, G are ON -> ~0x7D = 0x82\n  0b11111000, // 7: A, B, C are ON -> ~0x07 = 0xF8\n  0b10000000, // 8: All segments A-G are ON -> ~0x7F = 0x80\n  0b10010000  // 9: A, B, C, D, F, G are ON -> ~0x6F = 0x90\n};\n\nvoid updateDisplayAndLED(int num) {\n  // Update shift register for 7-segment display\n  digitalWrite(srSTCP, LOW);\n  shiftOut(srDS, srSHCP, LSBFIRST, digitSegments[num]);\n  digitalWrite(srSTCP, HIGH);\n\n  // Update LED state based on parity (Even = ON, Odd = OFF)\n  if (num % 2 == 0) {\n    digitalWrite(ledPin, HIGH); // Even -> LED On\n  } else {\n    digitalWrite(ledPin, LOW);  // Odd -> LED Off\n  }\n}\n\nvoid setup() {\n  // Initialize pins\n  pinMode(ledPin, OUTPUT);\n  pinMode(btn1Pin, INPUT_PULLUP);\n  pinMode(btn2Pin, INPUT_PULLUP);\n\n  pinMode(srDS, OUTPUT);\n  pinMode(srSTCP, OUTPUT);\n  pinMode(srSHCP, OUTPUT);\n\n  // Initial state: 0, LED off\n  currentNumber = 0;\n  updateDisplayAndLED(currentNumber);\n}\n\nvoid loop() {\n  unsigned long currentTime = millis();\n\n  // --- Button 1 (Increment) Handling ---\n  int reading1 = digitalRead(btn1Pin);\n  if (reading1 != lastButtonState1) {\n    lastDebounceTime1 = currentTime;\n  }\n\n  if ((currentTime - lastDebounceTime1) > debounceDelay) {\n    if (reading1 != buttonState1) {\n      buttonState1 = reading1;\n      // Trigger on falling edge (button pressed with INPUT_PULLUP)\n      if (buttonState1 == LOW) {\n        currentNumber++;\n        if (currentNumber > 9) {\n          currentNumber = 0;\n        }\n        updateDisplayAndLED(currentNumber);\n      }\n    }\n  }\n  lastButtonState1 = reading1;\n\n  // --- Button 2 (Decrement) Handling ---\n  int reading2 = digitalRead(btn2Pin);\n  if (reading2 != lastButtonState2) {\n    lastDebounceTime2 = currentTime;\n  }\n\n  if ((currentTime - lastDebounceTime2) > debounceDelay) {\n    if (reading2 != buttonState2) {\n      buttonState2 = reading2;\n      // Trigger on falling edge (button pressed with INPUT_PULLUP)\n      if (buttonState2 == LOW) {\n        currentNumber--;\n        if (currentNumber < 0) {\n          currentNumber = 9;\n        }\n        updateDisplayAndLED(currentNumber);\n      }\n    }\n  }\n  lastButtonState2 = reading2;\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 2042,
+ "output_tokens": 1366,
+ "thought_tokens": 0,
+ "llm_latency_s": 4.58,
+ "wall_s": 5.8,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true,
+ "hidden": {
+  "status": "fail",
+  "msg": [
+   0,
+   0,
+   0
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": false,
+    "checks": [
+     {
+      "t": 0.5,
+      "expect": {
+       "led1": "on",
+       "sevseg1": "0"
+      },
+      "observed": {
+       "t": 0.5,
+       "led1": 1.0,
+       "sevseg1": null
+      },
+      "passed": false,
+      "failed": [
+       "sevseg1"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": false,
+    "checks": [
+     {
+      "t": 2.259,
+      "expect": {
+       "led1": "on",
+       "sevseg1": "0"
+      },
+      "observed": {
+       "t": 2.259,
+       "led1": 0.0,
+       "sevseg1": null
+      },
+      "passed": false,
+      "failed": [
+       "led1",
+       "sevseg1"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": false,
+    "checks": [
+     {
+      "t": 5.668,
+      "expect": {
+       "led1": "on",
+       "sevseg1": "0"
+      },
+      "observed": {
+       "t": 5.668,
+       "led1": 1.0,
+       "sevseg1": null
+      },
+      "passed": false,
+      "failed": [
+       "sevseg1"
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

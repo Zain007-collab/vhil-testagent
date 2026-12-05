@@ -1,0 +1,215 @@
+{
+ "task_id": 27,
+ "status": "done",
+ "config": "no_intention",
+ "final_code": "#include <Servo.h>\n\n// Define servo objects\nServo servo1;\nServo servo2;\nServo servo3;\n\n// Define pins according to the connection specifications\nconst int servo1Pin = 2;\nconst int servo2Pin = 3;\nconst int servo3Pin = 4;\n\n// LED bar graph anode pins (A1 to A10 connected to mega pins 5 to 13 and 44)\nconst int ledPins[10] = {5, 6, 7, 8, 9, 10, 11, 12, 13, 44};\n\n// State variables\nint currentAngle = 0;       // Initial angle for all servos is 0\u00b0\nint angleStep = 18;         // Increment/decrement step\nbool movingUp = true;       // Direction flag: true for increasing, false for decreasing\n\nunsigned long previousMillis = 0;\nconst long interval = 2000; // 2 seconds interval\n\nvoid setup() {\n  // Attach servos to their respective pins\n  servo1.attach(servo1Pin);\n  servo2.attach(servo2Pin);\n  servo3.attach(servo3Pin);\n\n  // Initialize servos to 0\u00b0 immediately after attach\n  servo1.write(currentAngle);\n  servo2.write(currentAngle);\n  servo3.write(currentAngle);\n\n  // Initialize LED bar graph pins as outputs and set them LOW (off)\n  for (int i = 0; i < 10; i++) {\n    pinMode(ledPins[i], OUTPUT);\n    digitalWrite(ledPins[i], LOW);\n  }\n}\n\nvoid loop() {\n  unsigned long currentMillis = millis();\n\n  // Check if 2 seconds have elapsed\n  if (currentMillis - previousMillis >= interval) {\n    previousMillis = currentMillis;\n\n    // Update angles based on direction\n    if (movingUp) {\n      currentAngle += angleStep;\n      if (currentAngle >= 180) {\n        currentAngle = 180;\n        movingUp = false; // Change direction to down when reaching 180\u00b0\n      }\n    } else {\n      currentAngle -= angleStep;\n      if (currentAngle <= 0) {\n        currentAngle = 0;\n        movingUp = true;  // Change direction to up when reaching 0\u00b0\n      }\n    }\n\n    // Move all servos to the new synchronized angle\n    servo1.write(currentAngle);\n    servo2.write(currentAngle);\n    servo3.write(currentAngle);\n  }\n\n  // Calculate the total angle of all three servos (range: 0 to 540)\n  int totalAngle = currentAngle * 3;\n\n  // Determine how many LEDs should be lit\n  // Total angle (0-540) divided into 10 equal ranges (54 units per LED)\n  int ledsToLit = totalAngle / 54;\n  if (ledsToLit > 10) {\n    ledsToLit = 10;\n  }\n\n  // Update LED bar graph display continuously\n  for (int i = 0; i < 10; i++) {\n    if (i < ledsToLit) {\n      digitalWrite(ledPins[i], HIGH);\n    } else {\n      digitalWrite(ledPins[i], LOW);\n    }\n  }\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 1429,
+ "output_tokens": 785,
+ "thought_tokens": 0,
+ "llm_latency_s": 2.754,
+ "wall_s": 4.09,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true,
+ "hidden": {
+  "status": "pass",
+  "msg": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": true,
+    "checks": [
+     {
+      "t": 0.5,
+      "expect": {
+       "servo1": 0.0,
+       "servo2": 0.0,
+       "servo3": 0.0,
+       "bargraph1": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "observed": {
+       "t": 0.5,
+       "servo1": 0.0,
+       "servo2": 0.0,
+       "servo3": 0.0,
+       "bargraph1": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": true,
+    "checks": [
+     {
+      "t": 3.0,
+      "expect": {
+       "servo1": 17.94,
+       "servo2": 17.94,
+       "servo3": 17.94,
+       "bargraph1": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "observed": {
+       "t": 3.0,
+       "servo1": 17.9,
+       "servo2": 17.9,
+       "servo3": 17.9,
+       "bargraph1": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": true,
+    "checks": [
+     {
+      "t": 7.5,
+      "expect": {
+       "servo1": 53.92,
+       "servo2": 53.92,
+       "servo3": 53.92,
+       "bargraph1": [
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "observed": {
+       "t": 7.5,
+       "servo1": 53.9,
+       "servo2": 53.9,
+       "servo3": 53.9,
+       "bargraph1": [
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 4,
+    "passed": true,
+    "checks": [
+     {
+      "t": 19.8,
+      "expect": {
+       "servo1": 161.96,
+       "servo2": 161.96,
+       "servo3": 161.96,
+       "bargraph1": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0
+       ]
+      },
+      "observed": {
+       "t": 19.8,
+       "servo1": 162.0,
+       "servo2": 162.0,
+       "servo3": 162.0,
+       "bargraph1": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,166 @@
+{
+ "task_id": 84,
+ "status": "done",
+ "config": "no_intention",
+ "final_code": "// Pin definitions based on the provided connections\nconst int PIN_BTN1 = 2;\nconst int PIN_BTN2 = 3;\n\nconst int PIN_RGB_R = 4;\nconst int PIN_RGB_G = 5;\nconst int PIN_RGB_B = 6;\n\nconst int PIN_POT1 = A3;\nconst int PIN_POT2 = A4;\nconst int PIN_POT3 = A5;\n\n// System states\nint currentMode = 1;     // Mode 1, 2, 3, 4\nbool ledOn = false;      // Upon reset, RGB LED should be off\n\n// Debounce variables for btn1\nunsigned long lastDebounceTimeBtn1 = 0;\nint lastButtonStateBtn1 = HIGH;\nint buttonStateBtn1 = HIGH;\n\n// Debounce variables for btn2\nunsigned long lastDebounceTimeBtn2 = 0;\nint lastButtonStateBtn2 = HIGH;\nint buttonStateBtn2 = HIGH;\n\nconst unsigned long debounceDelay = 30; // 30ms debounce time\n\nvoid setup() {\n  // Configure button pins with internal pull-up resistors\n  pinMode(PIN_BTN1, INPUT_PULLUP);\n  pinMode(PIN_BTN2, INPUT_PULLUP);\n\n  // Configure RGB LED PWM pins as outputs\n  pinMode(PIN_RGB_R, OUTPUT);\n  pinMode(PIN_RGB_G, OUTPUT);\n  pinMode(PIN_RGB_B, OUTPUT);\n\n  // Initialize RGB LED to off\n  analogWrite(PIN_RGB_R, 0);\n  analogWrite(PIN_RGB_G, 0);\n  analogWrite(PIN_RGB_B, 0);\n}\n\nvoid loop() {\n  unsigned long currentMillis = millis();\n\n  // --- Handle btn1 (Cycle modes 1 -> 2 -> 3 -> 4 -> 1) ---\n  int readingBtn1 = digitalRead(PIN_BTN1);\n  if (readingBtn1 != lastButtonStateBtn1) {\n    lastDebounceTimeBtn1 = currentMillis;\n  }\n  if ((currentMillis - lastDebounceTimeBtn1) > debounceDelay) {\n    if (readingBtn1 != buttonStateBtn1) {\n      buttonStateBtn1 = readingBtn1;\n      // Button press detected (HIGH to LOW transition)\n      if (buttonStateBtn1 == LOW) {\n        ledOn = true; // Any button interaction turns on/activates the LED output\n        currentMode++;\n        if (currentMode > 4) {\n          currentMode = 1;\n        }\n      }\n    }\n  }\n  lastButtonStateBtn1 = readingBtn1;\n\n  // --- Handle btn2 (Reset LED to off and mode to Mode 1) ---\n  int readingBtn2 = digitalRead(PIN_BTN2);\n  if (readingBtn2 != lastButtonStateBtn2) {\n    lastDebounceTimeBtn2 = currentMillis;\n  }\n  if ((currentMillis - lastDebounceTimeBtn2) > debounceDelay) {\n    if (readingBtn2 != buttonStateBtn2) {\n      buttonStateBtn2 = readingBtn2;\n      // Button press detected (HIGH to LOW transition)\n      if (buttonStateBtn2 == LOW) {\n        ledOn = false;\n        currentMode = 1;\n      }\n    }\n  }\n  lastButtonStateBtn2 = readingBtn2;\n\n  // --- Read Potentiometers ---\n  // analogRead returns 0 to 1023, map to 0 to 255 for PWM\n  int potVal1 = analogRead(PIN_POT1);\n  int potVal2 = analogRead(PIN_POT2);\n  int potVal3 = analogRead(PIN_POT3);\n\n  byte redVal = map(potVal1, 0, 1023, 0, 255);\n  byte greenVal = map(potVal2, 0, 1023, 0, 255);\n  byte blueVal = map(potVal3, 0, 1023, 0, 255);\n\n  // --- Update RGB LED Display ---\n  if (!ledOn) {\n    analogWrite(PIN_RGB_R, 0);\n    analogWrite(PIN_RGB_G, 0);\n    analogWrite(PIN_RGB_B, 0);\n  } else {\n    switch (currentMode) {\n      case 1: // Only the red component is active\n        analogWrite(PIN_RGB_R, redVal);\n        analogWrite(PIN_RGB_G, 0);\n        analogWrite(PIN_RGB_B, 0);\n        break;\n      case 2: // Only the green component is active\n        analogWrite(PIN_RGB_R, 0);\n        analogWrite(PIN_RGB_G, greenVal);\n        analogWrite(PIN_RGB_B, 0);\n        break;\n      case 3: // Only the blue component is active\n        analogWrite(PIN_RGB_R, 0);\n        analogWrite(PIN_RGB_G, 0);\n        analogWrite(PIN_RGB_B, blueVal);\n        break;\n      case 4: // All three components are active\n        analogWrite(PIN_RGB_R, redVal);\n        analogWrite(PIN_RGB_G, greenVal);\n        analogWrite(PIN_RGB_B, blueVal);\n        break;\n    }\n  }\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 1683,
+ "output_tokens": 1266,
+ "thought_tokens": 0,
+ "llm_latency_s": 3.888,
+ "wall_s": 5.39,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true,
+ "hidden": {
+  "status": "fail",
+  "msg": [
+   0,
+   1,
+   1,
+   1,
+   0
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": false,
+    "checks": [
+     {
+      "t": 1.5,
+      "expect": {
+       "rgb1": [
+        1.0,
+        0.0,
+        0.0
+       ]
+      },
+      "observed": {
+       "t": 1.5,
+       "rgb1": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "passed": false,
+      "failed": [
+       "rgb1"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": true,
+    "checks": [
+     {
+      "t": 2.703,
+      "expect": {
+       "rgb1": [
+        0.0,
+        1.0,
+        0.0
+       ]
+      },
+      "observed": {
+       "t": 2.703,
+       "rgb1": [
+        0.0,
+        1.0,
+        0.0
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": true,
+    "checks": [
+     {
+      "t": 4.356,
+      "expect": {
+       "rgb1": [
+        0.0,
+        0.0,
+        1.0
+       ]
+      },
+      "observed": {
+       "t": 4.356,
+       "rgb1": [
+        0.0,
+        0.0,
+        1.0
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 4,
+    "passed": true,
+    "checks": [
+     {
+      "t": 6.009,
+      "expect": {
+       "rgb1": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      },
+      "observed": {
+       "t": 6.009,
+       "rgb1": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 5,
+    "passed": false,
+    "checks": [
+     {
+      "t": 7.762,
+      "expect": {
+       "rgb1": [
+        1.0,
+        0.0,
+        0.0
+       ]
+      },
+      "observed": {
+       "t": 7.762,
+       "rgb1": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "passed": false,
+      "failed": [
+       "rgb1"
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

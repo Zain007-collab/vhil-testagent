@@ -1,0 +1,239 @@
+{
+ "task_id": 62,
+ "status": "done",
+ "config": "no_repair",
+ "final_code": "#include <Arduino.h>\n\n// Pin definitions based on connections\nconst int dsPin = A0;   // sr1:DS\nconst int stcpPin = A1; // sr1:STCP (latch)\nconst int shcpPin = A2; // sr1:SHCP (clock)\n\n// RGB LED 1\nconst int rgb1R = 2;\nconst int rgb1G = 3;\nconst int rgb1B = 4;\n\n// RGB LED 2\nconst int rgb2R = 5;\nconst int rgb2G = 6;\nconst int rgb2B = 7;\n\n// LED Bar Graph pins (A1 to A8 are connected to mega pins 8..13, 44, 45)\nconst int barPins[8] = {8, 9, 10, 11, 12, 13, 44, 45};\n\n// 7-segment digit encoding table for Common Anode.\n// Since segments light up on LOW:\n// Bit mapping: Q0->A, Q1->B, Q2->C, Q3->D, Q4->E, Q5->F, Q6->G, Q7->DP (or unused)\n// Segments for digits (0-9):\n// 0: A,B,C,D,E,F -> Q0,Q1,Q2,Q3,Q4,Q5 = LOW, others = HIGH\nbyte digitToByte(int digit) {\n  switch (digit) {\n    Code:\n    case 0: return ~(0x01 | 0x02 | 0x04 | 0x08 | 0x10 | 0x20); // 0b11000000 in active-low = 0b00111111 inverted? Wait:\n    // Let's explicitly define bit values where 0 means ON and 1 means OFF.\n    // Q0=A, Q1=B, Q2=C, Q3=D, Q4=E, Q5=F, Q6=G\n    // 0 = A,B,C,D,E,F ON -> Q0..Q5 = 0, Q6=1, Q7=1 -> 0b11000000 = 192? \n    // Let's use active-HIGH definition for segments where 1=ON, then invert for shift register.\n    // 0: segments A,B,C,D,E,F -> 0x3F. Inverted: ~0x3F = 0xC0\n    // Let's check bit positions: Q0 is bit 0, Q7 is bit 7.\n    // Q0=A(LSB), Q1=B, Q2=C, Q3=D, Q4=E, Q5=F, Q6=G, Q7=DP\n  }\n  // Let's write standard active-high segment masks (bit 0 = A, bit 1 = B, ..., bit 6 = G):\n  // 0: ABCDEF    -> 0x3F\n  // 1: BC        -> 0x06\n  // 2: ABDEG     -> 0x5B\n  // 3: ABCDG     -> 0x4F\n  // 4: BCFG      -> 0x66\n  // 5: ACDFG     -> 0x6D\n  // 6: ACDEFG    -> 0x7D\n  // 7: ABC       -> 0x07\n  // 8: ABCDEFG   -> 0x7F\n  // 9: ABCDFG    -> 0x6F\n  byte masks[10] = {\n    0x3F, // 0\n    0x06, // 1\n    0x5B, // 2\n    0x4F, // 3\n    0x66, // 4\n    0x6D, // 5\n    0x7D, // 6\n    0x07, // 7\n    0x7F, // 8\n    0x6F  // 9\n  };\n  return ~masks[digit]; // Invert because common anode uses LOW for ON\n}\n\nint currentNumber = 0;\nunsigned long lastUpdateTime = 0;\nconst unsigned long interval = 2000; // 2 seconds\n\nvoid setup() {\n  // Configure shift register control pins\n  pinMode(dsPin, OUTPUT);\n  pinMode(stcpPin, OUTPUT);\n  pinMode(shcpPin, OUTPUT);\n\n  // Configure RGB LED pins\n  pinMode(rgb1R, OUTPUT);\n  pinMode(rgb1G, OUTPUT);\n  pinMode(rgb1B, OUTPUT);\n  pinMode(rgb2R, OUTPUT);\n  pinMode(rgb2G, OUTPUT);\n  pinMode(rgb2B, OUTPUT);\n\n  // Configure Bar Graph pins\n  for (int i = 0; i < 8; i++) {\n    pinMode(barPins[i], OUTPUT);\n  }\n\n  // Initial update\n  updateSystem(currentNumber);\n  lastUpdateTime = millis();\n}\n\nvoid loop() {\n  unsigned long currentTime = millis();\n  if (currentTime - lastUpdateTime >= interval) {\n    lastUpdateTime = currentTime;\n    currentNumber = (currentNumber + 1) % 100;\n    updateSystem(currentNumber);\n  }\n}\n\nvoid updateSystem(int num) {\n  int tens = num / 10;\n  int units = num % 10;\n\n  // 1. Update 7-segment displays via shift registers (sr1 and sr2)\n  // Two 74HC595 are chained: sr1 connects to sevseg1, sr2 connects to sevseg2.\n  // When shifting out two bytes using MSBFIRST:\n  // First byte shifted goes to the second register in chain (sr2 -> sevseg2 -> units)\n  // Second byte shifted goes to the first register in chain (sr1 -> sevseg1 -> tens)\n  digitalWrite(stcpPin, LOW);\n  shiftOut(dsPin, shcpPin, MSBFIRST, digitToByte(units)); // goes to sr2\n  shiftOut(dsPin, shcpPin, MSBFIRST, digitToByte(tens));  // goes to sr1\n  digitalWrite(stcpPin, HIGH);\n\n  // 2. Update LED bar graph (bargraph1)\n  // Tens digit determines number of lit segments (A1 to A10, max 8 connected)\n  int litSegments = tens;\n  if (litSegments > 8) {\n    litSegments = 8;\n  }\n  for (int i = 0; i < 8; i++) {\n    if (i < litSegments) {\n      digitalWrite(barPins[i], HIGH);\n    } else {\n      digitalWrite(barPins[i], LOW);\n    }\n  }\n\n  // 3. Update RGB LEDs (rgb1, rgb2) based on value ranges:\n  // - Red: 0-5\n  // - Green: 6-9\n  // - Blue: 10-99\n  byte rVal = 0, gVal = 0, bVal = 0;\n  if (num >= 0 && num <= 5) {\n    rVal = 255; // Red\n  } else if (num >= 6 && num <= 9) {\n    gVal = 255; // Green\n  } else {\n    bVal = 255; // Blue\n  }\n\n  // Apply to RGB1\n  analogWrite(rgb1R, rVal);\n  analogWrite(rgb1G, gVal);\n  analogWrite(rgb1B, bVal);\n\n  // Apply to RGB2\n  analogWrite(rgb2R, rVal);\n  analogWrite(rgb2G, gVal);\n  analogWrite(rgb2B, bVal);\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 2484,
+ "output_tokens": 1862,
+ "thought_tokens": 0,
+ "llm_latency_s": 5.201,
+ "wall_s": 6.4,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true,
+ "hidden": {
+  "status": "pass",
+  "msg": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": true,
+    "checks": [
+     {
+      "t": 22.25,
+      "expect": {
+       "sevseg1": "1",
+       "sevseg2": "1",
+       "rgb1": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "rgb2": [
+        0.0,
+        0.0,
+        1.0
+       ]
+      },
+      "observed": {
+       "t": 22.25,
+       "rgb1": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "rgb2": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "sevseg1": "1",
+       "sevseg2": "1",
+       "bargraph1": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": true,
+    "checks": [
+     {
+      "t": 8.4,
+      "expect": {
+       "sevseg1": "0",
+       "sevseg2": "4",
+       "rgb1": [
+        1.0,
+        0.0,
+        0.0
+       ],
+       "rgb2": [
+        1.0,
+        0.0,
+        0.0
+       ]
+      },
+      "observed": {
+       "t": 8.4,
+       "rgb1": [
+        1.0,
+        0.0,
+        0.0
+       ],
+       "rgb2": [
+        1.0,
+        0.0,
+        0.0
+       ],
+       "sevseg1": "0",
+       "sevseg2": "4",
+       "bargraph1": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": true,
+    "checks": [
+     {
+      "t": 20.9,
+      "expect": {
+       "sevseg1": "1",
+       "sevseg2": "0",
+       "rgb1": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "rgb2": [
+        0.0,
+        0.0,
+        1.0
+       ]
+      },
+      "observed": {
+       "t": 20.9,
+       "rgb1": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "rgb2": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "sevseg1": "1",
+       "sevseg2": "0",
+       "bargraph1": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 4,
+    "passed": true,
+    "checks": [
+     {
+      "t": 44.25,
+      "expect": {
+       "sevseg1": "2",
+       "sevseg2": "2",
+       "rgb1": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "rgb2": [
+        0.0,
+        0.0,
+        1.0
+       ]
+      },
+      "observed": {
+       "t": 44.25,
+       "rgb1": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "rgb2": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "sevseg1": "2",
+       "sevseg2": "2",
+       "bargraph1": [
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   }
+  ]
+ }
+}

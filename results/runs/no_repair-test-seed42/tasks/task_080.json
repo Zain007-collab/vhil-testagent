@@ -1,0 +1,156 @@
+{
+ "task_id": 80,
+ "status": "done",
+ "config": "no_repair",
+ "final_code": "// Pin definitions based on connections\nconst int btnPin = 2;              // Pushbutton connected to pin 2\nconst int srDataPin = A0;          // 74HC595 DS\nconst int srLatchPin = A1;         // 74HC595 STCP\nconst int srClockPin = A2;         // 74HC595 SHCP\n\n// LED Bar Graph pins (A1 to A10 connected to digital pins 3 to 12)\nconst int barGraphPins[] = {3, 4, 5, 6, 7, 8, 9, 10, 11, 12};\n\n// Current counter value (0-9)\nint currentNum = 0;\n\n// Debounce variables\nunsigned long lastDebounceTime = 0;\nconst unsigned long debounceDelay = 50; \nint lastButtonState = HIGH;\nint buttonState = HIGH;\n\n// 74HC595 / 7-Segment Mapping Analysis:\n// Connections:\n// Q0 -> A (Top)\n// Q1 -> B (Top-right)\n// Q2 -> C (Bottom-right)\n// Q3 -> D (Bottom)\n// Q4 -> E (Bottom-left)\n// Q5 -> F (Top-left)\n// Q6 -> G (Middle)\n// Common Anode display: segments are lit when LOW.\n// Therefore, segment bit = 0 to light up, 1 to turn off.\n//\n// Standard segment bitmask for digits 0-9 (Bit 0=A, 1=B, 2=C, 3=D, 4=E, 5=F, 6=G, 7=DP):\n// 0: A,B,C,D,E,F lit -> 0x3F (binary 00111111) -> inverted for common anode: ~0x3F = 0xC0\n// Let's build the common-anode byte directly (0 = segment ON, 1 = segment OFF):\n// Bit mapping: Q0(A), Q1(B), Q2(C), Q3(D), Q4(E), Q5(F), Q6(G)\nconst byte digitSegments[10] = {\n  0b11000000, // 0: A, B, C, D, E, F ON (Q6 is G, which is OFF)\n  0b11111001, // 1: B, C ON\n  0b10100100, // 2: A, B, D, E, G ON\n  0b10110000, // 3: A, B, C, D, G ON\n  0b10011001, // 4: B, C, F, G ON\n  0b10010010, // 5: A, C, D, F, G ON\n  0b10000010, // 6: A, C, D, E, F, G ON\n  0b11111000, // 7: A, B, C ON\n  0b10000000, // 8: All segments ON\n  0b10010000  // 9: A, B, C, D, F, G ON\n};\n\nvoid setup() {\n  // Initialize button pin with internal pullup resistor\n  pinMode(btnPin, INPUT_PULLUP);\n\n  // Initialize shift register pins\n  pinMode(srDataPin, OUTPUT);\n  pinMode(srLatchPin, OUTPUT);\n  pinMode(srClockPin, OUTPUT);\n\n  // Initialize LED bar graph pins as outputs\n  for (int i = 0; i < 10; i++) {\n    pinMode(barGraphPins[i], OUTPUT);\n  }\n\n  // Initial state display (0 and no LEDs lit)\n  updateDisplay(0);\n}\n\nvoid loop() {\n  // Read the current state of the button\n  int reading = digitalRead(btnPin);\n\n  // Check if the button state has changed (due to pressing or noise)\n  if (reading != lastButtonState) {\n    lastDebounceTime = millis();\n  }\n\n  if ((millis() - lastDebounceTime) > debounceDelay) {\n    // If the button state has changed and stable:\n    if (reading != buttonState) {\n      buttonState = reading;\n\n      // If button is pressed (transition to LOW)\n      if (buttonState == LOW) {\n        currentNum++;\n        if (currentNum > 9) {\n          currentNum = 0;\n        }\n        updateDisplay(currentNum);\n      }\n    }\n  }\n\n  lastButtonState = reading;\n}\n\nvoid updateDisplay(int num) {\n  // 1. Update 7-Segment display via 74HC595\n  digitalWrite(srLatchPin, LOW);\n  shiftOut(srDataPin, srClockPin, MSBFIRST, digitSegments[num]);\n  digitalWrite(srLatchPin, HIGH);\n\n  // 2. Update LED bar graph (num LEDs lit)\n  for (int i = 0; i < 10; i++) {\n    if (i < num) {\n      digitalWrite(barGraphPins[i], HIGH); // Turn on LED i\n    } else {\n      digitalWrite(barGraphPins[i], LOW);  // Turn off LED i\n    }\n  }\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 2287,
+ "output_tokens": 1284,
+ "thought_tokens": 0,
+ "llm_latency_s": 4.567,
+ "wall_s": 5.77,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true,
+ "hidden": {
+  "status": "pass",
+  "msg": [
+   1,
+   1,
+   1
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": true,
+    "checks": [
+     {
+      "t": 0.653,
+      "expect": {
+       "sevseg1": "1",
+       "bargraph1": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "observed": {
+       "t": 0.653,
+       "sevseg1": "1",
+       "bargraph1": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": true,
+    "checks": [
+     {
+      "t": 5.427,
+      "expect": {
+       "sevseg1": "9",
+       "bargraph1": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0
+       ]
+      },
+      "observed": {
+       "t": 5.427,
+       "sevseg1": "9",
+       "bargraph1": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": true,
+    "checks": [
+     {
+      "t": 8.08,
+      "expect": {
+       "sevseg1": "0",
+       "bargraph1": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "observed": {
+       "t": 8.08,
+       "sevseg1": "0",
+       "bargraph1": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   }
+  ]
+ }
+}

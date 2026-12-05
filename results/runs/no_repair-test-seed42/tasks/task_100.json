@@ -1,0 +1,207 @@
+{
+ "task_id": 100,
+ "status": "done",
+ "config": "no_repair",
+ "final_code": "// Pin definitions based on Connections\nconst int led1Pin = 2;   // PWM pin for led1\nconst int led2Pin = 3;   // PWM pin for led2\n\nconst int pot1Pin = A3;  // Analog pin for pot1\nconst int pot2Pin = A4;  // Analog pin for pot2\nconst int pot3Pin = A5;  // Analog pin for pot3\n\n// Bar graph anode pins (A1 to A10) connected to digital pins 4 to 13\nconst int barPins[10] = {4, 5, 6, 7, 8, 9, 10, 11, 12, 13};\n\nvoid setup() {\n  // Initialize individual LED pins as outputs\n  pinMode(led1Pin, OUTPUT);\n  pinMode(led2Pin, OUTPUT);\n\n  // Initialize all bar graph segment pins as outputs\n  for (int i = 0; i < 10; i++) {\n    pinMode(barPins[i], OUTPUT);\n  }\n\n  // Initialization requirement: \n  // Upon powering on or resetting, both individual LEDs and all segments \n  // of the LED bar graph should be off.\n  analogWrite(led1Pin, 0);\n  analogWrite(led2Pin, 0);\n  for (int i = 0; i < 10; i++) {\n    digitalWrite(barPins[i], LOW);\n  }\n}\n\nvoid loop() {\n  // Read potentiometer values (0 to 1023)\n  int valPot1 = analogRead(pot1Pin);\n  int valPot2 = analogRead(pot2Pin);\n  int valPot3 = analogRead(pot3Pin);\n\n  // 1. Map pot1 (0-1023) to LED1 brightness (0-255)\n  int brightness1 = map(valPot1, 0, 1023, 0, 255);\n  analogWrite(led1Pin, brightness1);\n\n  // 2. Map pot2 (0-1023) to LED2 brightness (0-255)\n  int brightness2 = map(valPot2, 0, 1023, 0, 255);\n  analogWrite(led2Pin, brightness2);\n\n  // 3. Map pot3 (0-1023) to number of illuminated segments (0-10)\n  int numSegments = map(valPot3, 0, 1023, 0, 10);\n\n  // Update LED bar graph segments based on pot3\n  for (int i = 0; i < 10; i++) {\n    if (i < numSegments) {\n      digitalWrite(barPins[i], HIGH);\n    } else {\n      digitalWrite(barPins[i], LOW);\n    }\n  }\n\n  // Small delay for stability\n  delay(10);\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 1704,
+ "output_tokens": 688,
+ "thought_tokens": 0,
+ "llm_latency_s": 2.315,
+ "wall_s": 3.72,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true,
+ "hidden": {
+  "status": "pass",
+  "msg": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": true,
+    "checks": [
+     {
+      "t": 1.5,
+      "expect": {
+       "led1": "off",
+       "led2": "off",
+       "bargraph1": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "observed": {
+       "t": 1.5,
+       "led1": 0.0,
+       "led2": 0.0,
+       "bargraph1": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": true,
+    "checks": [
+     {
+      "t": 2.75,
+      "expect": {
+       "led1": "on",
+       "led2": "off",
+       "bargraph1": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "observed": {
+       "t": 2.75,
+       "led1": 1.0,
+       "led2": 0.0,
+       "bargraph1": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": true,
+    "checks": [
+     {
+      "t": 4.25,
+      "expect": {
+       "led1": "on",
+       "led2": "on",
+       "bargraph1": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "observed": {
+       "t": 4.25,
+       "led1": 1.0,
+       "led2": 1.0,
+       "bargraph1": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 4,
+    "passed": true,
+    "checks": [
+     {
+      "t": 5.75,
+      "expect": {
+       "led1": "on",
+       "led2": "on",
+       "bargraph1": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+       ]
+      },
+      "observed": {
+       "t": 5.75,
+       "led1": 1.0,
+       "led2": 1.0,
+       "bargraph1": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   }
+  ]
+ }
+}

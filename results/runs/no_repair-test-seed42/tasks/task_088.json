@@ -1,0 +1,123 @@
+{
+ "task_id": 88,
+ "status": "done",
+ "config": "no_repair",
+ "final_code": "// Pin definitions based on connections\nconst int PIN_BTN1 = 2;   // Increment button\nconst int PIN_BTN2 = 3;   // Decrement button\n\nconst int PIN_RGB_R = 4;\nconst int PIN_RGB_G = 5;\nconst int PIN_RGB_B = 6;\n\nconst int PIN_SR_DS = A0;\nconst int PIN_SR_STCP = A1;\nconst int PIN_SR_SHCP = A2;\n\n// State variables\nint currentNumber = 0;\n\n// Debounce variables\nunsigned long lastDebounceTime1 = 0;\nunsigned long lastDebounceTime2 = 0;\nconst unsigned long debounceDelay = 30; // 30ms debounce time\nint lastButtonState1 = HIGH;\nint lastButtonState2 = HIGH;\nint buttonState1 = HIGH;\nint buttonState2 = HIGH;\n\n// 7-segment segment mapping (Common Anode: segment is lit when LOW)\n// Connections show: Q0->A, Q1->B, Q2->C, Q3->D, Q4->E, Q5->F, Q6->G\n// Bit order with MSBFIRST for byte: Q7 Q6(G) Q5(F) Q4(E) Q3(D) Q2(C) Q1(B) Q0(A)\n// In Common Anode, 0 = segment ON, 1 = segment OFF.\n// Digits (0-9):\nconst byte digitTable[10] = {\n  0b11000000, // 0: A,B,C,D,E,F ON (G,DP OFF) -> inverted: ~(0x3F) = 0xC0\n  0b11111001, // 1: B,C ON -> ~(0x06) = 0xF9\n  0b10100100, // 2: A,B,D,E,G ON -> ~(0x5B) = 0xA4\n  0b10110000, // 3: A,B,C,D,G ON -> ~(0x4F) = 0xB0\n  0b10011001, // 4: B,C,F,G ON -> ~(0x66) = 0x99\n  0b10010010, // 5: A,C,D,F,G ON -> ~(0x6D) = 0x92\n  0b10000010, // 6: A,C,D,E,F,G ON -> ~(0x7D) = 0x82\n  0b11111000, // 7: A,B,C ON -> ~(0x07) = 0xF8\n  0b10000000, // 8: All segments ON -> ~(0x7F) = 0x80\n  0b10010000  // 9: A,B,C,D,F,G ON -> ~(0x6F) = 0x90\n};\n\nvoid updateDisplayAndLED() {\n  // Update RGB LED based on currentNumber\n  if (currentNumber >= 0 && currentNumber <= 33) {\n    // Red\n    analogWrite(PIN_RGB_R, 255);\n    analogWrite(PIN_RGB_G, 0);\n    analogWrite(PIN_RGB_B, 0);\n  } else if (currentNumber >= 34 && currentNumber <= 66) {\n    // Green\n    analogWrite(PIN_RGB_R, 0);\n    analogWrite(PIN_RGB_G, 255);\n    analogWrite(PIN_RGB_B, 0);\n  } else if (currentNumber >= 67 && currentNumber <= 99) {\n    // Blue\n    analogWrite(PIN_RGB_R, 0);\n    analogWrite(PIN_RGB_G, 0);\n    analogWrite(PIN_RGB_B, 255);\n  }\n\n  // Update 7-segment displays via shift registers\n  int tens = currentNumber / 10;\n  int units = currentNumber % 10;\n\n  byte dataTens = digitTable[tens];\n  byte dataUnits = digitTable[units];\n\n  // Shift registers are chained: sr1's Q7S is connected to sr2's DS.\n  // This means data shifted first goes to sr2 (units), and subsequent data goes to sr1 (tens).\n  digitalWrite(PIN_SR_STCP, LOW);\n  shiftOut(PIN_SR_DS, PIN_SR_SHCP, MSBFIRST, dataTens);  // First shifted goes to sr1 (tens)\n  shiftOut(PIN_SR_DS, PIN_SR_SHCP, MSBFIRST, dataUnits); // Second shifted goes to sr2 (units)\n  digitalWrite(PIN_SR_STCP, HIGH);\n}\n\nvoid setup() {\n  // Configure button pins with internal pull-ups\n  pinMode(PIN_BTN1, INPUT_PULLUP);\n  pinMode(PIN_BTN2, INPUT_PULLUP);\n\n  // Configure RGB LED pins\n  pinMode(PIN_RGB_R, OUTPUT);\n  pinMode(PIN_RGB_G, OUTPUT);\n  pinMode(PIN_RGB_B, OUTPUT);\n\n  // Configure Shift Register pins\n  pinMode(PIN_SR_DS, OUTPUT);\n  pinMode(PIN_SR_STCP, OUTPUT);\n  pinMode(PIN_SR_SHCP, OUTPUT);\n\n  // Initial state: \"00\", RGB off\n  currentNumber = 0;\n  updateDisplayAndLED();\n}\n\nvoid loop() {\n  unsigned long currentTime = millis();\n\n  // Read Button 1 (Increment)\n  int reading1 = digitalRead(PIN_BTN1);\n  if (reading1 != lastButtonState1) {\n    lastDebounceTime1 = currentTime;\n  }\n  if ((currentTime - lastDebounceTime1) > debounceDelay) {\n    if (reading1 != buttonState1) {\n      buttonState1 = reading1;\n      if (buttonState1 == LOW) {\n        // Button pressed edge\n        currentNumber++;\n        if (currentNumber > 99) {\n          currentNumber = 0;\n        }\n        updateDisplayAndLED();\n      }\n    }\n  }\n  lastButtonState1 = reading1;\n\n  // Read Button 2 (Decrement)\n  int reading2 = digitalRead(PIN_BTN2);\n  if (reading2 != lastButtonState2) {\n    lastDebounceTime2 = currentTime;\n  }\n  if ((currentTime - lastDebounceTime2) > debounceDelay) {\n    if (reading2 != buttonState2) {\n      buttonState2 = reading2;\n      if (buttonState2 == LOW) {\n        // Button pressed edge\n        currentNumber--;\n        if (currentNumber < 0) {\n          currentNumber = 99;\n        }\n        updateDisplayAndLED();\n      }\n    }\n  }\n  lastButtonState2 = reading2;\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 2464,
+ "output_tokens": 1683,
+ "thought_tokens": 0,
+ "llm_latency_s": 4.26,
+ "wall_s": 5.69,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true,
+ "hidden": {
+  "status": "fail",
+  "msg": [
+   1,
+   1,
+   0
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": true,
+    "checks": [
+     {
+      "t": 1.0,
+      "expect": {
+       "sevseg1": "0",
+       "sevseg2": "0",
+       "rgb1": [
+        1.0,
+        0.0,
+        0.0
+       ]
+      },
+      "observed": {
+       "t": 1.0,
+       "rgb1": [
+        1.0,
+        0.0,
+        0.0
+       ],
+       "sevseg1": "0",
+       "sevseg2": "0"
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": true,
+    "checks": [
+     {
+      "t": 2.153,
+      "expect": {
+       "sevseg1": "9",
+       "sevseg2": "9",
+       "rgb1": [
+        0.0,
+        0.0,
+        1.0
+       ]
+      },
+      "observed": {
+       "t": 2.153,
+       "rgb1": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "sevseg1": "9",
+       "sevseg2": "9"
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": false,
+    "checks": [
+     {
+      "t": 19.008,
+      "expect": {
+       "sevseg1": "3",
+       "sevseg2": "4",
+       "rgb1": [
+        0.0,
+        1.0,
+        0.0
+       ]
+      },
+      "observed": {
+       "t": 19.008,
+       "rgb1": [
+        0.0,
+        1.0,
+        0.0
+       ],
+       "sevseg1": "4",
+       "sevseg2": "3"
+      },
+      "passed": false,
+      "failed": [
+       "sevseg1",
+       "sevseg2"
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

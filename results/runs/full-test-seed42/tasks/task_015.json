@@ -1,0 +1,90 @@
+{
+ "task_id": 15,
+ "status": "done",
+ "config": "full",
+ "final_code": "const int DATA_PIN = A0;   // sr1:DS\nconst int LATCH_PIN = A1;  // sr1:STCP and sr2:STCP\nconst int CLOCK_PIN = A2;  // sr1:SHCP and sr2:SHCP\n\n// Segment bit patterns for common-anode 7-segment display (0 = Segment ON, 1 = Segment OFF)\n// Segments: A(Q0), B(Q1), C(Q2), D(Q3), E(Q4), F(Q5), G(Q6)\nconst byte SEG_MAP[10] = {\n  0xC0, // 0\n  0xF9, // 1\n  0xA4, // 2\n  0xB0, // 3\n  0x99, // 4\n  0x92, // 5\n  0x82, // 6\n  0xF8, // 7\n  0x80, // 8\n  0x90  // 9\n};\n\nconst byte ALL_OFF = 0xFF; // All segments OFF for common anode\n\nunsigned long timerValue = 0;\nunsigned long lastMillis = 0;\n\nvoid setup() {\n  pinMode(DATA_PIN, OUTPUT);\n  pinMode(LATCH_PIN, OUTPUT);\n  pinMode(CLOCK_PIN, OUTPUT);\n\n  // Initialization: \n  // sevseg1 is in the extinguished state (ALL_OFF)\n  // sevseg2 shows \"0\" (SEG_MAP[0])\n  updateDisplays(ALL_OFF, SEG_MAP[0]);\n  \n  lastMillis = millis();\n}\n\nvoid loop() {\n  unsigned long currentMillis = millis();\n  \n  // Every real-world second (1000 ms), increment timer by 6 seconds\n  if (currentMillis - lastMillis >= 1000) {\n    lastMillis += 1000;\n    timerValue += 6;\n    \n    // If timer exceeds 99, only display the last two digits\n    unsigned long displayValue = timerValue % 100;\n\n    int tens = displayValue / 10;\n    int units = displayValue % 10;\n\n    byte byteSevSeg1;\n    byte byteSevSeg2;\n\n    // Rule: sevseg1 is extinguished when the displayed value is less than 10 \n    // (i.e. when the tens digit is 0, since it's the left display)\n    if (displayValue < 10) {\n      byteSevSeg1 = ALL_OFF; // Extinguished\n    } else {\n      byteSevSeg1 = SEG_MAP[tens];\n    }\n    byteSevSeg2 = SEG_MAP[units];\n\n    updateDisplays(byteSevSeg1, byteSevSeg2);\n  }\n}\n\nvoid updateDisplays(byte val1, byte val2) {\n  digitalWrite(LATCH_PIN, LOW);\n  // Since sr1 is connected after sr2 in terms of data flow (sr1:Q7S -> sr2:DS):\n  // Shift out data for the LAST register in the chain (sr2) first, then sr1.\n  shiftOut(DATA_PIN, CLOCK_PIN, MSBFIRST, val2); // Goes to sr2 (sevseg2)\n  shiftOut(DATA_PIN, CLOCK_PIN, MSBFIRST, val1); // Goes to sr1 (sevseg1)\n  digitalWrite(LATCH_PIN, HIGH);\n}\n",
+ "self_verified": false,
+ "attempts": 3,
+ "final_attempt": 3,
+ "llm_calls": 4,
+ "prompt_tokens": 10821,
+ "output_tokens": 4248,
+ "thought_tokens": 0,
+ "llm_latency_s": 61.235,
+ "wall_s": 64.61,
+ "intention_tests": 2,
+ "verifications": 3,
+ "final_compiled": true,
+ "hidden": {
+  "status": "pass",
+  "msg": [
+   1,
+   1,
+   1
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": true,
+    "checks": [
+     {
+      "t": 2.25,
+      "expect": {
+       "sevseg1": "1",
+       "sevseg2": "2"
+      },
+      "observed": {
+       "t": 2.25,
+       "sevseg1": "1",
+       "sevseg2": "2"
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": true,
+    "checks": [
+     {
+      "t": 8.4,
+      "expect": {
+       "sevseg1": "4",
+       "sevseg2": "8"
+      },
+      "observed": {
+       "t": 8.4,
+       "sevseg1": "4",
+       "sevseg2": "8"
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": true,
+    "checks": [
+     {
+      "t": 18.6,
+      "expect": {
+       "sevseg1": "",
+       "sevseg2": "8"
+      },
+      "observed": {
+       "t": 18.6,
+       "sevseg1": "",
+       "sevseg2": "8"
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   }
+  ]
+ }
+}

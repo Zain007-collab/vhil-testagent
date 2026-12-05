@@ -1,0 +1,140 @@
+{
+ "task_id": 79,
+ "status": "done",
+ "config": "full",
+ "final_code": "// Pin definitions based on connections\nconst int btn1Pin = 2; // Increments number\nconst int btn2Pin = 3; // Decrements number\nconst int btn3Pin = 4; // Resets number to 0\n\nconst int dsPin = A0;   // Data pin for 74HC595 (sr1)\nconst int stcpPin = A1; // Latch pin for 74HC595 (sr1 & sr2)\nconst int shcpPin = A2; // Clock pin for 74HC595 (sr1 & sr2)\n\nconst int potPin = A3;  // Slide potentiometer signal pin\n\n// State variables\nint currentNumber = 0;\n\n// Button debounce & state tracking variables\nunsigned long lastBtn1ChangeTime = 0;\nunsigned long lastBtn2ChangeTime = 0;\nunsigned long lastBtn3ChangeTime = 0;\n\nint lastBtn1Reading = HIGH;\nint lastBtn2Reading = HIGH;\nint lastBtn3Reading = HIGH;\n\nint stableBtn1State = HIGH;\nint stableBtn2State = HIGH;\nint stableBtn3State = HIGH;\n\nunsigned long btn1PressStartTime = 0;\nunsigned long btn2PressStartTime = 0;\nunsigned long lastAutoRepeatTime = 0;\n\nbool btn1WasPressed = false;\nbool btn2WasPressed = false;\n\nconst unsigned long debounceDelay = 35; // 35ms debounce\n\n// 7-segment encoding for Common Anode displays.\n// Active LOW, MSBFIRST: Q7=DP, Q6=G, Q5=F, Q4=E, Q3=D, Q2=C, Q1=B, Q0=A\nconst byte digitCode[10] = {\n  0b11000000, // 0\n  0b11111001, // 1\n  0b10100100, // 2\n  0b10110000, // 3\n  0b10011001, // 4\n  0b10010010, // 5\n  0b10000010, // 6\n  0b11111000, // 7\n  0b10000000, // 8\n  0b10010000  // 9\n};\n\nvoid setup() {\n  pinMode(btn1Pin, INPUT_PULLUP);\n  pinMode(btn2Pin, INPUT_PULLUP);\n  pinMode(btn3Pin, INPUT_PULLUP);\n\n  pinMode(dsPin, OUTPUT);\n  pinMode(stcpPin, OUTPUT);\n  pinMode(shcpPin, OUTPUT);\n\n  pinMode(potPin, INPUT);\n\n  updateDisplay(currentNumber);\n}\n\nvoid loop() {\n  unsigned long currentMillis = millis();\n\n  // Read potentiometer to determine repeat speed (0.1s to 1.0s -> 100ms to 1000ms)\n  int potValue = analogRead(potPin);\n  unsigned long interval = map(potValue, 0, 1023, 100, 1000);\n\n  // Read current raw button states\n  int rawBtn1 = digitalRead(btn1Pin);\n  int rawBtn2 = digitalRead(btn2Pin);\n  int rawBtn3 = digitalRead(btn3Pin);\n\n  // --- Button 1 Debounce & Handling ---\n  if (rawBtn1 != lastBtn1Reading) {\n    lastBtn1ChangeTime = currentMillis;\n    lastBtn1Reading = rawBtn1;\n  }\n  if ((currentMillis - lastBtn1ChangeTime) > debounceDelay) {\n    if (rawBtn1 != stableBtn1State) {\n      stableBtn1State = rawBtn1;\n      if (stableBtn1State == LOW) {\n        // Button 1 pressed edge\n        currentNumber++;\n        if (currentNumber > 99) currentNumber = 0;\n        updateDisplay(currentNumber);\n        btn1PressStartTime = currentMillis;\n        lastAutoRepeatTime = currentMillis;\n        btn1WasPressed = true;\n      } else {\n        // Button 1 released\n        btn1WasPressed = false;\n      }\n    }\n  }\n\n  // Handle Button 1 Hold (Auto-increment)\n  if (stableBtn1State == LOW && btn1WasPressed) {\n    // If held for more than 400ms, start repeating based on potentiometer interval\n    if ((currentMillis - btn1PressStartTime) > 400) {\n      if ((currentMillis - lastAutoRepeatTime) >= interval) {\n        currentNumber++;\n        if (currentNumber > 99) currentNumber = 0;\n        updateDisplay(currentNumber);\n        lastAutoRepeatTime = currentMillis;\n      }\n    }\n  }\n\n\n  // --- Button 2 Debounce & Handling ---\n  if (rawBtn2 != lastBtn2Reading) {\n    lastBtn2ChangeTime = currentMillis;\n    lastBtn2Reading = rawBtn2;\n  }\n  if ((currentMillis - lastBtn2ChangeTime) > debounceDelay) {\n    if (rawBtn2 != stableBtn2State) {\n      stableBtn2State = rawBtn2;\n      if (stableBtn2State == LOW) {\n        // Button 2 pressed edge\n        currentNumber--;\n        if (currentNumber < 0) currentNumber = 99;\n        updateDisplay(currentNumber);\n        btn2PressStartTime = currentMillis;\n        lastAutoRepeatTime = currentMillis;\n        btn2WasPressed = true;\n      } else {\n        // Button 2 released\n        btn2WasPressed = false;\n      }\n    }\n  }\n\n  // Handle Button 2 Hold (Auto-decrement)\n  if (stableBtn2State == LOW && btn2WasPressed) {\n    if ((currentMillis - btn2PressStartTime) > 400) {\n      if ((currentMillis - lastAutoRepeatTime) >= interval) {\n        currentNumber--;\n        if (currentNumber < 0) currentNumber = 99;\n        updateDisplay(currentNumber);\n        lastAutoRepeatTime = currentMillis;\n      }\n    }\n  }\n\n\n  // --- Button 3 Debounce & Handling (Reset) ---\n  if (rawBtn3 != lastBtn3Reading) {\n    lastBtn3ChangeTime = currentMillis;\n    lastBtn3Reading = rawBtn3;\n  }\n  if ((currentMillis - lastBtn3ChangeTime) > debounceDelay) {\n    if (rawBtn3 != stableBtn3State) {\n      stableBtn3State = rawBtn3;\n      if (stableBtn3State == LOW) {\n        // Button 3 pressed edge -> Reset to 0\n        currentNumber = 0;\n        updateDisplay(currentNumber);\n      }\n    }\n  }\n}\n\nvoid updateDisplay(int num) {\n  int tens = num / 10;\n  int units = num % 10;\n\n  byte tensByte = digitCode[tens];\n  byte unitsByte = digitCode[units];\n\n  // Since sr1 drives sevseg1 (tens) and chains to sr2 which drives sevseg2 (units):\n  // Shift out the data for the LAST register in the chain (sr2 -> units) first, \n  // then the FIRST register (sr1 -> tens).\n  \n  digitalWrite(stcpPin, LOW);\n  shiftOut(dsPin, shcpPin, MSBFIRST, unitsByte); // goes to sr2 (sevseg2)\n  shiftOut(dsPin, shcpPin, MSBFIRST, tensByte);  // goes to sr1 (sevseg1)\n  digitalWrite(stcpPin, HIGH);                   // Latch data\n}\n",
+ "self_verified": false,
+ "attempts": 3,
+ "final_attempt": 3,
+ "llm_calls": 4,
+ "prompt_tokens": 16226,
+ "output_tokens": 7837,
+ "thought_tokens": 0,
+ "llm_latency_s": 41.333,
+ "wall_s": 45.12,
+ "intention_tests": 4,
+ "verifications": 3,
+ "final_compiled": true,
+ "hidden": {
+  "status": "fail",
+  "msg": [
+   0,
+   0,
+   0,
+   1,
+   1
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": false,
+    "checks": [
+     {
+      "t": 2.553,
+      "expect": {
+       "sevseg1": "2",
+       "sevseg2": "0"
+      },
+      "observed": {
+       "t": 2.553,
+       "sevseg1": "1",
+       "sevseg2": "8"
+      },
+      "passed": false,
+      "failed": [
+       "sevseg1",
+       "sevseg2"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": false,
+    "checks": [
+     {
+      "t": 7.106,
+      "expect": {
+       "sevseg1": "9",
+       "sevseg2": "9"
+      },
+      "observed": {
+       "t": 7.106,
+       "sevseg1": "0",
+       "sevseg2": "0"
+      },
+      "passed": false,
+      "failed": [
+       "sevseg1",
+       "sevseg2"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": false,
+    "checks": [
+     {
+      "t": 11.709,
+      "expect": {
+       "sevseg1": "0",
+       "sevseg2": "2"
+      },
+      "observed": {
+       "t": 11.709,
+       "sevseg1": "0",
+       "sevseg2": "3"
+      },
+      "passed": false,
+      "failed": [
+       "sevseg2"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 4,
+    "passed": true,
+    "checks": [
+     {
+      "t": 17.312,
+      "expect": {
+       "sevseg1": "0",
+       "sevseg2": "0"
+      },
+      "observed": {
+       "t": 17.312,
+       "sevseg1": "0",
+       "sevseg2": "0"
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 5,
+    "passed": true,
+    "checks": [
+     {
+      "t": 21.915,
+      "expect": {
+       "sevseg1": "9",
+       "sevseg2": "7"
+      },
+      "observed": {
+       "t": 21.915,
+       "sevseg1": "9",
+       "sevseg2": "7"
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   }
+  ]
+ }
+}

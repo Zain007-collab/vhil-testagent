@@ -1,0 +1,119 @@
+{
+ "task_id": 121,
+ "status": "done",
+ "config": "no_intention",
+ "final_code": "// Pin definitions based on the provided connections\nconst int led1Pin = 2; // PWM pin\nconst int led2Pin = 3; // PWM pin\nconst int led3Pin = 4; // PWM pin\n\nconst int btn1Pin = 5;\nconst int btn2Pin = 6;\nconst int btn3Pin = 7;\n\nconst int pot1Pin = A3;\nconst int pot2Pin = A4;\nconst int pot3Pin = A5;\n\n// Timing and state variables\nunsigned long lastPressTime1 = 0;\nunsigned long lastPressTime2 = 0;\nunsigned long lastPressTime3 = 0;\nconst unsigned long STABLE_DURATION = 2000; // 2 seconds\n\n// Button debounce variables\nunsigned long lastDebounceTime1 = 0;\nunsigned long lastDebounceTime2 = 0;\nunsigned long lastDebounceTime3 = 0;\nconst unsigned long DEBOUNCE_DELAY = 50; // 50 ms\n\nint lastButtonState1 = HIGH;\nint lastButtonState2 = HIGH;\nint lastButtonState3 = HIGH;\n\nint buttonState1 = HIGH;\nint buttonState2 = HIGH;\nint buttonState3 = HIGH;\n\n// Current brightness values\nint brightness1 = 0;\nint brightness2 = 0;\nint brightness3 = 0;\n\nvoid setup() {\n  // Initialize LED pins as outputs and set them OFF (0)\n  pinMode(led1Pin, OUTPUT);\n  pinMode(led2Pin, OUTPUT);\n  pinMode(led3Pin, OUTPUT);\n  \n  analogWrite(led1Pin, 0);\n  analogWrite(led2Pin, 0);\n  analogWrite(led3Pin, 0);\n\n  // Initialize push buttons with internal pull-up resistors\n  pinMode(btn1Pin, INPUT_PULLUP);\n  pinMode(btn2Pin, INPUT_PULLUP);\n  pinMode(btn3Pin, INPUT_PULLUP);\n}\n\nvoid loop() {\n  unsigned long currentMillis = millis();\n\n  // --- Button 1 Handling ---\n  int reading1 = digitalRead(btn1Pin);\n  if (reading1 != lastButtonState1) {\n    lastDebounceTime1 = currentMillis;\n  }\n  if ((currentMillis - lastDebounceTime1) > DEBOUNCE_DELAY) {\n    if (reading1 != buttonState1) {\n      buttonState1 = reading1;\n      // Trigger on falling edge (HIGH to LOW)\n      if (buttonState1 == LOW) {\n        int potVal = analogRead(pot1Pin);\n        brightness1 = map(potVal, 0, 1023, 0, 255);\n        lastPressTime1 = currentMillis;\n      }\n    }\n  }\n  lastButtonState1 = reading1;\n\n  // --- Button 2 Handling ---\n  int reading2 = digitalRead(btn2Pin);\n  if (reading2 != lastButtonState2) {\n    lastDebounceTime2 = currentMillis;\n  }\n  if ((currentMillis - lastDebounceTime2) > DEBOUNCE_DELAY) {\n    if (reading2 != buttonState2) {\n      buttonState2 = reading2;\n      // Trigger on falling edge (HIGH to LOW)\n      if (buttonState2 == LOW) {\n        int potVal = analogRead(pot2Pin);\n        brightness2 = map(potVal, 0, 1023, 0, 255);\n        lastPressTime2 = currentMillis;\n      }\n    }\n  }\n  lastButtonState2 = reading2;\n\n  // --- Button 3 Handling ---\n  int reading3 = digitalRead(btn3Pin);\n  if (reading3 != lastButtonState3) {\n    lastDebounceTime3 = currentMillis;\n  }\n  if ((currentMillis - lastDebounceTime3) > DEBOUNCE_DELAY) {\n    if (reading3 != buttonState3) {\n      buttonState3 = reading3;\n      // Trigger on falling edge (HIGH to LOW)\n      if (buttonState3 == LOW) {\n        int potVal = analogRead(pot3Pin);\n        brightness3 = map(potVal, 0, 1023, 0, 255);\n        lastPressTime3 = currentMillis;\n      }\n    }\n  }\n  lastButtonState3 = reading3;\n\n  // --- LED 1 Update ---\n  // If within the 2-second stability window after a press, enforce the updated brightness.\n  // Otherwise, maintain the current brightness level.\n  if (currentMillis - lastPressTime1 < STABLE_DURATION) {\n    analogWrite(led1Pin, brightness1);\n  } else {\n    analogWrite(led1Pin, brightness1);\n  }\n\n  // --- LED 2 Update ---\n  if (currentMillis - lastPressTime2 < STABLE_DURATION) {\n    analogWrite(led2Pin, brightness2);\n  } else {\n    analogWrite(led2Pin, brightness2);\n  }\n\n  // --- LED 3 Update ---\n  if (currentMillis - lastPressTime3 < STABLE_DURATION) {\n    analogWrite(led3Pin, brightness3);\n  } else {\n    analogWrite(led3Pin, brightness3);\n  }\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 1718,
+ "output_tokens": 1238,
+ "thought_tokens": 0,
+ "llm_latency_s": 3.321,
+ "wall_s": 4.55,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true,
+ "hidden": {
+  "status": "pass",
+  "msg": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": true,
+    "checks": [
+     {
+      "t": 0.5,
+      "expect": {
+       "led1": "off",
+       "led2": "off",
+       "led3": "off"
+      },
+      "observed": {
+       "t": 0.5,
+       "led1": 0.0,
+       "led2": 0.0,
+       "led3": 0.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": true,
+    "checks": [
+     {
+      "t": 3.153,
+      "expect": {
+       "led1": "on",
+       "led2": "off",
+       "led3": "off"
+      },
+      "observed": {
+       "t": 3.153,
+       "led1": 1.0,
+       "led2": 0.0,
+       "led3": 0.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": true,
+    "checks": [
+     {
+      "t": 5.806,
+      "expect": {
+       "led1": "on",
+       "led2": "on",
+       "led3": "off"
+      },
+      "observed": {
+       "t": 5.806,
+       "led1": 1.0,
+       "led2": 1.0,
+       "led3": 0.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 4,
+    "passed": true,
+    "checks": [
+     {
+      "t": 8.459,
+      "expect": {
+       "led1": "on",
+       "led2": "on",
+       "led3": "on"
+      },
+      "observed": {
+       "t": 8.459,
+       "led1": 1.0,
+       "led2": 1.0,
+       "led3": 1.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   }
+  ]
+ }
+}

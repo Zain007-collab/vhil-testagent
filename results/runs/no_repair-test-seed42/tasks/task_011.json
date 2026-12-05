@@ -1,0 +1,84 @@
+{
+ "task_id": 11,
+ "status": "done",
+ "config": "no_repair",
+ "final_code": "// Pin definitions based on connections\nconst int dataPin = A0;   // mega:A0 to sr1:DS\nconst int latchPin = A1;  // mega:A1 to sr1:STCP\nconst int clockPin = A2;  // mega:A2 to sr1:SHCP\n\n/*\n  Connections mapping:\n  sr1:Q0 -> sevseg1:A\n  sr1:Q1 -> sevseg1:B\n  sr1:Q2 -> sevseg1:C\n  sr1:Q3 -> sevseg1:D\n  sr1:Q4 -> sevseg1:E\n  sr1:Q5 -> sevseg1:F\n  sr1:Q6 -> sevseg1:G\n  sr1:Q7 -> unused / DP\n\n  Common Anode display: segment is lit when its pin is LOW (0), off when HIGH (1).\n  \n  Bit mapping:\n  Bit 7 (MSB): Q7\n  Bit 6: Q6 (G)\n  Bit 5: Q5 (F)\n  Bit 4: Q4 (E)\n  Bit 3: Q3 (D)\n  Bit 2: Q2 (C)\n  Bit 1: Q1 (B)\n  Bit 0 (LSB): Q0 (A)\n\n  Characters to display:\n  - '0': segments A, B, C, D, E, F are lit. (G and DP off).\n         Active segments: Q0, Q1, Q2, Q3, Q4, Q5 -> LOW\n         Inactive: Q6, Q7 -> HIGH\n         Binary: 11000000 -> 0xC0\n\n  - 'A': segments A, B, C, E, F, G are lit. (D and DP off).\n         Active segments: Q0, Q1, Q2, Q4, Q5, Q6 -> LOW\n         Inactive: Q3, Q7 -> HIGH\n         Binary: 10001000 -> 0x88\n\n  - 'P': segments A, B, E, F, G are lit. (C, D and DP off).\n         Active segments: Q0, Q1, Q4, Q5, Q6 -> LOW\n         Inactive: Q2, Q3, Q7 -> HIGH\n         Binary: 10001100 -> 0x8C\n\n  - Off: All segments off -> 0xFF\n*/\n\nconst byte CHAR_OFF = 0xFF;\nconst byte CHAR_0   = 0xC0;\nconst byte CHAR_A   = 0x88;\nconst byte CHAR_P   = 0x8C;\n\nvoid setup() {\n  // Initialize shift register control pins\n  pinMode(dataPin, OUTPUT);\n  pinMode(latchPin, OUTPUT);\n  pinMode(clockPin, OUTPUT);\n\n  // Initialization: Upon powering on or resetting, the 7-segment display should be off.\n  displayByte(CHAR_OFF);\n}\n\nvoid loop() {\n  // First 2 Seconds: Display the character '0'\n  displayByte(CHAR_0);\n  delay(2000);\n\n  // Next 2 Seconds: Display the character 'A'\n  displayByte(CHAR_A);\n  delay(2000);\n\n  // Final 2 Seconds: Display the character 'P'\n  displayByte(CHAR_P);\n  delay(2000);\n}\n\nvoid displayByte(byte b) {\n  digitalWrite(latchPin, LOW);\n  shiftOut(dataPin, clockPin, MSBFIRST, b);\n  digitalWrite(latchPin, HIGH);\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 1413,
+ "output_tokens": 847,
+ "thought_tokens": 0,
+ "llm_latency_s": 2.791,
+ "wall_s": 4.0,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true,
+ "hidden": {
+  "status": "pass",
+  "msg": [
+   1,
+   1,
+   1
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": true,
+    "checks": [
+     {
+      "t": 1.0,
+      "expect": {
+       "sevseg1": "0"
+      },
+      "observed": {
+       "t": 1.0,
+       "sevseg1": "0"
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": true,
+    "checks": [
+     {
+      "t": 3.0,
+      "expect": {
+       "sevseg1": "A"
+      },
+      "observed": {
+       "t": 3.0,
+       "sevseg1": "A"
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": true,
+    "checks": [
+     {
+      "t": 5.0,
+      "expect": {
+       "sevseg1": "P"
+      },
+      "observed": {
+       "t": 5.0,
+       "sevseg1": "P"
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   }
+  ]
+ }
+}

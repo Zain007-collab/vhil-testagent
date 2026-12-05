@@ -1,0 +1,197 @@
+{
+ "task_id": 89,
+ "status": "done",
+ "config": "full",
+ "final_code": "// Pin definitions based on connections\nconst int btn1Pin = 2;\nconst int btn2Pin = 3;\nconst int btn3Pin = 4;\n\n// RGB LED 1 pins\nconst int rgb1R = 5;\nconst int rgb1G = 6;\nconst int rgb1B = 7;\n\n// RGB LED 2 pins\nconst int rgb2R = 8;\nconst int rgb2G = 9;\nconst int rgb2B = 10;\n\n// 74HC595 Shift Register pins\nconst int srDS = A0;   // DS\nconst int srSTCP = A1; // Latch (STCP)\nconst int srSHCP = A2; // Clock (SHCP)\n\n// Debounce variables\nunsigned long lastDebounceTime = 0;\nconst unsigned long debounceDelay = 35; // 35ms debounce time\n\nint lastBtn1State = HIGH;\nint lastBtn2State = HIGH;\nint lastBtn3State = HIGH;\n\nint count = 0;\n\n// 7-segment display encoding for common anode (active LOW)\n// Connections mapping:\n// sr1:Q0 -> sevseg1:A\n// sr1:Q1 -> sevseg1:B\n// sr1:Q2 -> sevseg1:C\n// sr1:Q3 -> sevseg1:D\n// sr1:Q4 -> sevseg1:E\n// sr1:Q5 -> sevseg1:F\n// sr1:Q6 -> sevseg1:G\n// When shiftOut MSBFIRST is used, bit 7 maps to Q7 down to bit 0 mapping to Q0.\n// So bit 0 = Q0 (A), bit 1 = Q1 (B), bit 2 = Q2 (C), bit 3 = Q3 (D), bit 4 = Q4 (E), bit 5 = Q5 (F), bit 6 = Q6 (G).\n// Since common anode segments light up when LOW (0), we invert the bits for each segment.\n// For example, digit 0 (A,B,C,D,E,F on, G off):\n// A=0, B=0, C=0, D=0, E=0, F=0, G=1, DP=1 -> binary 01111111 = 0x7F\nconst byte digitTable[16] = {\n  0b01111111, // 0: A, B, C, D, E, F on (Q0-Q5 LOW)\n  0b00001101, // Let's use direct standard bit patterns or careful mapping:\n  // Let's explicitly define bit for Q6(G), Q5(F), Q4(E), Q3(D), Q2(C), Q1(B), Q0(A):\n  // 0: A,B,C,D,E,F -> Q0,Q1,Q2,Q3,Q4,Q5 LOW, Q6 HIGH -> 0b01111111 (if bit 7 is unused)\n  // Let's verify standard segment active-LOW byte for MSBFIRST where bit 0 is Q0:\n  // Q0=A, Q1=B, Q2=C, Q3=D, Q4=E, Q5=F, Q6=G\n  // 0 = A,B,C,D,E,F active -> bits 0,1,2,3,4,5 = 0, bit 6 = 1 -> 0b01111111\n  // 1 = B,C active -> bits 1,2 = 0, others = 1 -> 0b01111001 (Wait, let's check carefully)\n  // Let's construct each byte where bit i corresponds to Qi:\n  // 0: A,B,C,D,E,F -> ~(0x3F) = 0xC0 (if Q0 is bit 0)\n};\n\n// Let's use a clear function or explicit array where index i is Qi:\n// Bit 0 = Q0 (A)\n// Bit 1 = Q1 (B)\n// Bit 2 = Q2 (C)\n// Bit 3 = Q3 (D)\n// Bit 4 = Q4 (E)\n// Bit 5 = Q5 (F)\n// Bit 6 = Q6 (G)\n// Bit 7 = DP (not used, so 1)\nconst byte SEG_A = (1 << 0);\nconst byte SEG_B = (1 << 1);\nconst byte SEG_C = (1 << 2);\nconst byte SEG_D = (1 << 3);\nconst byte SEG_E = (1 << 4);\nconst byte SEG_F = (1 << 5);\nconst byte SEG_G = (1 << 6);\nconst byte SEG_DP = (1 << 7);\n\nbyte getSegmentCode(int num) {\n  byte mask = 0xFF; // All segments OFF (HIGH)\n  switch (num) {\n    case 0:\n      mask = ~(SEG_A | SEG_B | SEG_C | SEG_D | SEG_E | SEG_F);\n      break;\n    case 1:\n      mask = ~(SEG_B | SEG_C);\n      break;\n    case 2:\n      mask = ~(SEG_A | SEG_B | SEG_D | SEG_E | SEG_G);\n      break;\n    case 3:\n      mask = ~(SEG_A | SEG_B | SEG_C | SEG_D | SEG_G);\n      break;\n    case 4:\n      mask = ~(SEG_B | SEG_C | SEG_F | SEG_G);\n      break;\n    case 5:\n      mask = ~(SEG_A | SEG_C | SEG_D | SEG_F | SEG_G);\n      break;\n    case 6:\n      mask = ~(SEG_A | SEG_C | SEG_D | SEG_E | SEG_F | SEG_G);\n      break;\n    case 7:\n      mask = ~(SEG_A | SEG_B | SEG_C);\n      break;\n    case 8:\n      mask = ~(SEG_A | SEG_B | SEG_C | SEG_D | SEG_E | SEG_F | SEG_G);\n      break;\n    case 9:\n      mask = ~(SEG_A | SEG_B | SEG_C | SEG_D | SEG_F | SEG_G);\n      break;\n    case 10: // A\n      mask = ~(SEG_A | SEG_B | SEG_C | SEG_E | SEG_F | SEG_G);\n      break;\n    case 11: // b\n      mask = ~(SEG_C | SEG_D | SEG_E | SEG_F | SEG_G);\n      break;\n    case 12: // C\n      mask = ~(SEG_A | SEG_D | SEG_E | SEG_F);\n      break;\n    case 13: // d\n      mask = ~(SEG_B | SEG_C | SEG_D | SEG_E | SEG_G);\n      break;\n    case 14: // E\n      mask = ~(SEG_A | SEG_D | SEG_E | SEG_F | SEG_G);\n      break;\n    case 15: // F\n      mask = ~(SEG_A | SEG_E | SEG_F | SEG_G);\n      break;\n  }\n  return mask;\n}\n\nvoid shiftWrite(byte data) {\n  digitalWrite(srSTCP, LOW);\n  shiftOut(srDS, srSHCP, MSBFIRST, data);\n  digitalWrite(srSTCP, HIGH);\n}\n\nvoid updateDisplayAndLEDs() {\n  // 1. Update 7-segment display (show ones digit if count > 9)\n  int displayVal = count;\n  if (count > 9 && count <= 15) {\n    displayVal = count % 10;\n  }\n  shiftWrite(getSegmentCode(displayVal));\n\n  // 2. Update RGB LEDs based on rules:\n  // - count == 0: Both RGB LEDs off (Initial state & reset state)\n  // - 1 to 4 (count < 5): RGB1 = red, RGB2 = blue\n  // - 5 to 9 (5 <= count <= 9): RGB1 = green, RGB2 = yellow\n  // - 10 to 15 (count >= 10): RGB1 = purple, RGB2 = cyan\n  \n  if (count == 0) {\n    // Both RGB LEDs off\n    analogWrite(rgb1R, 0);\n    analogWrite(rgb1G, 0);\n    analogWrite(rgb1B, 0);\n    \n    analogWrite(rgb2R, 0);\n    analogWrite(rgb2G, 0);\n    analogWrite(rgb2B, 0);\n  }\n  else if (count >= 1 && count <= 4) {\n    // RGB1: Red (R=255, G=0, B=0), RGB2: Blue (R=0, G=0, B=255)\n    analogWrite(rgb1R, 255);\n    analogWrite(rgb1G, 0);\n    analogWrite(rgb1B, 0);\n    \n    analogWrite(rgb2R, 0);\n    analogWrite(rgb2G, 0);\n    analogWrite(rgb2B, 255);\n  } \n  else if (count >= 5 && count <= 9) {\n    // RGB1: Green (R=0, G=255, B=0), RGB2: Yellow (R=255, G=255, B=0)\n    analogWrite(rgb1R, 0);\n    analogWrite(rgb1G, 255);\n    analogWrite(rgb1B, 0);\n    \n    analogWrite(rgb2R, 255);\n    analogWrite(rgb2G, 255);\n    analogWrite(rgb2B, 0);\n  } \n  else if (count >= 10 && count <= 15) {\n    // RGB1: Purple (R=255, G=0, B=255), RGB2: Cyan (R=0, G=255, B=255)\n    analogWrite(rgb1R, 255);\n    analogWrite(rgb1G, 0);\n    analogWrite(rgb1B, 255);\n    \n    analogWrite(rgb2R, 0);\n    analogWrite(rgb2G, 255);\n    analogWrite(rgb2B, 255);\n  }\n}\n\nvoid setup() {\n  // Initialize button pins with internal pull-up\n  pinMode(btn1Pin, INPUT_PULLUP);\n  pinMode(btn2Pin, INPUT_PULLUP);\n  pinMode(btn3Pin, INPUT_PULLUP);\n\n  // Initialize RGB LED pins as outputs\n  pinMode(rgb1R, OUTPUT);\n  pinMode(rgb1G, OUTPUT);\n  pinMode(rgb1B, OUTPUT);\n  pinMode(rgb2R, OUTPUT);\n  pinMode(rgb2G, OUTPUT);\n  pinMode(rgb2B, OUTPUT);\n\n  // Initialize Shift Register pins as outputs\n  pinMode(srDS, OUTPUT);\n  pinMode(srSTCP, OUTPUT);\n  pinMode(srSHCP, OUTPUT);\n\n  // Initial state: count = 0, display \"0\", RGB LEDs OFF\n  count = 0;\n  shiftWrite(getSegmentCode(0));\n  \n  analogWrite(rgb1R, 0);\n  analogWrite(rgb1G, 0);\n  analogWrite(rgb1B, 0);\n  \n  analogWrite(rgb2R, 0);\n  analogWrite(rgb2G, 0);\n  analogWrite(rgb2B, 0);\n}\n\nvoid loop() {\n  int btn1State = digitalRead(btn1Pin);\n  int btn2State = digitalRead(btn2Pin);\n  int btn3State = digitalRead(btn3Pin);\n\n  unsigned long currentTime = millis();\n\n  // Check for button press (HIGH to LOW transition) with debouncing\n  bool buttonPressed = false;\n\n  if ((btn1State == LOW && lastBtn1State == HIGH) ||\n      (btn2State == LOW && lastBtn2State == HIGH) ||\n      (btn3State == LOW && lastBtn3State == HIGH)) {\n    \n    if (currentTime - lastDebounceTime > debounceDelay) {\n      lastDebounceTime = currentTime;\n      buttonPressed = true;\n    }\n  }\n\n  lastBtn1State = btn1State;\n  lastBtn2State = btn2State;\n  lastBtn3State = btn3State;\n\n  if (buttonPressed) {\n    count++;\n    if (count > 15) {\n      count = 0;\n    }\n    updateDisplayAndLEDs();\n  }\n}\n",
+ "self_verified": false,
+ "attempts": 3,
+ "final_attempt": 3,
+ "llm_calls": 4,
+ "prompt_tokens": 15830,
+ "output_tokens": 8053,
+ "thought_tokens": 0,
+ "llm_latency_s": 20.044,
+ "wall_s": 24.22,
+ "intention_tests": 5,
+ "verifications": 3,
+ "final_compiled": true,
+ "hidden": {
+  "status": "fail",
+  "msg": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": false,
+    "checks": [
+     {
+      "t": 1.0,
+      "expect": {
+       "rgb1": [
+        1.0,
+        0.0,
+        0.0
+       ],
+       "rgb2": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "sevseg1": "0"
+      },
+      "observed": {
+       "t": 1.0,
+       "rgb1": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "rgb2": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "sevseg1": "0"
+      },
+      "passed": false,
+      "failed": [
+       "rgb1",
+       "rgb2"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": false,
+    "checks": [
+     {
+      "t": 4.168,
+      "expect": {
+       "rgb1": [
+        0.0,
+        1.0,
+        0.0
+       ],
+       "rgb2": [
+        1.0,
+        1.0,
+        0.0
+       ],
+       "sevseg1": "6"
+      },
+      "observed": {
+       "t": 4.168,
+       "rgb1": [
+        1.0,
+        0.0,
+        1.0
+       ],
+       "rgb2": [
+        0.0,
+        1.0,
+        1.0
+       ],
+       "sevseg1": "2"
+      },
+      "passed": false,
+      "failed": [
+       "rgb1",
+       "rgb2",
+       "sevseg1"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": false,
+    "checks": [
+     {
+      "t": 8.336,
+      "expect": {
+       "rgb1": [
+        1.0,
+        0.0,
+        1.0
+       ],
+       "rgb2": [
+        0.0,
+        1.0,
+        1.0
+       ],
+       "sevseg1": "2"
+      },
+      "observed": {
+       "t": 8.336,
+       "rgb1": [
+        0.0,
+        1.0,
+        0.0
+       ],
+       "rgb2": [
+        1.0,
+        1.0,
+        0.0
+       ],
+       "sevseg1": "8"
+      },
+      "passed": false,
+      "failed": [
+       "rgb1",
+       "rgb2",
+       "sevseg1"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 4,
+    "passed": false,
+    "checks": [
+     {
+      "t": 11.898,
+      "expect": {
+       "rgb1": [
+        1.0,
+        0.0,
+        0.0
+       ],
+       "rgb2": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "sevseg1": "0"
+      },
+      "observed": {
+       "t": 11.898,
+       "rgb1": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "rgb2": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "sevseg1": "0"
+      },
+      "passed": false,
+      "failed": [
+       "rgb1",
+       "rgb2"
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

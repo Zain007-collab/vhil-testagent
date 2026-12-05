@@ -1,0 +1,127 @@
+{
+ "task_id": 38,
+ "status": "done",
+ "config": "no_intention",
+ "final_code": "#include <Servo.h>\n\n// Define pins based on connections\nconst int srDataPin = A0;   // mega:A0 -> sr1:DS\nconst int srLatchPin = A1;  // mega:A1 -> sr1:STCP\nconst int srClockPin = A2;  // mega:A2 -> sr1:SHCP\n\nconst int pot1Pin = A3;     // pot1:SIG -> mega:A3\nconst int pot2Pin = A4;     // pot2:SIG -> mega:A4\n\nconst int servo1Pin = 2;    // mega:2 -> servo1:PWM\nconst int servo2Pin = 3;    // mega:3 -> servo2:PWM\n\nServo servo1;\nServo servo2;\n\n// Segment encoding for common anode 7-segment display (inverted logic: LOW = ON)\n// Bits corresponding to Q0..Q6 -> A, B, C, D, E, F, G\n// 0 = A, B, C, D, E, F on -> 0x40 (binary 01000000 for G=1, others 0) -> let's compute byte values:\n// Segments: A(Q0), B(Q1), C(Q2), D(Q3), E(Q4), F(Q5), G(Q6)\n// Active LOW means a 0 turns on the segment.\n// Digit 0: A,B,C,D,E,F ON -> Q0..Q5 LOW, Q6 HIGH -> 0x40 (binary 01000000)\n// Digit 1: B,C ON -> Q1,Q2 LOW, others HIGH -> 0xF9 (binary 11111001)\n// Digit 2: A,B,D,E,G ON -> Q0,Q1,Q3,Q4,Q6 LOW, others HIGH -> 0x24 (binary 00100100)\n// Digit 3: A,B,C,D,G ON -> Q0,Q1,Q2,Q3,Q6 LOW, others HIGH -> 0x30 (binary 00110000)\n// Digit 4: B,C,F,G ON -> Q1,Q2,Q5,Q6 LOW, others HIGH -> 0x19 (binary 00011001)\n// Digit 5: A,C,D,F,G ON -> Q0,Q2,Q3,Q5,Q6 LOW, others HIGH -> 0x12 (binary 00010010)\n// Digit 6: A,C,D,E,F,G ON -> Q0,Q2,Q3,Q4,Q5,Q6 LOW, others HIGH -> 0x02 (binary 00000010)\n// Digit 7: A,B,C ON -> Q0,Q1,Q2 LOW, others HIGH -> 0xF8 (binary 11111000)\n// Digit 8: A,B,C,D,E,F,G ON -> all LOW -> 0x00 (binary 00000000)\n// Digit 9: A,B,C,D,F,G ON -> Q0,Q1,Q2,Q3,Q5,Q6 LOW -> 0x10 (binary 00010000)\n\nconst byte digitTable[10] = {\n  0b01000000, // 0\n  0b11111001, // 1\n  0b00100100, // 2\n  0b00110000, // 3\n  0b00011001, // 4\n  0b00010010, // 5\n  0b00000010, // 6\n  0b11111000, // 7\n  0b00000000, // 8\n  0b00010000  // 9\n};\n\nvoid setup() {\n  // Setup shift register control pins\n  pinMode(srDataPin, OUTPUT);\n  pinMode(srLatchPin, OUTPUT);\n  pinMode(srClockPin, OUTPUT);\n\n  // Setup servos\n  servo1.attach(servo1Pin);\n  servo2.attach(servo2Pin);\n  \n  // Initial positions: 0 degrees\n  servo1.write(0);\n  servo2.write(0);\n\n  // Initial display: \"00\"\n  updateDisplays(0, 0);\n}\n\nvoid loop() {\n  // Read potentiometers (0 to 1023)\n  int pot1Val = analogRead(pot1Pin);\n  int pot2Val = analogRead(pot2Pin);\n\n  // Map potentiometer values to 0 to 99 degrees\n  int angle1 = map(pot1Val, 0, 1023, 0, 99);\n  int angle2 = map(pot2Val, 0, 1023, 0, 99);\n\n  // Update servo positions smoothly\n  servo1.write(angle1);\n  servo2.write(angle2);\n\n  // Update 7-segment displays with servo1's angle\n  int tens = angle1 / 10;\n  int units = angle1 % 10;\n  updateDisplays(tens, units);\n\n  // Small delay for stability\n  delay(50);\n}\n\nvoid updateDisplays(int tens, int units) {\n  byte byte1 = digitTable[tens];\n  byte byte2 = digitTable[units];\n\n  digitalWrite(srLatchPin, LOW);\n  \n  // Since sr1:Q7S is chained to sr2:DS, and MSBFIRST is used,\n  // we shift out the bits for the LAST register in the chain (sr2) first, \n  // then the bits for the FIRST register (sr1).\n  shiftOut(srDataPin, srClockPin, MSBFIRST, byte2);\n  shiftOut(srDataPin, srClockPin, MSBFIRST, byte1);\n  \n  digitalWrite(srLatchPin, HIGH);\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 2362,
+ "output_tokens": 1480,
+ "thought_tokens": 0,
+ "llm_latency_s": 4.57,
+ "wall_s": 5.8,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true,
+ "hidden": {
+  "status": "pass",
+  "msg": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": true,
+    "checks": [
+     {
+      "t": 0.5,
+      "expect": {
+       "sevseg1": "0",
+       "sevseg2": "0",
+       "servo1": 0.0,
+       "servo2": 0.0
+      },
+      "observed": {
+       "t": 0.5,
+       "sevseg1": "0",
+       "sevseg2": "0",
+       "servo1": 0.0,
+       "servo2": 0.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": true,
+    "checks": [
+     {
+      "t": 1.5,
+      "expect": {
+       "sevseg1": "0",
+       "sevseg2": "0",
+       "servo1": 0.0,
+       "servo2": 0.0
+      },
+      "observed": {
+       "t": 1.5,
+       "sevseg1": "0",
+       "sevseg2": "0",
+       "servo1": 0.0,
+       "servo2": 0.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": true,
+    "checks": [
+     {
+      "t": 3.0,
+      "expect": {
+       "sevseg1": "0",
+       "sevseg2": "0",
+       "servo1": 0.0,
+       "servo2": 0.0
+      },
+      "observed": {
+       "t": 3.0,
+       "sevseg1": "0",
+       "sevseg2": "0",
+       "servo1": 0.0,
+       "servo2": 0.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 4,
+    "passed": true,
+    "checks": [
+     {
+      "t": 4.5,
+      "expect": {
+       "sevseg1": "0",
+       "sevseg2": "0",
+       "servo1": 0.0,
+       "servo2": 0.0
+      },
+      "observed": {
+       "t": 4.5,
+       "sevseg1": "0",
+       "sevseg2": "0",
+       "servo1": 0.0,
+       "servo2": 0.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   }
+  ]
+ }
+}

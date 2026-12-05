@@ -1,0 +1,191 @@
+{
+ "task_id": 89,
+ "status": "done",
+ "config": "no_repair",
+ "final_code": "// Pin definitions based on connections\nconst int btn1Pin = 2;\nconst int btn2Pin = 3;\nconst int btn3Pin = 4;\n\n// RGB 1 Pins (Common Cathode: HIGH = On, LOW = Off)\nconst int rgb1R = 5;\nconst int rgb1G = 6;\nconst int rgb1B = 7;\n\n// RGB 2 Pins\nconst int rgb2R = 8;\nconst int rgb2G = 9;\nconst int rgb2B = 10;\n\n// 74HC595 Shift Register Pins\nconst int srDS = A0;\nconst int srSTCP = A1; // Latch\nconst int srSHCP = A2; // Clock\n\n// Button state and debounce variables\nint lastBtn1State = HIGH;\nint lastBtn2State = HIGH;\nint lastBtn3State = HIGH;\n\nunsigned long lastDebounceTime1 = 0;\nunsigned long lastDebounceTime2 = 0;\nunsigned long lastDebounceTime3 = 0;\nconst unsigned long debounceDelay = 30; // 30ms debounce time\n\nint count = 0;\n\n// 7-segment display encoding for common anode (active LOW)\n// Mapping from Q0 to Q6:\n// Q0 -> A, Q1 -> B, Q2 -> C, Q3 -> D, Q4 -> E, Q5 -> F, Q6 -> G\n// Bit order in byte for shiftOut (MSBFIRST): [7:DP, 6:G, 5:F, 4:E, 3:D, 2:C, 1:B, 0:A]\n// A segment lit = LOW (0), unlit = HIGH (1).\n// Therefore, segment byte is the inverse of the bitmask for segments (ABCDEF...)\n// 0: ABCDEF (segments A, B, C, D, E, F on) -> Bits 0-5 LOW -> byte: 0b11000000 (with DP=1) -> 0xC0\nbyte getSegmentByte(int num) {\n  // Digit representations: A, B, C, D, E, F, G\n  // Bit active = 0, inactive = 1\n  switch (num) {\n    //           DP G  F  E  D  C  B  A\n    case 0:  return 0b11000000; // 0: A,B,C,D,E,F\n    case 1:  return 0b11111001; // 1: B,C\n    case 2:  return 0b10100100; // 2: A,B,D,E,G\n    case 3:  return 0b10110000; // 3: A,B,C,D,G\n    case 4:  return 0b10011001; // 4: B,C,F,G\n    case 5:  return 0b10010010; // 5: A,C,D,F,G\n    case 6:  return 0b10000010; // 6: A,C,D,E,F,G\n    case 7:  return 0b11111000; // 7: A,B,C\n    case 8:  return 0b10000000; // 8: A,B,C,D,E,F,G\n    case 9:  return 0b10010000; // 9: A,B,C,D,F,G\n    case 10: return 0b10001000; // A: A,B,C,E,F,G\n    case 11: return 0b10000011; // b: C,D,E,F,G\n    case 12: return 0b11000110; // C: A,D,E,F\n    case 13: return 0b10100001; // d: B,C,D,E,G\n    case 14: return 0b10000110; // E: A,D,E,F,G\n    case 15: return 0b10001110; // F: A,E,F,G\n    default: return 0b11000000;\n  }\n}\n\nvoid updateDisplay(int val) {\n  byte segValue = getSegmentByte(val);\n  digitalWrite(srSTCP, LOW);\n  shiftOut(srDS, srSHCP, MSBFIRST, segValue);\n  digitalWrite(srSTCP, HIGH);\n}\n\nvoid updateLEDs(int val) {\n  // Reset all RGB channels to LOW\n  int r1 = LOW, g1 = LOW, b1 = LOW;\n  int r2 = LOW, g2 = LOW, b2 = LOW;\n\n  if (val < 5) {\n    // RGB1: Red, RGB2: Blue\n    r1 = HIGH;\n    b2 = HIGH;\n  } else if (val >= 5 && val <= 9) {\n    // RGB1: Green, RGB2: Yellow (Red + Green)\n    g1 = HIGH;\n    r2 = HIGH;\n    g2 = HIGH;\n  } else if (val >= 10 && val <= 15) {\n    // RGB1: Purple (Red + Blue), RGB2: Cyan (Green + Blue)\n    r1 = HIGH;\n    b1 = HIGH;\n    g2 = HIGH;\n    b2 = HIGH;\n  }\n\n  digitalWrite(rgb1R, r1);\n  digitalWrite(rgb1G, g1);\n  digitalWrite(rgb1B, b1);\n\n  digitalWrite(rgb2R, r2);\n  digitalWrite(rgb2G, g2);\n  digitalWrite(rgb2B, b2);\n}\n\nvoid setup() {\n  // Initialize button pins with internal pullups\n  pinMode(btn1Pin, INPUT_PULLUP);\n  pinMode(btn2Pin, INPUT_PULLUP);\n  pinMode(btn3Pin, INPUT_PULLUP);\n\n  // Initialize RGB LED pins as outputs\n  pinMode(rgb1R, OUTPUT);\n  pinMode(rgb1G, OUTPUT);\n  pinMode(rgb1B, OUTPUT);\n  pinMode(rgb2R, OUTPUT);\n  pinMode(rgb2G, OUTPUT);\n  pinMode(rgb2B, OUTPUT);\n\n  // Initialize Shift Register pins as outputs\n  pinMode(srDS, OUTPUT);\n  pinMode(srSTCP, OUTPUT);\n  pinMode(srSHCP, OUTPUT);\n\n  // Initial state: count = 0, display '0', LEDs off\n  count = 0;\n  updateDisplay(count);\n  updateLEDs(count);\n}\n\nvoid loop() {\n  unsigned long currentTime = millis();\n\n  // Read button 1\n  int reading1 = digitalRead(btn1Pin);\n  if (reading1 != lastBtn1State) {\n    lastDebounceTime1 = currentTime;\n  }\n  if ((currentTime - lastDebounceTime1) > debounceDelay) {\n    if (reading1 == LOW && lastBtn1State == HIGH) {\n      // Button 1 pressed edge\n      count++;\n      if (count > 15) {\n        count = 0;\n      }\n      updateDisplay(count);\n      updateLEDs(count);\n    }\n  }\n  lastBtn1State = reading1;\n\n  // Read button 2\n  int reading2 = digitalRead(btn2Pin);\n  if (reading2 != lastBtn2State) {\n    lastDebounceTime2 = currentTime;\n  }\n  if ((currentTime - lastDebounceTime2) > debounceDelay) {\n    if (reading2 == LOW && lastBtn2State == HIGH) {\n      // Button 2 pressed edge\n      count++;\n      if (count > 15) {\n        count = 0;\n      }\n      updateDisplay(count);\n      updateLEDs(count);\n    }\n  }\n  lastBtn2State = reading2;\n\n  // Read button 3\n  int reading3 = digitalRead(btn3Pin);\n  if (reading3 != lastBtn3State) {\n    lastDebounceTime3 = currentTime;\n  }\n  if ((currentTime - lastDebounceTime3) > debounceDelay) {\n    if (reading3 == LOW && lastBtn3State == HIGH) {\n      // Button 3 pressed edge\n      count++;\n      if (count > 15) {\n        count = 0;\n      }\n      updateDisplay(count);\n      updateLEDs(count);\n    }\n  }\n  lastBtn3State = reading3;\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 2387,
+ "output_tokens": 2099,
+ "thought_tokens": 0,
+ "llm_latency_s": 5.584,
+ "wall_s": 6.81,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true,
+ "hidden": {
+  "status": "fail",
+  "msg": [
+   1,
+   0,
+   0,
+   1
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": true,
+    "checks": [
+     {
+      "t": 1.0,
+      "expect": {
+       "rgb1": [
+        1.0,
+        0.0,
+        0.0
+       ],
+       "rgb2": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "sevseg1": "0"
+      },
+      "observed": {
+       "t": 1.0,
+       "rgb1": [
+        1.0,
+        0.0,
+        0.0
+       ],
+       "rgb2": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "sevseg1": "0"
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": false,
+    "checks": [
+     {
+      "t": 4.168,
+      "expect": {
+       "rgb1": [
+        0.0,
+        1.0,
+        0.0
+       ],
+       "rgb2": [
+        1.0,
+        1.0,
+        0.0
+       ],
+       "sevseg1": "6"
+      },
+      "observed": {
+       "t": 4.168,
+       "rgb1": [
+        1.0,
+        0.0,
+        0.0
+       ],
+       "rgb2": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "sevseg1": "0"
+      },
+      "passed": false,
+      "failed": [
+       "rgb1",
+       "rgb2",
+       "sevseg1"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": false,
+    "checks": [
+     {
+      "t": 8.336,
+      "expect": {
+       "rgb1": [
+        1.0,
+        0.0,
+        1.0
+       ],
+       "rgb2": [
+        0.0,
+        1.0,
+        1.0
+       ],
+       "sevseg1": "2"
+      },
+      "observed": {
+       "t": 8.336,
+       "rgb1": [
+        1.0,
+        0.0,
+        0.0
+       ],
+       "rgb2": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "sevseg1": "0"
+      },
+      "passed": false,
+      "failed": [
+       "rgb1",
+       "rgb2",
+       "sevseg1"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 4,
+    "passed": true,
+    "checks": [
+     {
+      "t": 11.898,
+      "expect": {
+       "rgb1": [
+        1.0,
+        0.0,
+        0.0
+       ],
+       "rgb2": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "sevseg1": "0"
+      },
+      "observed": {
+       "t": 11.898,
+       "rgb1": [
+        1.0,
+        0.0,
+        0.0
+       ],
+       "rgb2": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "sevseg1": "0"
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   }
+  ]
+ }
+}

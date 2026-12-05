@@ -1,0 +1,95 @@
+{
+ "task_id": 67,
+ "status": "done",
+ "config": "full",
+ "final_code": "#include <Servo.h>\n\n// Define pins based on connections\nconst int btnPin = 2;\nconst int servo1Pin = 3;\nconst int servo2Pin = 4;\n\n// Create Servo objects\nServo servo1;\nServo servo2;\n\n// State variables\nbool servoState = false; // false: servo1 = 0\u00b0, servo2 = 0\u00b0; true: servo1 = 180\u00b0, servo2 = 180\u00b0\n\n// Debounce variables\nint lastButtonState = HIGH;\nunsigned long lastDebounceTime = 0;\nconst unsigned long debounceDelay = 50; // 50ms debounce time\n\nvoid setup() {\n  // Configure button pin with internal pull-up resistor\n  pinMode(btnPin, INPUT_PULLUP);\n\n  // Attach servos and initialize positions immediately to 0\u00b0 and 0\u00b0\n  servo1.attach(servo1Pin);\n  servo2.attach(servo2Pin);\n\n  // Initialization: Upon powering on or resetting, both servos set to 0\u00b0\n  servo1.write(0);\n  servo2.write(0);\n  servoState = false;\n}\n\nvoid loop() {\n  // Read the current state of the button\n  int reading = digitalRead(btnPin);\n\n  // Check if the button state has changed (due to pressing or noise)\n  if (reading != lastButtonState) {\n    lastDebounceTime = millis();\n  }\n\n  // If enough time has passed, consider the signal stable\n  if ((millis() - lastDebounceTime) > debounceDelay) {\n    // Detect falling edge (HIGH to LOW) since INPUT_PULLUP is used\n    static int stableButtonState = HIGH;\n    if (reading != stableButtonState) {\n      stableButtonState = reading;\n\n      // If button is pressed (transition to LOW)\n      if (stableButtonState == LOW) {\n        // Toggle the state\n        servoState = !servoState;\n\n        // Update servo positions alternately between 0\u00b0 and 180\u00b0\n        if (servoState) {\n          servo1.write(180);\n          servo2.write(0);\n        } else {\n          servo1.write(0);\n          servo2.write(180);\n        }\n      }\n    }\n  }\n\n  // Save the reading for the next loop iteration\n  lastButtonState = reading;\n}\n",
+ "self_verified": true,
+ "attempts": 2,
+ "final_attempt": 2,
+ "llm_calls": 3,
+ "prompt_tokens": 4653,
+ "output_tokens": 1440,
+ "thought_tokens": 0,
+ "llm_latency_s": 5.946,
+ "wall_s": 8.91,
+ "intention_tests": 3,
+ "verifications": 2,
+ "final_compiled": true,
+ "hidden": {
+  "status": "fail",
+  "msg": [
+   0,
+   0,
+   1
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": false,
+    "checks": [
+     {
+      "t": 0.5,
+      "expect": {
+       "servo1": 0.0,
+       "servo2": 180.0
+      },
+      "observed": {
+       "t": 0.5,
+       "servo1": 0.0,
+       "servo2": 0.0
+      },
+      "passed": false,
+      "failed": [
+       "servo2"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": false,
+    "checks": [
+     {
+      "t": 1.653,
+      "expect": {
+       "servo1": 0.0,
+       "servo2": 180.0
+      },
+      "observed": {
+       "t": 1.653,
+       "servo1": 180.0,
+       "servo2": 0.0
+      },
+      "passed": false,
+      "failed": [
+       "servo1",
+       "servo2"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": true,
+    "checks": [
+     {
+      "t": 3.806,
+      "expect": {
+       "servo1": 0.0,
+       "servo2": 180.0
+      },
+      "observed": {
+       "t": 3.806,
+       "servo1": 0.0,
+       "servo2": 180.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   }
+  ]
+ }
+}

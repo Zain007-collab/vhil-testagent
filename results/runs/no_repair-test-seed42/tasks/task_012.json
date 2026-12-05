@@ -1,0 +1,103 @@
+{
+ "task_id": 12,
+ "status": "done",
+ "config": "no_repair",
+ "final_code": "const int dataPin = A0;   // DS\nconst int latchPin = A1;  // STCP\nconst int clockPin = A2;  // SHCP\nconst int btnPin = 2;     // btn1\n\nint counter = 0;\nbool lastBtnState = HIGH;\nunsigned long lastDebounceTime = 0;\nconst unsigned long debounceDelay = 30; // 30ms debounce\n\n// Segment patterns for Common Anode 7-segment display (0 = Segment ON, 1 = Segment OFF)\n// Bit order for MSBFIRST: [DP, G, F, E, D, C, B, A]\nconst byte DIGITS[10] = {\n  0b11000000, // 0: A,B,C,D,E,F\n  0b11111001, // 1: B,C\n  0b10100100, // 2: A,B,G,E,D\n  0b10110000, // 3: A,B,C,D,G\n  0b10011001, // 4: B,C,F,G\n  0b10010010, // 5: A,C,D,F,G\n  0b10000010, // 6: A,C,D,E,F,G\n  0b11111000, // 7: A,B,C\n  0b10000000, // 8: A,B,C,D,E,F,G\n  0b10010000  // 9: A,B,C,D,F,G\n};\n\nvoid displayDigit(int num) {\n  digitalWrite(latchPin, LOW);\n  shiftOut(dataPin, clockPin, MSBFIRST, DIGITS[num]);\n  digitalWrite(latchPin, HIGH);\n}\n\nvoid setup() {\n  pinMode(dataPin, OUTPUT);\n  pinMode(latchPin, OUTPUT);\n  pinMode(clockPin, OUTPUT);\n  pinMode(btnPin, INPUT_PULLUP);\n\n  // Initialization: Display 0 upon power-on/reset\n  counter = 0;\n  displayDigit(counter);\n}\n\nvoid loop() {\n  int reading = digitalRead(btnPin);\n\n  // Check if the button state has changed (with simple debounce using millis)\n  if (reading != lastBtnState) {\n    lastDebounceTime = millis();\n  }\n\n  if ((millis() - lastDebounceTime) > debounceDelay) {\n    // If the button state has changed and it is now LOW (pressed)\n    static bool buttonWasPressed = false;\n    if (reading == LOW && !buttonWasPressed) {\n      buttonWasPressed = true;\n      \n      // Increment counter by 3, wrap around after reaching 9 (i.e., 0, 3, 6, 9 -> 0)\n      counter += 3;\n      if (counter > 9) {\n        counter = 0;\n      }\n      displayDigit(counter);\n    } else if (reading == HIGH) {\n      buttonWasPressed = false;\n    }\n  }\n\n  lastBtnState = reading;\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 1767,
+ "output_tokens": 1791,
+ "thought_tokens": 0,
+ "llm_latency_s": 5.075,
+ "wall_s": 6.63,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true,
+ "hidden": {
+  "status": "pass",
+  "msg": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": true,
+    "checks": [
+     {
+      "t": 0.653,
+      "expect": {
+       "sevseg1": "3"
+      },
+      "observed": {
+       "t": 0.653,
+       "sevseg1": "3"
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": true,
+    "checks": [
+     {
+      "t": 3.306,
+      "expect": {
+       "sevseg1": "6"
+      },
+      "observed": {
+       "t": 3.306,
+       "sevseg1": "6"
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": true,
+    "checks": [
+     {
+      "t": 5.959,
+      "expect": {
+       "sevseg1": "9"
+      },
+      "observed": {
+       "t": 5.959,
+       "sevseg1": "9"
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 4,
+    "passed": true,
+    "checks": [
+     {
+      "t": 14.369,
+      "expect": {
+       "sevseg1": "9"
+      },
+      "observed": {
+       "t": 14.369,
+       "sevseg1": "9"
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   }
+  ]
+ }
+}

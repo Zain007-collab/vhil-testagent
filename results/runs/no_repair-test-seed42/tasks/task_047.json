@@ -1,0 +1,182 @@
+{
+ "task_id": 47,
+ "status": "done",
+ "config": "no_repair",
+ "final_code": "// Pin definitions based on the provided connections\nconst int rgb1_R = 2;\nconst int rgb1_G = 3;\nconst int rgb1_B = 4;\n\nconst int rgb2_R = 5;\nconst int rgb2_G = 6;\nconst int rgb2_B = 7;\n\nconst int pot1_SIG = A3;\nconst int pot2_SIG = A4;\n\nvoid setup() {\n  // Initialize RGB LED pins as outputs\n  pinMode(rgb1_R, OUTPUT);\n  pinMode(rgb1_G, OUTPUT);\n  pinMode(rgb1_B, OUTPUT);\n\n  pinMode(rgb2_R, OUTPUT);\n  pinMode(rgb2_G, OUTPUT);\n  pinMode(rgb2_B, OUTPUT);\n\n  // Rule 1: Upon powering on or resetting, both RGB LEDs should be off.\n  analogWrite(rgb1_R, 0);\n  analogWrite(rgb1_G, 0);\n  analogWrite(rgb1_B, 0);\n\n  analogWrite(rgb2_R, 0);\n  analogWrite(rgb2_G, 0);\n  analogWrite(rgb2_B, 0);\n}\n\nvoid loop() {\n  // Read potentiometer values (0 to 1023)\n  int val1 = analogRead(pot1_SIG);\n  int val2 = analogRead(pot2_SIG);\n\n  // Map potentiometer values to hue degrees (0 to 360)\n  float hue1 = (float)val1 * 360.0 / 1023.0;\n  float hue2 = (float)val2 * 360.0 / 1023.0;\n\n  // Variables to hold converted RGB values (0 to 255)\n  byte r1, g1, b1;\n  byte r2, g2, b2;\n\n  // Convert HSV to RGB (Saturation = 1.0, Value = 1.0)\n  hsvToRgb(hue1, 1.0, 1.0, r1, g1, b1);\n  hsvToRgb(hue2, 1.0, 1.0, r2, g2, b2);\n\n  // Update RGB LED brightness smoothly using PWM\n  analogWrite(rgb1_R, r1);\n  analogWrite(rgb1_G, g1);\n  analogWrite(rgb1_B, b1);\n\n  analogWrite(rgb2_R, r2);\n  analogWrite(rgb2_G, g2);\n  analogWrite(rgb2_B, b2);\n\n  // Small delay for stability\n  delay(10);\n}\n\n// Helper function to convert HSV to RGB\n// Hue: 0 to 360, Saturation: 0.0 to 1.0, Value: 0.0 to 1.0\nvoid hsvToRgb(float h, float s, float v, byte &r, byte &g, byte &b) {\n  float c = v * s;\n  float x = c * (1.0 - fabs(fmod(h / 60.0, 2.0) - 1.0));\n  float m = v - c;\n  float r_prime, g_prime, b_prime;\n\n  if (h >= 0 && h < 60) {\n    r_prime = c; g_prime = x; b_prime = 0;\n  } else if (h >= 60 && h < 120) {\n    r_prime = x; g_prime = c; b_prime = 0;\n  } else if (h >= 120 && h < 180) {\n    r_prime = 0; g_prime = c; b_prime = x;\n  } else if (h >= 180 && h < 240) {\n    r_prime = 0; g_prime = x; b_prime = c;\n  } else if (h >= 240 && h < 300) {\n    r_prime = x; g_prime = 0; b_prime = c;\n  } else {\n    r_prime = c; g_prime = 0; b_prime = x;\n  }\n\n  r = (byte)((r_prime + m) * 255);\n  g = (byte)((g_prime + m) * 255);\n  b = (byte)((b_prime + m) * 255);\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 1389,
+ "output_tokens": 1069,
+ "thought_tokens": 0,
+ "llm_latency_s": 3.138,
+ "wall_s": 4.44,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true,
+ "hidden": {
+  "status": "fail",
+  "msg": [
+   0,
+   0,
+   0,
+   1
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": false,
+    "checks": [
+     {
+      "t": 0.5,
+      "expect": {
+       "rgb1": [
+        1.0,
+        1.0,
+        0.0
+       ],
+       "rgb2": [
+        1.0,
+        0.0,
+        0.0
+       ]
+      },
+      "observed": {
+       "t": 0.5,
+       "rgb1": [
+        1.0,
+        0.0,
+        0.0
+       ],
+       "rgb2": [
+        1.0,
+        0.0,
+        0.0
+       ]
+      },
+      "passed": false,
+      "failed": [
+       "rgb1"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": false,
+    "checks": [
+     {
+      "t": 3.0,
+      "expect": {
+       "rgb1": [
+        1.0,
+        1.0,
+        0.0
+       ],
+       "rgb2": [
+        1.0,
+        1.0,
+        0.0
+       ]
+      },
+      "observed": {
+       "t": 3.0,
+       "rgb1": [
+        1.0,
+        0.0,
+        0.0
+       ],
+       "rgb2": [
+        1.0,
+        0.0,
+        0.0
+       ]
+      },
+      "passed": false,
+      "failed": [
+       "rgb1",
+       "rgb2"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": false,
+    "checks": [
+     {
+      "t": 5.5,
+      "expect": {
+       "rgb1": [
+        1.0,
+        0.0,
+        0.0
+       ],
+       "rgb2": [
+        1.0,
+        1.0,
+        0.0
+       ]
+      },
+      "observed": {
+       "t": 5.5,
+       "rgb1": [
+        1.0,
+        0.0,
+        0.0
+       ],
+       "rgb2": [
+        1.0,
+        0.0,
+        0.0
+       ]
+      },
+      "passed": false,
+      "failed": [
+       "rgb2"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 4,
+    "passed": true,
+    "checks": [
+     {
+      "t": 8.0,
+      "expect": {
+       "rgb1": [
+        1.0,
+        0.0,
+        0.0
+       ],
+       "rgb2": [
+        1.0,
+        0.0,
+        0.0
+       ]
+      },
+      "observed": {
+       "t": 8.0,
+       "rgb1": [
+        1.0,
+        0.0,
+        0.0
+       ],
+       "rgb2": [
+        1.0,
+        0.0,
+        0.0
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,151 @@
+{
+ "task_id": 58,
+ "status": "done",
+ "config": "full",
+ "final_code": "#include <Servo.h>\n\n// Pin definitions based on connections\nconst int rgbR = 2;\nconst int rgbG = 3;\nconst int rgbB = 4;\n\nconst int servoPin = 5;\n\nconst int dsPin = A0;   // 74HC595 DS\nconst int stcpPin = A1; // 74HC595 STCP (Latch)\nconst int shcpPin = A2; // 74HC595 SHCP (Clock)\n\nServo servo1;\n\n// 7-segment display (common anode, connected via 74HC595 Q0-Q6)\n// Segments: Q0=A, Q1=B, Q2=C, Q3=D, Q4=E, Q5=F, Q6=G\n// Active LOW: 0 means segment ON, 1 means segment OFF.\n// Digits 0 to 9 encoded into a byte where bit 0 = A, bit 1 = B, ..., bit 6 = G.\nconst byte digitSegments[10] = {\n  (byte)~0x3F, // 0\n  (byte)~0x06, // 1\n  (byte)~0x5B, // 2\n  (byte)~0x4F, // 3\n  (byte)~0x66, // 4\n  (byte)~0x6D, // 5\n  (byte)~0x7D, // 6\n  (byte)~0x07, // 7\n  (byte)~0x7F, // 8\n  (byte)~0x6F  // 9\n};\n\n// Colors in sequence: Red, Green, Blue, Yellow, Cyan, Magenta, White\n// RGB LED is common cathode (COM on GND), HIGH = ON, LOW = OFF.\nstruct Color {\n  uint8_t r;\n  uint8_t g;\n  uint8_t b;\n};\n\nconst Color colorSequence[7] = {\n  {255, 0,   0},   // Red\n  {0,   255, 0},   // Green\n  {0,   0,   255}, // Blue\n  {255, 255, 0},   // Yellow\n  {0,   255, 255}, // Cyan\n  {255, 0,   255}, // Magenta\n  {255, 255, 255}  // White\n};\n\n// We track the current countdown step globally so setup() and loop() stay in sync\nint currentCount = 9;\n\nvoid setup() {\n  pinMode(rgbR, OUTPUT);\n  pinMode(rgbG, OUTPUT);\n  pinMode(rgbB, OUTPUT);\n\n  pinMode(dsPin, OUTPUT);\n  pinMode(stcpPin, OUTPUT);\n  pinMode(shcpPin, OUTPUT);\n\n  servo1.attach(servoPin);\n  \n  // Initialization: RGB off, 7-seg shows '9', servo at 0 degrees\n  analogWrite(rgbR, 0);\n  analogWrite(rgbG, 0);\n  analogWrite(rgbB, 0);\n\n  updateShiftRegister(digitSegments[9]);\n  servo1.write(0);\n}\n\nvoid loop() {\n  // Determine color based on countdown step (9 -> color 0, 8 -> color 1, etc.)\n  int colorIndex = (9 - currentCount) % 7;\n  \n  // Set RGB LED\n  analogWrite(rgbR, colorSequence[colorIndex].r);\n  analogWrite(rgbG, colorSequence[colorIndex].g);\n  analogWrite(rgbB, colorSequence[colorIndex].b);\n\n  // Set 7-segment display\n  updateShiftRegister(digitSegments[currentCount]);\n\n  // Set Servo angle: 0 degrees for 9, 20 degrees for 8, ..., 180 degrees for 0.\n  int angle = (9 - currentCount) * 20;\n  if (angle > 180) angle = 180;\n  servo1.write(angle);\n\n  // Each state is displayed for 2 seconds\n  delay(2000);\n\n  // Decrement count, wrapping around from 0 back to 9\n  currentCount--;\n  if (currentCount < 0) {\n    currentCount = 9;\n  }\n}\n\nvoid updateShiftRegister(byte data) {\n  digitalWrite(stcpPin, LOW);\n  shiftOut(dsPin, shcpPin, MSBFIRST, data);\n  digitalWrite(stcpPin, HIGH);\n}\n",
+ "self_verified": false,
+ "attempts": 3,
+ "final_attempt": 3,
+ "llm_calls": 4,
+ "prompt_tokens": 11422,
+ "output_tokens": 4127,
+ "thought_tokens": 0,
+ "llm_latency_s": 15.406,
+ "wall_s": 18.56,
+ "intention_tests": 3,
+ "verifications": 3,
+ "final_compiled": true,
+ "hidden": {
+  "status": "pass",
+  "msg": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": true,
+    "checks": [
+     {
+      "t": 0.55,
+      "expect": {
+       "rgb1": [
+        1.0,
+        0.0,
+        0.0
+       ],
+       "sevseg1": "9",
+       "servo1": 0.0
+      },
+      "observed": {
+       "t": 0.55,
+       "rgb1": [
+        1.0,
+        0.0,
+        0.0
+       ],
+       "sevseg1": "9",
+       "servo1": 0.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": true,
+    "checks": [
+     {
+      "t": 3.0,
+      "expect": {
+       "rgb1": [
+        0.0,
+        1.0,
+        0.0
+       ],
+       "sevseg1": "8",
+       "servo1": 19.98
+      },
+      "observed": {
+       "t": 3.0,
+       "rgb1": [
+        0.0,
+        1.0,
+        0.0
+       ],
+       "sevseg1": "8",
+       "servo1": 20.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": true,
+    "checks": [
+     {
+      "t": 5.5,
+      "expect": {
+       "rgb1": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "sevseg1": "7",
+       "servo1": 39.96
+      },
+      "observed": {
+       "t": 5.5,
+       "rgb1": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "sevseg1": "7",
+       "servo1": 40.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 4,
+    "passed": true,
+    "checks": [
+     {
+      "t": 7.8,
+      "expect": {
+       "rgb1": [
+        1.0,
+        1.0,
+        0.0
+       ],
+       "sevseg1": "6",
+       "servo1": 59.94
+      },
+      "observed": {
+       "t": 7.8,
+       "rgb1": [
+        1.0,
+        1.0,
+        0.0
+       ],
+       "sevseg1": "6",
+       "servo1": 59.9
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   }
+  ]
+ }
+}

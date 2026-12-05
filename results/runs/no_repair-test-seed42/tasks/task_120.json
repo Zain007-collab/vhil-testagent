@@ -1,0 +1,103 @@
+{
+ "task_id": 120,
+ "status": "done",
+ "config": "no_repair",
+ "final_code": "const int ledPin = 2;       // PWM pin connected to led1:A\nconst int btn1Pin = 3;      // Digital pin connected to btn1:1.l\nconst int btn2Pin = 4;      // Digital pin connected to btn2:1.l\n\nconst int pot1Pin = A3;     // Analog pin connected to pot1:SIG\nconst int pot2Pin = A4;     // Analog pin connected to pot2:SIG\nconst int pot3Pin = A5;     // Analog pin connected to pot3:SIG\n\n// Mode enumeration\nenum SystemMode {\n  MODE_MANUAL,\n  MODE_AUTO\n};\n\nSystemMode currentMode = MODE_MANUAL;\n\n// Timers and state variables\nunsigned long lastModeChangeTime = 0;\nconst unsigned long statePersistenceDelay = 2000; // 2 seconds persistence\n\n// Debounce variables\nunsigned long lastBtn1PressTime = 0;\nunsigned long lastBtn2PressTime = 0;\nconst unsigned long debounceDelay = 150; // 150 ms debounce as per rules\n\n// Auto mode transition variables\nunsigned long autoCycleStartTime = 0;\nconst unsigned long cycleDuration = 2000; // 2 seconds per transition leg (min->max or max->min)\nbool fadingUp = true;\n\nvoid setup() {\n  pinMode(ledPin, OUTPUT);\n  pinMode(btn1Pin, INPUT_PULLUP);\n  pinMode(btn2Pin, INPUT_PULLUP);\n\n  // Initial state: LED off, Manual Mode\n  analogWrite(ledPin, 0);\n  currentMode = MODE_MANUAL;\n  lastModeChangeTime = millis();\n}\n\nvoid loop() {\n  unsigned long currentMillis = millis();\n\n  // Read buttons (active LOW)\n  bool btn1Pressed = (digitalRead(btn1Pin) == LOW);\n  bool btn2Pressed = (digitalRead(btn2Pin) == LOW);\n\n  // Handle Button 1 (Manual -> Auto)\n  if (btn1Pressed) {\n    if (currentMode == MODE_MANUAL && \n        (currentMillis - lastModeChangeTime >= statePersistenceDelay) && \n        (currentMillis - lastBtn1PressTime > debounceDelay)) {\n      \n      lastBtn1PressTime = currentMillis;\n      currentMode = MODE_AUTO;\n      lastModeChangeTime = currentMillis;\n      \n      // Reset auto cycle timer\n      autoCycleStartTime = currentMillis;\n      fadingUp = true;\n    }\n  }\n\n  // Handle Button 2 (Auto -> Manual)\n  if (btn2Pressed) {\n    if (currentMode == MODE_AUTO && \n        (currentMillis - lastModeChangeTime >= statePersistenceDelay) && \n        (currentMillis - lastBtn2PressTime > debounceDelay)) {\n      \n      lastBtn2PressTime = currentMillis;\n      currentMode = MODE_MANUAL;\n      lastModeChangeTime = currentMillis;\n    }\n  }\n\n  // Execute behavior based on current mode\n  if (currentMode == MODE_MANUAL) {\n    // Read pot1 and map to 0 - 255\n    int pot1Value = analogRead(pot1Pin);\n    int brightness = map(pot1Value, 0, 1023, 0, 255);\n    analogWrite(ledPin, brightness);\n  } \n  else if (currentMode == MODE_AUTO) {\n    // Read pot2 (min brightness) and pot3 (max brightness)\n    int pot2Value = analogRead(pot2Pin);\n    int pot3Value = analogRead(pot3Pin);\n\n    int minBrightness = map(pot2Value, 0, 1023, 0, 255);\n    int maxBrightness = map(pot3Value, 0, 1023, 0, 255);\n\n    // Ensure min <= max\n    if (minBrightness > maxBrightness) {\n      int temp = minBrightness;\n      minBrightness = maxBrightness;\n      maxBrightness = temp;\n    }\n\n    // Calculate smooth transition over 2 seconds\n    unsigned long elapsed = currentMillis - autoCycleStartTime;\n    if (elapsed >= (2 * cycleDuration)) {\n      // Reset cycle\n      autoCycleStartTime = currentMillis;\n      elapsed = 0;\n    }\n\n    int currentBrightness = minBrightness;\n    if (elapsed <= cycleDuration) {\n      // Transition from min to max\n      currentBrightness = map(elapsed, 0, cycleDuration, minBrightness, maxBrightness);\n    } else {\n      // Transition from max to min\n      unsigned long subElapsed = elapsed - cycleDuration;\n      currentBrightness = map(subElapsed, 0, cycleDuration, maxBrightness, minBrightness);\n    }\n\n    analogWrite(ledPin, currentBrightness);\n  }\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 1785,
+ "output_tokens": 1112,
+ "thought_tokens": 0,
+ "llm_latency_s": 3.998,
+ "wall_s": 5.48,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true,
+ "hidden": {
+  "status": "pass",
+  "msg": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": true,
+    "checks": [
+     {
+      "t": 0.5,
+      "expect": {
+       "led1": "off"
+      },
+      "observed": {
+       "t": 0.5,
+       "led1": 0.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": true,
+    "checks": [
+     {
+      "t": 3.0,
+      "expect": {
+       "led1": "on"
+      },
+      "observed": {
+       "t": 3.0,
+       "led1": 1.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": true,
+    "checks": [
+     {
+      "t": 5.653,
+      "expect": {
+       "led1": "on"
+      },
+      "observed": {
+       "t": 5.653,
+       "led1": 1.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 4,
+    "passed": true,
+    "checks": [
+     {
+      "t": 8.306,
+      "expect": {
+       "led1": "off"
+      },
+      "observed": {
+       "t": 8.306,
+       "led1": 0.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   }
+  ]
+ }
+}

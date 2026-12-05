@@ -1,0 +1,120 @@
+{
+ "task_id": 17,
+ "status": "done",
+ "config": "no_repair",
+ "final_code": "// Define pin connections based on the hardware configuration\nconst int led1Pin = 2;   // Red LED (led1) connected to digital pin 2\nconst int led2Pin = 6;   // Blue LED (led2) connected to digital pin 6\n\nconst int rgbR = 3;      // RGB LED Red channel connected to PWM pin 3\nconst int rgbG = 4;      // RGB LED Green channel connected to digital pin 4\nconst int rgbB = 5;      // RGB LED Blue channel connected to PWM pin 5\n\nvoid setup() {\n  // Initialize the LED pins as outputs\n  pinMode(led1Pin, OUTPUT);\n  pinMode(led2Pin, OUTPUT);\n  \n  pinMode(rgbR, OUTPUT);\n  pinMode(rgbG, OUTPUT);\n  pinMode(rgbB, OUTPUT);\n}\n\nvoid loop() {\n  // First State: \n  // Red LED (led1) ON, Blue LED (led2) OFF, RGB LED (rgb1) displays red.\n  digitalWrite(led1Pin, HIGH);\n  digitalWrite(led2Pin, LOW);\n  \n  digitalWrite(rgbR, HIGH);  // Red component ON\n  digitalWrite(rgbG, LOW);   // Green component OFF\n  digitalWrite(rgbB, LOW);   // Blue component OFF\n  \n  delay(2000); // Hold this state for 2 seconds\n\n  // Second State: \n  // Red LED (led1) OFF, Blue LED (led2) ON, RGB LED (rgb1) displays blue.\n  digitalWrite(led1Pin, LOW);\n  digitalWrite(led2Pin, HIGH);\n  \n  digitalWrite(rgbR, LOW);   // Red component OFF\n  digitalWrite(rgbG, LOW);   // Green component OFF\n  digitalWrite(rgbB, HIGH);  // Blue component ON\n  \n  delay(2000); // Hold this state for 2 seconds\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 1101,
+ "output_tokens": 448,
+ "thought_tokens": 0,
+ "llm_latency_s": 2.223,
+ "wall_s": 3.51,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true,
+ "hidden": {
+  "status": "pass",
+  "msg": [
+   1,
+   1,
+   1
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": true,
+    "checks": [
+     {
+      "t": 0.5,
+      "expect": {
+       "rgb1": [
+        1.0,
+        0.0,
+        0.0
+       ],
+       "led1": "on",
+       "led2": "off"
+      },
+      "observed": {
+       "t": 0.5,
+       "led1": 1.0,
+       "rgb1": [
+        1.0,
+        0.0,
+        0.0
+       ],
+       "led2": 0.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": true,
+    "checks": [
+     {
+      "t": 3.0,
+      "expect": {
+       "rgb1": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "led1": "off",
+       "led2": "on"
+      },
+      "observed": {
+       "t": 3.0,
+       "led1": 0.0,
+       "rgb1": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "led2": 1.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": true,
+    "checks": [
+     {
+      "t": 5.0,
+      "expect": {
+       "rgb1": [
+        1.0,
+        0.0,
+        0.0
+       ],
+       "led1": "on",
+       "led2": "off"
+      },
+      "observed": {
+       "t": 5.0,
+       "led1": 1.0,
+       "rgb1": [
+        1.0,
+        0.0,
+        0.0
+       ],
+       "led2": 0.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,217 @@
+{
+ "task_id": 0,
+ "status": "done",
+ "config": "full",
+ "final_code": "// Arduino Mega Interactive Game Code\n\n// Pin definitions based on connections\nconst int PIN_LED_RED = 2;\nconst int PIN_LED_YELLOW = 3;\nconst int PIN_LED_GREEN = 4;\n\nconst int PIN_BTN_STOP = 5;\nconst int PIN_BTN_BACK = 6;\nconst int PIN_BTN_FORWARD = 7;\n\n// 74HC595 shift register pins connected via A0, A1, A2\nconst int PIN_DS = A0;   // Data\nconst int PIN_STCP = A1; // Latch\nconst int PIN_SHCP = A2; // Clock\n\n// Game Variables\nint score = 0;\nint roundsPlayed = 0;\nbool redUsed = false;\nbool yellowUsed = false;\nbool greenUsed = false;\n\n// Game States\nenum GameState {\n  STATE_INIT,\n  STATE_PREP,\n  STATE_ROUND_START,\n  STATE_PLAYING,\n  STATE_ROUND_END,\n  STATE_GAME_OVER\n};\n\nGameState currentState = STATE_INIT;\n\nunsigned long stateStartTime = 0;\nint currentTargetLed = -1; // 0: Red, 1: Yellow, 2: Green\nbool wrongButtonPressed = false;\nbool roundFinished = false;\n\n// 7-segment digit patterns (Common Anode: 0 = segment ON, 1 = segment OFF)\n// Connections: Q0->A, Q1->B, Q2->C, Q3->D, Q4->E, Q5->F, Q6->G, Q7->DP (not used)\n// Segments for digits 0-9 (Active LOW):\nconst byte DIGIT_PATTERNS[10] = {\n  0b11000000, // 0: A, B, C, D, E, F ON (G, DP OFF)\n  0b11111001, // 1: B, C ON\n  0b10100100, // 2: A, B, D, E, G ON\n  0b10110000, // 3: A, B, C, D, G ON\n  0b10011001, // 4: B, C, F, G ON\n  0b10010010, // 5: A, C, D, F, G ON\n  0b10000010, // 6: A, C, D, E, F, G ON\n  0b11111000, // 7: A, B, C ON\n  0b10000000, // 8: All segments A-G ON\n  0b10010000  // 9: A, B, C, D, F, G ON\n};\n\nvoid displayDigit(int num) {\n  if (num < 0) num = 0;\n  if (num > 9) num = 9;\n  byte pattern = DIGIT_PATTERNS[num];\n\n  digitalWrite(PIN_STCP, LOW);\n  shiftOut(PIN_DS, PIN_SHCP, MSBFIRST, pattern);\n  digitalWrite(PIN_STCP, HIGH);\n}\n\n// Button debouncing variables\nunsigned long lastDebounceTimeStop = 0;\nunsigned long lastDebounceTimeBack = 0;\nunsigned long lastDebounceTimeForward = 0;\nconst unsigned long debounceDelay = 30;\n\nbool checkButtonPress(int pin, unsigned long &lastDebounceTime) {\n  int reading = digitalRead(pin);\n  if (reading == LOW) { // Pressed (INPUT_PULLUP)\n    if (millis() - lastDebounceTime > debounceDelay) {\n      lastDebounceTime = millis();\n      return true;\n    }\n  }\n  return false;\n}\n\nvoid setup() {\n  Serial.begin(9600);\n\n  // Initialize LEDs\n  pinMode(PIN_LED_RED, OUTPUT);\n  pinMode(PIN_LED_YELLOW, OUTPUT);\n  pinMode(PIN_LED_GREEN, OUTPUT);\n\n  // Initialize Buttons with Internal Pullup\n  pinMode(PIN_BTN_STOP, INPUT_PULLUP);\n  pinMode(PIN_BTN_BACK, INPUT_PULLUP);\n  pinMode(PIN_BTN_FORWARD, INPUT_PULLUP);\n\n  // Initialize Shift Register Pins\n  pinMode(PIN_DS, OUTPUT);\n  pinMode(PIN_STCP, OUTPUT);\n  pinMode(PIN_SHCP, OUTPUT);\n\n  // Turn off all LEDs\n  digitalWrite(PIN_LED_RED, LOW);\n  digitalWrite(PIN_LED_YELLOW, LOW);\n  digitalWrite(PIN_LED_GREEN, LOW);\n\n  // Display initial score 0\n  displayDigit(0);\n\n  currentState = STATE_INIT;\n}\n\nvoid loop() {\n  unsigned long currentMillis = millis();\n\n  switch (currentState) {\n    case STATE_INIT:\n      score = 0;\n      roundsPlayed = 0;\n      redUsed = false;\n      yellowUsed = false;\n      greenUsed = false;\n      digitalWrite(PIN_LED_RED, LOW);\n      digitalWrite(PIN_LED_YELLOW, LOW);\n      digitalWrite(PIN_LED_GREEN, LOW);\n      displayDigit(score);\n\n      currentState = STATE_PREP;\n      stateStartTime = currentMillis;\n      Serial.println(\"Ready Go!\");\n      break;\n\n    case STATE_PREP:\n      // Wait for 3 seconds in preparation phase\n      if (currentMillis - stateStartTime >= 3000) {\n        currentState = STATE_ROUND_START;\n      }\n      break;\n\n    case STATE_ROUND_START:\n      // Ensure all LEDs are off before picking a new one\n      digitalWrite(PIN_LED_RED, LOW);\n      digitalWrite(PIN_LED_YELLOW, LOW);\n      digitalWrite(PIN_LED_GREEN, LOW);\n\n      // Pick an LED randomly, ensuring all 3 are used at least once in 5 rounds\n      if (roundsPlayed == 3 && !redUsed) currentTargetLed = 0;\n      else if (roundsPlayed == 3 && !yellowUsed) currentTargetLed = 1;\n      else if (roundsPlayed == 3 && !greenUsed) currentTargetLed = 2;\n      else if (roundsPlayed == 4 && !redUsed) currentTargetLed = 0;\n      else if (roundsPlayed == 4 && !yellowUsed) currentTargetLed = 1;\n      else if (roundsPlayed == 4 && !greenUsed) currentTargetLed = 2;\n      else {\n        currentTargetLed = random(0, 3);\n      }\n\n      // Turn on selected LED\n      if (currentTargetLed == 0) {\n        digitalWrite(PIN_LED_RED, HIGH);\n        redUsed = true;\n      } else if (currentTargetLed == 1) {\n        digitalWrite(PIN_LED_YELLOW, HIGH);\n        yellowUsed = true;\n      } else if (currentTargetLed == 2) {\n        digitalWrite(PIN_LED_GREEN, HIGH);\n        greenUsed = true;\n      }\n\n      wrongButtonPressed = false;\n      roundFinished = false;\n      stateStartTime = currentMillis;\n      currentState = STATE_PLAYING;\n      break;\n\n    case STATE_PLAYING: {\n      // Check for button presses\n      bool stopPressed = checkButtonPress(PIN_BTN_STOP, lastDebounceTimeStop);\n      bool backPressed = checkButtonPress(PIN_BTN_BACK, lastDebounceTimeBack);\n      bool forwardPressed = checkButtonPress(PIN_BTN_FORWARD, lastDebounceTimeForward);\n\n      bool correctPressed = false;\n      bool incorrectPressed = false;\n\n      if (currentTargetLed == 0) { // Red -> Stop button\n        if (stopPressed) correctPressed = true;\n        if (backPressed || forwardPressed) incorrectPressed = true;\n      } else if (currentTargetLed == 1) { // Yellow -> Back button\n        if (backPressed) correctPressed = true;\n        if (stopPressed || forwardPressed) incorrectPressed = true;\n      } else if (currentTargetLed == 2) { // Green -> Forward button\n        if (forwardPressed) correctPressed = true;\n        if (stopPressed || backPressed) incorrectPressed = true;\n      }\n\n      if (correctPressed) {\n        score++;\n        displayDigit(score);\n        Serial.print(\"Good Job! x\");\n        Serial.println(score);\n        roundFinished = true;\n      } else if (incorrectPressed) {\n        Serial.println(\"Come On!\");\n      }\n\n      // Check for timeout (5 seconds)\n      if (!roundFinished && (currentMillis - stateStartTime >= 5000)) {\n        Serial.println(\"Time's up!\");\n        roundFinished = true;\n      }\n\n      if (roundFinished) {\n        // Turn off LEDs immediately upon round finish\n        digitalWrite(PIN_LED_RED, LOW);\n        digitalWrite(PIN_LED_YELLOW, LOW);\n        digitalWrite(PIN_LED_GREEN, LOW);\n\n        roundsPlayed++;\n        stateStartTime = currentMillis;\n        currentState = STATE_ROUND_END;\n      }\n      break;\n    }\n\n    case STATE_ROUND_END:\n      // Ensure LEDs remain off during the interval\n      digitalWrite(PIN_LED_RED, LOW);\n      digitalWrite(PIN_LED_YELLOW, LOW);\n      digitalWrite(PIN_LED_GREEN, LOW);\n\n      // 2-second interval between rounds\n      if (currentMillis - stateStartTime >= 2000) {\n        if (roundsPlayed >= 5) {\n          // Immediately turn off LEDs and print Game Over upon entering GAME_OVER\n          digitalWrite(PIN_LED_RED, LOW);\n          digitalWrite(PIN_LED_YELLOW, LOW);\n          digitalWrite(PIN_LED_GREEN, LOW);\n          displayDigit(score);\n\n          Serial.print(\"Game Over! Your score is \");\n          Serial.println(score);\n\n          currentState = STATE_GAME_OVER;\n          stateStartTime = currentMillis;\n        } else {\n          currentState = STATE_ROUND_START;\n        }\n      }\n      break;\n\n    case STATE_GAME_OVER:\n      digitalWrite(PIN_LED_RED, LOW);\n      digitalWrite(PIN_LED_YELLOW, LOW);\n      digitalWrite(PIN_LED_GREEN, LOW);\n      \n      // Remain indefinitely in GAME_OVER state\n      break;\n  }\n}\n",
+ "self_verified": false,
+ "attempts": 3,
+ "final_attempt": 3,
+ "llm_calls": 4,
+ "prompt_tokens": 15192,
+ "output_tokens": 7445,
+ "thought_tokens": 0,
+ "llm_latency_s": 410.78,
+ "wall_s": 415.36,
+ "intention_tests": 2,
+ "verifications": 3,
+ "final_compiled": true,
+ "hidden": {
+  "status": "fail",
+  "msg": [
+   1,
+   1,
+   0,
+   0,
+   0
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": true,
+    "checks": [
+     {
+      "t": 2.8,
+      "expect": {
+       "led_red": "off",
+       "led_yellow": "off",
+       "led_green": "off",
+       "sevseg1": "0"
+      },
+      "observed": {
+       "t": 2.8,
+       "led_red": 0.0,
+       "led_yellow": 0.0,
+       "led_green": 0.0,
+       "sevseg1": "0"
+      },
+      "passed": true,
+      "failed": []
+     },
+     {
+      "t": 3.5,
+      "expect": {},
+      "observed": {
+       "t": 3.5,
+       "led_red": 0.0,
+       "led_yellow": 1.0,
+       "led_green": 0.0,
+       "sevseg1": "0"
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": true,
+    "checks": [
+     {
+      "t": 4.653,
+      "expect": {
+       "led_red": "off",
+       "led_yellow": "off",
+       "led_green": "off",
+       "sevseg1": "1"
+      },
+      "observed": {
+       "t": 4.653,
+       "led_red": 0.0,
+       "led_yellow": 0.0,
+       "led_green": 0.0,
+       "sevseg1": "1"
+      },
+      "passed": true,
+      "failed": []
+     },
+     {
+      "t": 6.153,
+      "expect": {},
+      "observed": {
+       "t": 6.153,
+       "led_red": 0.0,
+       "led_yellow": 1.0,
+       "led_green": 0.0,
+       "sevseg1": "1"
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": false,
+    "checks": [
+     {
+      "t": 7.0,
+      "expect": {
+       "led_red": "on",
+       "led_yellow": "off",
+       "led_green": "off",
+       "sevseg1": "1"
+      },
+      "observed": {
+       "t": 7.0,
+       "led_red": 0.0,
+       "led_yellow": 1.0,
+       "led_green": 0.0,
+       "sevseg1": "1"
+      },
+      "passed": false,
+      "failed": [
+       "led_red",
+       "led_yellow"
+      ]
+     },
+     {
+      "t": 14.0,
+      "expect": {},
+      "observed": {
+       "t": 14.0,
+       "led_red": 0.0,
+       "led_yellow": 0.0,
+       "led_green": 1.0,
+       "sevseg1": "1"
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 4,
+    "passed": false,
+    "checks": [
+     {
+      "t": 16.259,
+      "expect": {
+       "led_red": "off",
+       "led_yellow": "off",
+       "led_green": "off",
+       "sevseg1": "2"
+      },
+      "observed": {
+       "t": 16.259,
+       "led_red": 0.0,
+       "led_yellow": 0.0,
+       "led_green": 0.0,
+       "sevseg1": "2"
+      },
+      "passed": true,
+      "failed": []
+     },
+     {
+      "t": 17.759,
+      "expect": {},
+      "observed": {
+       "t": 17.759,
+       "led_red": 1.0,
+       "led_yellow": 0.0,
+       "led_green": 0.0,
+       "sevseg1": "2"
+      },
+      "passed": false,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 5,
+    "passed": false,
+    "checks": [
+     {
+      "t": 20.212,
+      "expect": {
+       "sevseg1": "3"
+      },
+      "observed": {
+       "t": 20.212,
+       "led_red": 0.0,
+       "led_yellow": 0.0,
+       "led_green": 0.0,
+       "sevseg1": "3"
+      },
+      "passed": true,
+      "failed": []
+     },
+     {
+      "t": 23.712,
+      "expect": {},
+      "observed": {
+       "t": 23.712,
+       "led_red": 0.0,
+       "led_yellow": 0.0,
+       "led_green": 1.0,
+       "sevseg1": "3"
+      },
+      "passed": false,
+      "failed": []
+     }
+    ]
+   }
+  ]
+ }
+}

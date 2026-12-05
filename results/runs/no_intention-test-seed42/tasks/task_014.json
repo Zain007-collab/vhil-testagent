@@ -1,0 +1,84 @@
+{
+ "task_id": 14,
+ "status": "done",
+ "config": "no_intention",
+ "final_code": "// Pin definitions based on connections\nconst int dataPin = A0;   // mega:A0 to sr1:DS\nconst int latchPin = A1;  // mega:A1 to sr1:STCP\nconst int clockPin = A2;  // mega:A2 to sr1:SHCP\n\n// 74HC595 outputs to 7-segment display (Common Anode, connected via VCC/MR)\n// sr1:Q0 -> sevseg1:A\n// sr1:Q1 -> sevseg1:B\n// sr1:Q2 -> sevseg1:C\n// sr1:Q3 -> sevseg1:D\n// sr1:Q4 -> sevseg1:E\n// sr1:Q5 -> sevseg1:F\n// sr1:Q6 -> sevseg1:G\n//\n// Since it's a common anode display, segments light up when LOW (0), \n// and turn off when HIGH (1).\n// Bit mapping: bit0=Q0(A), bit1=Q1(B), bit2=Q2(C), bit3=Q3(D), \n//              bit4=Q4(E), bit5=Q5(F), bit6=Q6(G)\n\n// Segment masks for numbers 0-9 (1 = OFF, 0 = ON for common anode)\n// Digits: \n// 0: A,B,C,D,E,F (all except G) -> 01000000 binary = 0x40 (if G is bit 6)\n// Let's compute exact byte values (MSBFIRST or LSBFIRST? shiftOut uses MSBFIRST in knowledge):\n// Knowledge: \"With MSBFIRST, bit 7 ends at Q7 and bit 0 at Q0.\"\n// Q7=DP, Q6=G, Q5=F, Q4=E, Q3=D, Q2=C, Q1=B, Q0=A.\n// Inverting logic (0 = LOW/ON, 1 = HIGH/OFF):\n// 0: segments A,B,C,D,E,F ON (Q0-Q5 LOW, Q6,Q7 HIGH) -> 0b11000000 = 0xC0\n// 1: segments B,C ON (Q1,Q2 LOW, others HIGH)       -> 0b11111001 = 0xF9\n// 2: segments A,B,D,E,G ON (Q0,Q1,Q3,Q4,Q6 LOW)     -> 0b10100100 = 0xA4\n// 3: segments A,B,C,D,G ON (Q0,Q1,Q2,Q3,Q6 LOW)     -> 0b10110000 = 0xB0\n// 4: segments B,C,F,G ON (Q1,Q2,Q5,Q6 LOW)         -> 0b10011001 = 0x99\n// 5: segments A,C,D,F,G ON (Q0,Q2,Q3,Q5,Q6 LOW)     -> 0b10010010 = 0x92\n// 6: segments A,C,D,E,F,G ON (Q0,Q2,Q3,Q4,Q5,Q6 LOW)-> 0b10000010 = 0x82\n// 7: segments A,B,C ON (Q0,Q1,Q2 LOW)             -> 0b11111000 = 0xF8\n// 8: segments A,B,C,D,E,F,G ON (Q0-Q6 LOW)          -> 0b10000000 = 0x80\n// 9: segments A,B,C,D,F,G ON (Q0,Q1,Q2,Q3,Q5,Q6 LOW)-> 0b10010000 = 0x90\n\nconst byte digitTable[10] = {\n  0xC0, // 0\n  0xF9, // 1\n  0xA4, // 2\n  0xB0, // 3\n  0x99, // 4\n  0x92, // 5\n  0x82, // 6\n  0xF8, // 7\n  0x80, // 8\n  0x90  // 9\n};\n\nint timerValue = 0;\nunsigned long lastMillis = 0;\n\nvoid setup() {\n  pinMode(dataPin, OUTPUT);\n  pinMode(clockPin, OUTPUT);\n  pinMode(latchPin, OUTPUT);\n\n  // Initialization: Upon powering on or resetting, the 7-segment display should be off.\n  // For common anode, all segments HIGH (1) turns them off -> 0xFF\n  displayNumber(0xFF); \n}\n\nvoid loop() {\n  unsigned long currentMillis = millis();\n  \n  // Every real-time second (1000 ms), the timer increments by 2 seconds\n  if (currentMillis - lastMillis >= 1000) {\n    lastMillis = currentMillis;\n    timerValue += 2;\n    \n    // Display Rule: If the timer value exceeds 10 seconds, only the last digit \n    // of the timer value should be displayed.\n    int valueToDisplay = timerValue;\n    if (timerValue > 10) {\n      valueToDisplay = timerValue % 10;\n    }\n    \n    // Output to shift register\n    digitalWrite(latchPin, LOW);\n    shiftOut(dataPin, clockPin, MSBFIRST, digitTable[valueToDisplay]);\n    digitalWrite(latchPin, HIGH);\n  }\n}\n\nvoid displayNumber(byte b) {\n  digitalWrite(latchPin, LOW);\n  shiftOut(dataPin, clockPin, MSBFIRST, b);\n  digitalWrite(latchPin, HIGH);\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 1476,
+ "output_tokens": 1428,
+ "thought_tokens": 0,
+ "llm_latency_s": 30.84,
+ "wall_s": 32.16,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true,
+ "hidden": {
+  "status": "pass",
+  "msg": [
+   1,
+   1,
+   1
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": true,
+    "checks": [
+     {
+      "t": 1.25,
+      "expect": {
+       "sevseg1": "2"
+      },
+      "observed": {
+       "t": 1.25,
+       "sevseg1": "2"
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": true,
+    "checks": [
+     {
+      "t": 3.25,
+      "expect": {
+       "sevseg1": "6"
+      },
+      "observed": {
+       "t": 3.25,
+       "sevseg1": "6"
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": true,
+    "checks": [
+     {
+      "t": 6.25,
+      "expect": {
+       "sevseg1": "2"
+      },
+      "observed": {
+       "t": 6.25,
+       "sevseg1": "2"
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   }
+  ]
+ }
+}

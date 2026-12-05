@@ -1,0 +1,114 @@
+{
+ "task_id": 65,
+ "status": "done",
+ "config": "full",
+ "final_code": "// Pin definitions based on the provided connections\nconst int PIN_BTN = 2;\nconst int PIN_RED = 3;\nconst int PIN_GREEN = 4;\nconst int PIN_BLUE = 5;\n\n// Color states enum matching the exact sequence:\n// Red \u2192 Green \u2192 Blue \u2192 Yellow (Red+Green) \u2192 Cyan (Green+Blue) \u2192 Magenta (Red+Blue) \u2192 White (Red+Green+Blue) \u2192 Off \u2192 Repeat\nenum ColorState {\n  STATE_RED = 0,\n  STATE_GREEN,\n  STATE_BLUE,\n  STATE_YELLOW,\n  STATE_CYAN,\n  STATE_MAGENTA,\n  STATE_WHITE,\n  STATE_OFF,\n  COLOR_COUNT\n};\n\nint currentColor = STATE_OFF; // Starts at OFF\n\n// Timing variables for robust debouncing and minimum hold duration (0.15s)\nunsigned long lastDebounceTime = 0;\nconst unsigned long debounceDelay = 20;        // 20ms debounce\nconst unsigned long minPressDuration = 150;     // 0.15 seconds required hold time\n\nunsigned long buttonPressStartTime = 0;\nbool isButtonBeingPressed = false;\nbool validPressRegistered = false;\n\nvoid setup() {\n  // Initialize pins\n  pinMode(PIN_BTN, INPUT_PULLUP);\n  pinMode(PIN_RED, OUTPUT);\n  pinMode(PIN_GREEN, OUTPUT);\n  pinMode(PIN_BLUE, OUTPUT);\n\n  // Rule 1: Initialization - RGB LED starts in an off state\n  currentColor = STATE_OFF;\n  setColor(currentColor);\n}\n\nvoid loop() {\n  unsigned long currentMillis = millis();\n\n  // Read button state (active LOW)\n  int reading = digitalRead(PIN_BTN);\n\n  static int lastButtonState = HIGH;\n\n  // Check for state change to reset debounce timer\n  if (reading != lastButtonState) {\n    lastDebounceTime = currentMillis;\n  }\n\n  // Once stable beyond debounce delay\n  if ((currentMillis - lastDebounceTime) > debounceDelay) {\n    if (reading == LOW) {\n      // Button is currently pressed\n      if (!isButtonBeingPressed) {\n        isButtonBeingPressed = true;\n        buttonPressStartTime = currentMillis;\n        validPressRegistered = false;\n      } else if (!validPressRegistered) {\n        // Check if the button has been held for at least 0.15 seconds\n        if (currentMillis - buttonPressStartTime >= minPressDuration) {\n          validPressRegistered = true;\n          // Trigger the color change immediately upon reaching the 0.15s hold requirement\n          currentColor = (currentColor + 1) % COLOR_COUNT;\n          setColor(currentColor);\n        }\n      }\n    } else {\n      // Button is released (HIGH)\n      if (isButtonBeingPressed) {\n        isButtonBeingPressed = false;\n        validPressRegistered = false;\n      }\n    }\n  }\n\n  lastButtonState = reading;\n}\n\n// Helper function to set RGB LED color channels\nvoid setColor(int state) {\n  switch (state) {\n    case STATE_RED:\n      analogWrite(PIN_RED, 255);\n      analogWrite(PIN_GREEN, 0);\n      analogWrite(PIN_BLUE, 0);\n      break;\n    case STATE_GREEN:\n      analogWrite(PIN_RED, 0);\n      analogWrite(PIN_GREEN, 255);\n      analogWrite(PIN_BLUE, 0);\n      break;\n    case STATE_BLUE:\n      analogWrite(PIN_RED, 0);\n      analogWrite(PIN_GREEN, 0);\n      analogWrite(PIN_BLUE, 255);\n      break;\n    case STATE_YELLOW: // Red + Green\n      analogWrite(PIN_RED, 255);\n      analogWrite(PIN_GREEN, 255);\n      analogWrite(PIN_BLUE, 0);\n      break;\n    case STATE_CYAN: // Green + Blue\n      analogWrite(PIN_RED, 0);\n      analogWrite(PIN_GREEN, 255);\n      analogWrite(PIN_BLUE, 255);\n      break;\n    case STATE_MAGENTA: // Red + Blue\n      analogWrite(PIN_RED, 255);\n      analogWrite(PIN_GREEN, 0);\n      analogWrite(PIN_BLUE, 255);\n      break;\n    case STATE_WHITE: // Red + Green + Blue\n      analogWrite(PIN_RED, 255);\n      analogWrite(PIN_GREEN, 255);\n      analogWrite(PIN_BLUE, 255);\n      break;\n    case STATE_OFF:\n    default:\n      analogWrite(PIN_RED, 0);\n      analogWrite(PIN_GREEN, 0);\n      analogWrite(PIN_BLUE, 0);\n      break;\n  }\n}\n",
+ "self_verified": false,
+ "attempts": 3,
+ "final_attempt": 3,
+ "llm_calls": 4,
+ "prompt_tokens": 9358,
+ "output_tokens": 4219,
+ "thought_tokens": 0,
+ "llm_latency_s": 14.747,
+ "wall_s": 19.05,
+ "intention_tests": 4,
+ "verifications": 3,
+ "final_compiled": true,
+ "hidden": {
+  "status": "fail",
+  "msg": [
+   0,
+   0,
+   0
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": false,
+    "checks": [
+     {
+      "t": 0.503,
+      "expect": {
+       "rgb1": [
+        1.0,
+        0.0,
+        0.0
+       ]
+      },
+      "observed": {
+       "t": 0.503,
+       "rgb1": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "passed": false,
+      "failed": [
+       "rgb1"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": false,
+    "checks": [
+     {
+      "t": 2.109,
+      "expect": {
+       "rgb1": [
+        0.0,
+        0.0,
+        1.0
+       ]
+      },
+      "observed": {
+       "t": 2.109,
+       "rgb1": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "passed": false,
+      "failed": [
+       "rgb1"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": false,
+    "checks": [
+     {
+      "t": 6.477,
+      "expect": {
+       "rgb1": [
+        1.0,
+        0.0,
+        0.0
+       ]
+      },
+      "observed": {
+       "t": 6.477,
+       "rgb1": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "passed": false,
+      "failed": [
+       "rgb1"
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

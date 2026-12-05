@@ -1,0 +1,191 @@
+{
+ "task_id": 75,
+ "status": "done",
+ "config": "full",
+ "final_code": "/*\n  Embedded System Design: Arduino Mega\n  Control a 10-segment LED bar graph using two slide potentiometers \n  and a pushbutton to toggle between the input sources.\n*/\n\n// Pin Definitions based on Connections\nconst int btnPin = 2;          // Pushbutton connected to Digital Pin 2\nconst int pot1Pin = A3;        // Slide potentiometer 1 connected to Analog Pin A3\nconst int pot2Pin = A4;        // Slide potentiometer 2 connected to Analog Pin A4\n\n// LED Bar Graph anode pins connected to Digital Pins 3 to 12\nconst int ledPins[10] = {3, 4, 5, 6, 7, 8, 9, 10, 11, 12};\n\n// State Variables\n// Rule 2: \"First press selects pot1, second press selects pot2, and so on.\"\n// This means upon startup (before any press), pot1 must be the active input source.\nint activePot = 1;             \n\n// Button debouncing variables\nint lastButtonState = HIGH;    // Previous reading from digital pin\nint stableButtonState = HIGH;  // Debounced stable state\nunsigned long lastDebounceTime = 0;\nconst unsigned long debounceDelay = 150; // 0.15 seconds debounce requirement\n\nvoid setup() {\n  // Initialize pushbutton pin with internal pull-up resistor\n  pinMode(btnPin, INPUT_PULLUP);\n\n  // Initialize all LED bar graph pins as outputs and set them LOW (off)\n  for (int i = 0; i < 10; i++) {\n    pinMode(ledPins[i], OUTPUT);\n    digitalWrite(ledPins[i], LOW);\n  }\n}\n\nvoid loop() {\n  // --- 1. Button Debounce and Toggle Logic ---\n  int reading = digitalRead(btnPin);\n\n  // If the switch changed, due to noise or pressing/releasing, reset the debouncing timer\n  if (reading != lastButtonState) {\n    lastDebounceTime = millis();\n  }\n\n  if ((millis() - lastDebounceTime) > debounceDelay) {\n    // Whatever the reading is at, it's been there for longer than the debounce\n    // delay, so take it as the actual current stable state:\n    if (reading != stableButtonState) {\n      stableButtonState = reading;\n\n      // If the stable state is LOW, a valid press has occurred\n      if (stableButtonState == LOW) {\n        // Toggle active potentiometer: 1 -> 2, or 2 -> 1\n        activePot = (activePot == 1) ? 2 : 1;\n      }\n    }\n  }\n\n  lastButtonState = reading;\n\n  // --- 2. Potentiometer Reading and LED Mapping ---\n  int potValue = 0;\n  if (activePot == 1) {\n    potValue = analogRead(pot1Pin);\n  } else {\n    potValue = analogRead(pot2Pin);\n  }\n\n  // Map analog value (0-1023) to number of lit LEDs (0-10) using round-off handling for extremes\n  int litCount = (potValue * 10L + 511L) / 1023L;\n  litCount = constrain(litCount, 0, 10);\n\n  // --- 3. Update LED Bar Graph ---\n  for (int i = 0; i < 10; i++) {\n    if (i < litCount) {\n      digitalWrite(ledPins[i], HIGH); // Turn on LED\n    } else {\n      digitalWrite(ledPins[i], LOW);  // Turn off LED\n    }\n  }\n}\n",
+ "self_verified": false,
+ "attempts": 3,
+ "final_attempt": 3,
+ "llm_calls": 4,
+ "prompt_tokens": 10949,
+ "output_tokens": 3435,
+ "thought_tokens": 0,
+ "llm_latency_s": 12.142,
+ "wall_s": 17.18,
+ "intention_tests": 4,
+ "verifications": 3,
+ "final_compiled": true,
+ "hidden": {
+  "status": "pass",
+  "msg": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": true,
+    "checks": [
+     {
+      "t": 0.5,
+      "expect": {
+       "bargraph1": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "observed": {
+       "t": 0.5,
+       "bargraph1": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": true,
+    "checks": [
+     {
+      "t": 3.0,
+      "expect": {
+       "bargraph1": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+       ]
+      },
+      "observed": {
+       "t": 3.0,
+       "bargraph1": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": true,
+    "checks": [
+     {
+      "t": 5.153,
+      "expect": {
+       "bargraph1": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+       ]
+      },
+      "observed": {
+       "t": 5.153,
+       "bargraph1": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 4,
+    "passed": true,
+    "checks": [
+     {
+      "t": 8.153,
+      "expect": {
+       "bargraph1": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+       ]
+      },
+      "observed": {
+       "t": 8.153,
+       "bargraph1": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   }
+  ]
+ }
+}

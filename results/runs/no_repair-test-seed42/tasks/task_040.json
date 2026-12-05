@@ -1,0 +1,30 @@
+{
+ "task_id": 40,
+ "status": "done",
+ "config": "no_repair",
+ "final_code": "// Pin definitions for Arduino Mega controlling the shift register (sr1)\nconst int dataPin = A0;   // DS\nconst int latchPin = A1;  // STCP\nconst int clockPin = A2;  // SHCP\n\n// Bar graph anode pins connected to Arduino Mega digital pins 2 through 11\nconst int barGraphPins[10] = {2, 3, 4, 5, 6, 7, 8, 9, 10, 11};\n\n// Segment mapping for 7-segment display (common anode, controlled via 74HC595 Q0-Q6)\n// Q0=A, Q1=B, Q2=C, Q3=D, Q4=E, Q5=F, Q6=G\n// Since it's common anode, a segment is lit when its bit is LOW (0).\n// Unlit segments are HIGH (1).\nconst byte digitSegments[10] = {\n  // G F E D C B A (bits 6 down to 0)\n  0b1000000, // 0: A, B, C, D, E, F are 0 (lit), G is 1 (off) -> 0x40 inverted logic? Let's check carefully.\n             // Segments to light for 0: A, B, C, D, E, F -> Q0,Q1,Q2,Q3,Q4,Q5 LOW, Q6 HIGH.\n             // Binary: Q6=1, Q5=0, Q4=0, Q3=0, Q2=0, Q1=0, Q0=0 => 0b01000000 (0x40) ... wait, let's list Q6..Q0:\n             // Q6(G)=1, Q5(F)=0, Q4(E)=0, Q3(D)=0, Q2(C)=0, Q1(B)=0, Q0(A)=0 => 0b01000000 = 64.\n             // Let's invert standard active-HIGH representation:\n             // Standard active-HIGH for '0': A=1, B=1, C=1, D=1, E=1, F=1, G=0 => 0b0111111 (63)\n             // For common anode, we invert bits: ~0b0111111 = 0b10000000 ? No, let's construct directly:\n             // Bit mapping: [Q7, Q6(G), Q5(F), Q4(E), Q3(D), Q2(C), Q1(B), Q0(A)]\n  \n  // Let's define the active-HIGH segment byte (DP, G, F, E, D, C, B, A):\n  // 0: A,B,C,D,E,F -> 0b00111111 (if DP=0) => active-LOW byte = ~0b00111111 = 0b11000000 (0xC0)\n  // Let's verify: Q0(A)=0, Q1(B)=0, Q2(C)=0, Q3(D)=0, Q4(E)=0, Q5(F)=0, Q6(G)=1, Q7=1 -> 0b11000000. Correct.\n  \n  // 1: B,C -> active-HIGH: 0b00000110 -> active-LOW: ~0b00000110 = 0b11111001 (0xF9)\n  // 2: A,B,D,E,G -> active-HIGH: 0b01011011 -> active-LOW: ~0b01011011 = 0b10100100 (0xA4)\n  // 3: A,B,C,D,G -> active-HIGH: 0b01001111 -> active-LOW: ~0b01001111 = 0b10110000 (0xB0)\n  // 4: B,C,F,G -> active-HIGH: 0b01100110 -> active-LOW: ~0b01100110 = 0b10011001 (0x99)\n  // 5: A,C,D,F,G -> active-HIGH: 0b01101101 -> active-LOW: ~0b01101101 = 0b10010012? No, ~0b01101101 = 0b10010010 (0x92)\n  // 6: A,C,D,E,F,G -> active-HIGH: 0b01111101 -> active-LOW: ~0b01111101 = 0b10000010 (0x82)\n  // 7: A,B,C -> active-HIGH: 0b00000111 -> active-LOW: ~0b00000111 = 0b11111000 (0xF8)\n  // 8: A,B,C,D,E,F,G -> active-HIGH: 0b01111111 -> active-LOW: ~0b01111111 = 0b10000000 (0x80)\n  // 9: A,B,C,D,F,G -> active-HIGH: 0b01101111 -> active-LOW: ~0b01101101 = 0b10010000 (0x90)\n  \n  0xC0, // 0\n  0xF9, // 1\n  0xA4, // 2\n  0xB0, // 3\n  0x99, // 4\n  0x92, // 5\n  0x82, // 6\n  0xF8, // 7\n  0x80, // 8\n  0x90  // 9\n};\n\nint currentValue = 0;\nunsigned long previousMillis = 0;\nconst long interval = 2000; // 2 seconds interval\n\nvoid setup() {\n  // Initialize shift register control pins\n  pinMode(dataPin, OUTPUT);\n  pinMode(clockPin, OUTPUT);\n  pinMode(latchPin, OUTPUT);\n\n  // Initialize bar graph anode pins\n  for (int i = 0; i < 10; i++) {\n    pinMode(barGraphPins[i], OUTPUT);\n    digitalWrite(barGraphPins[i], LOW);\n  }\n\n  // Initial state: 7-segment shows \"0\", bar graph has no LEDs lit\n  updateDisplays(0);\n}\n\nvoid loop() {\n  unsigned long currentMillis = millis();\n\n  // Check if 2 seconds have elapsed\n  if (currentMillis - previousMillis >= interval) {\n    previousMillis = currentMillis;\n    \n    // Increment value from 0 to 9, then reset to 0\n    currentValue = (currentValue + 1) % 10;\n    \n    // Update both displays\n    updateDisplays(currentValue);\n  }\n}\n\nvoid updateDisplays(int val) {\n  // 1. Update 7-segment display via shift register (sr1)\n  digitalWrite(latchPin, LOW);\n  shiftOut(dataPin, clockPin, MSBFIRST, digitSegments[val]);\n  digitalWrite(latchPin, HIGH);\n\n  // 2. Update bar graph (bargraph1): light up 'val' LEDs (from A1 to A10)\n  for (int i = 0; i < 10; i++) {\n    if (i < val) {\n      digitalWrite(barGraphPins[i], HIGH); // Light up LED\n    } else {\n      digitalWrite(barGraphPins[i], LOW);  // Turn off LED\n    }\n  }\n}\n",
+ "self_verified": false,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 2012,
+ "output_tokens": 1955,
+ "thought_tokens": 0,
+ "llm_latency_s": 6.239,
+ "wall_s": 6.78,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": false,
+ "hidden": {
+  "status": "build_error",
+  "msg": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "error": "sketch.ino:47:3: error: excess elements in array initializer\n   47 |   0x90  // 9\n      |   ^~~~\n1 error generated.",
+  "frozen": null,
+  "cases": []
+ }
+}

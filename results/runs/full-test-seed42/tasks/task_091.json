@@ -1,0 +1,108 @@
+{
+ "task_id": 91,
+ "status": "done",
+ "config": "full",
+ "final_code": "#include <Servo.h>\n\n// Define pins based on connections\nconst int led1Pin = 2;\nconst int led2Pin = 3;\nconst int servo1Pin = 4;\nconst int servo2Pin = 5;\nconst int servo3Pin = 6;\n\n// Create Servo objects\nServo servo1;\nServo servo2;\nServo servo3;\n\n// Timing variables for millis() non-blocking execution\nunsigned long previousMillis = 0;\nconst long interval = 2000;   // Interval for both LEDs and servos is 2000 ms\n\nint phase = 0;                // 0: First state, 1: Second state\n\nvoid setup() {\n  // Initialize LED pins\n  pinMode(led1Pin, OUTPUT);\n  pinMode(led2Pin, OUTPUT);\n\n  // Initial rule: both LEDs off at power-on/reset\n  digitalWrite(led1Pin, LOW);\n  digitalWrite(led2Pin, LOW);\n\n  // Attach servos and set strictly to initial positions (0\u00b0) as per initialization rule\n  servo1.attach(servo1Pin);\n  servo2.attach(servo2Pin);\n  servo3.attach(servo3Pin);\n\n  servo1.write(0);\n  servo2.write(0);\n  servo3.write(0);\n\n  // Reset timer so the first state change happens after 2000 ms\n  previousMillis = millis();\n}\n\nvoid loop() {\n  unsigned long currentMillis = millis();\n\n  // Synchronized update every 2000 milliseconds\n  if (currentMillis - previousMillis >= interval) {\n    previousMillis = currentMillis;\n    phase = 1 - phase; // Toggle between phase 0 and phase 1\n\n    if (phase == 0) {\n      // State 1: \n      // LED1 ON, LED2 OFF\n      digitalWrite(led1Pin, HIGH);\n      digitalWrite(led2Pin, LOW);\n\n      // Servos: servo1 to 0\u00b0, servo2 to 90\u00b0, servo3 to 180\u00b0\n      servo1.write(0);\n      servo2.write(90);\n      servo3.write(180);\n    } else {\n      // State 2: \n      // LED1 OFF, LED2 ON\n      digitalWrite(led1Pin, LOW);\n      digitalWrite(led2Pin, HIGH);\n\n      // Servos: servo1 to 180\u00b0, servo2 to 0\u00b0, servo3 to 90\u00b0\n      servo1.write(180);\n      servo2.write(0);\n      servo3.write(90);\n    }\n  }\n}\n",
+ "self_verified": false,
+ "attempts": 3,
+ "final_attempt": 3,
+ "llm_calls": 4,
+ "prompt_tokens": 8131,
+ "output_tokens": 2520,
+ "thought_tokens": 0,
+ "llm_latency_s": 33.965,
+ "wall_s": 38.53,
+ "intention_tests": 4,
+ "verifications": 3,
+ "final_compiled": true,
+ "hidden": {
+  "status": "pass",
+  "msg": [
+   1,
+   1,
+   1
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": true,
+    "checks": [
+     {
+      "t": 6.25,
+      "expect": {
+       "servo1": 180.0,
+       "servo2": 0.0,
+       "servo3": 90.0,
+       "led1": "off",
+       "led2": "on"
+      },
+      "observed": {
+       "t": 6.25,
+       "led1": 0.0,
+       "led2": 1.0,
+       "servo1": 180.0,
+       "servo2": 0.0,
+       "servo3": 90.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": true,
+    "checks": [
+     {
+      "t": 3.8,
+      "expect": {
+       "servo1": 180.0,
+       "servo2": 0.0,
+       "servo3": 90.0,
+       "led1": "off",
+       "led2": "on"
+      },
+      "observed": {
+       "t": 3.8,
+       "led1": 0.0,
+       "led2": 1.0,
+       "servo1": 180.0,
+       "servo2": 0.0,
+       "servo3": 90.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": true,
+    "checks": [
+     {
+      "t": 5.8,
+      "expect": {
+       "servo1": 0.0,
+       "servo2": 90.0,
+       "servo3": 180.0,
+       "led1": "on",
+       "led2": "off"
+      },
+      "observed": {
+       "t": 5.8,
+       "led1": 1.0,
+       "led2": 0.0,
+       "servo1": 0.0,
+       "servo2": 90.0,
+       "servo3": 180.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   }
+  ]
+ }
+}

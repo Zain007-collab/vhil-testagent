@@ -1,0 +1,120 @@
+{
+ "task_id": 17,
+ "status": "done",
+ "config": "full",
+ "final_code": "// Define pin connections based on the hardware wiring\nconst int led1Pin = 2;   // Red LED (led1) connected to digital pin 2\nconst int led2Pin = 6;   // Blue LED (led2) connected to digital pin 6\n\nconst int rgbR = 3;      // RGB LED Red channel connected to PWM pin 3\nconst int rgbG = 4;      // RGB LED Green channel connected to digital pin 4\nconst int rgbB = 5;      // RGB LED Blue channel connected to PWM pin 5\n\n// Timing variables for non-blocking state machine using millis()\nunsigned long previousMillis = 0;\nconst long interval = 2000; // 2 seconds interval\nint currentState = 0;      // 0 for State 1, 1 for State 2\n\nvoid setup() {\n  // Set initial pin states BEFORE configuring pinMode to prevent any \n  // brief floating or unwanted low/high glitch during pin mode initialization.\n  // Initialization state (State 1):\n  // Red LED (led1) ON, Blue LED (led2) OFF, RGB LED (rgb1) displays red.\n  digitalWrite(led1Pin, HIGH);\n  digitalWrite(led2Pin, LOW);\n  digitalWrite(rgbR, HIGH);\n  digitalWrite(rgbG, LOW);\n  digitalWrite(rgbB, LOW);\n\n  // Configure LED pins as outputs\n  pinMode(led1Pin, OUTPUT);\n  pinMode(led2Pin, OUTPUT);\n  \n  // Configure RGB LED channels as outputs\n  pinMode(rgbR, OUTPUT);\n  pinMode(rgbG, OUTPUT);\n  pinMode(rgbB, OUTPUT);\n  \n  // Re-apply states to ensure outputs are driven correctly after pinMode\n  digitalWrite(led1Pin, HIGH);\n  digitalWrite(led2Pin, LOW);\n  digitalWrite(rgbR, HIGH);\n  digitalWrite(rgbG, LOW);\n  digitalWrite(rgbB, LOW);\n  \n  previousMillis = millis();\n}\n\nvoid loop() {\n  unsigned long currentMillis = millis();\n\n  // Check if 2 seconds have passed to switch states\n  if (currentMillis - previousMillis >= interval) {\n    previousMillis = currentMillis; // Save the last time the state changed\n    \n    // Toggle state\n    if (currentState == 0) {\n      currentState = 1;\n      // State 2: Red LED turns off, Blue LED turns on, RGB LED displays blue.\n      digitalWrite(led1Pin, LOW);\n      digitalWrite(led2Pin, HIGH);\n      digitalWrite(rgbR, LOW);\n      digitalWrite(rgbG, LOW);\n      digitalWrite(rgbB, HIGH);\n    } else {\n      currentState = 0;\n      // State 1: Red LED is on, Blue LED is off, RGB LED displays red.\n      digitalWrite(led1Pin, HIGH);\n      digitalWrite(led2Pin, LOW);\n      digitalWrite(rgbR, HIGH);\n      digitalWrite(rgbG, LOW);\n      digitalWrite(rgbB, LOW);\n    }\n  }\n}\n",
+ "self_verified": false,
+ "attempts": 3,
+ "final_attempt": 3,
+ "llm_calls": 4,
+ "prompt_tokens": 6932,
+ "output_tokens": 2165,
+ "thought_tokens": 0,
+ "llm_latency_s": 62.088,
+ "wall_s": 66.85,
+ "intention_tests": 3,
+ "verifications": 3,
+ "final_compiled": true,
+ "hidden": {
+  "status": "pass",
+  "msg": [
+   1,
+   1,
+   1
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": true,
+    "checks": [
+     {
+      "t": 0.5,
+      "expect": {
+       "rgb1": [
+        1.0,
+        0.0,
+        0.0
+       ],
+       "led1": "on",
+       "led2": "off"
+      },
+      "observed": {
+       "t": 0.5,
+       "led1": 1.0,
+       "rgb1": [
+        1.0,
+        0.0,
+        0.0
+       ],
+       "led2": 0.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": true,
+    "checks": [
+     {
+      "t": 3.0,
+      "expect": {
+       "rgb1": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "led1": "off",
+       "led2": "on"
+      },
+      "observed": {
+       "t": 3.0,
+       "led1": 0.0,
+       "rgb1": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "led2": 1.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": true,
+    "checks": [
+     {
+      "t": 5.0,
+      "expect": {
+       "rgb1": [
+        1.0,
+        0.0,
+        0.0
+       ],
+       "led1": "on",
+       "led2": "off"
+      },
+      "observed": {
+       "t": 5.0,
+       "led1": 1.0,
+       "rgb1": [
+        1.0,
+        0.0,
+        0.0
+       ],
+       "led2": 0.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   }
+  ]
+ }
+}

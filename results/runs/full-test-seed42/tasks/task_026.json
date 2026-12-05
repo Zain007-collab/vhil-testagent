@@ -1,0 +1,363 @@
+{
+ "task_id": 26,
+ "status": "done",
+ "config": "full",
+ "final_code": "// Pin definitions for bargraph1 (Pins 2 to 11 corresponding to A1 to A10)\nconst int bg1Pins[10] = {2, 3, 4, 5, 6, 7, 8, 9, 10, 11};\n\n// Pin definitions for bargraph2 (Pins 3 to 12 corresponding to A1 to A10)\nconst int bg2Pins[10] = {3, 4, 5, 6, 7, 8, 9, 10, 11, 12};\n\nconst int numLEDs = 10;\nint currentIndex = 0;\nint direction = 1; // 1 for left-to-right, -1 for right-to-left\n\nunsigned long previousMillis = 0;\nconst long interval = 2000; // 2 seconds delay\nbool firstRun = true;\n\nvoid setup() {\n  // Initialize all bar graph pins as outputs and set them LOW\n  for (int i = 0; i < numLEDs; i++) {\n    pinMode(bg1Pins[i], OUTPUT);\n    pinMode(bg2Pins[i], OUTPUT);\n    digitalWrite(bg1Pins[i], LOW);\n    digitalWrite(bg2Pins[i], LOW);\n  }\n}\n\nvoid loop() {\n  unsigned long currentMillis = millis();\n\n  // On the very first run, ensure everything starts clean at t=0 before updating\n  if (firstRun) {\n    previousMillis = currentMillis;\n    firstRun = false;\n    \n    // Ensure all LEDs are OFF initially at t=0\n    for (int i = 0; i < numLEDs; i++) {\n      digitalWrite(bg1Pins[i], LOW);\n      digitalWrite(bg2Pins[i], LOW);\n    }\n    return; // Wait for the first interval before lighting up the first LED\n  }\n\n  if (currentMillis - previousMillis >= interval) {\n    previousMillis = currentMillis;\n\n    // Turn off all LEDs first\n    for (int i = 0; i < numLEDs; i++) {\n      digitalWrite(bg1Pins[i], LOW);\n      digitalWrite(bg2Pins[i], LOW);\n    }\n\n    // Light up bargraph1 at currentIndex\n    digitalWrite(bg1Pins[currentIndex], HIGH);\n\n    // Light up bargraph2 at currentIndex - 1 (if valid)\n    // If currentIndex reaches 0 (LED 1), bargraph2 should turn off (no LED lit)\n    int bg2Index = currentIndex - 1;\n    if (bg2Index >= 0 && bg2Index < numLEDs) {\n      digitalWrite(bg2Pins[bg2Index], HIGH);\n    }\n\n    // Update index for the next step based on direction\n    currentIndex += direction;\n\n    // Reverse direction at the boundaries and adjust index correctly\n    if (currentIndex >= numLEDs) {\n      // Reached past LED 10 (index 9), reverse to go back down from LED 9\n      currentIndex = numLEDs - 2; \n      direction = -1;\n    } else if (currentIndex < 0) {\n      // Reached past LED 1 (index 0), reverse to go back up from LED 2\n      currentIndex = 1; \n      direction = 1;\n    }\n  }\n}\n",
+ "self_verified": false,
+ "attempts": 3,
+ "final_attempt": 3,
+ "llm_calls": 4,
+ "prompt_tokens": 10236,
+ "output_tokens": 3187,
+ "thought_tokens": 0,
+ "llm_latency_s": 49.571,
+ "wall_s": 54.22,
+ "intention_tests": 3,
+ "verifications": 3,
+ "final_compiled": true,
+ "hidden": {
+  "status": "fail",
+  "msg": [
+   0,
+   0,
+   0,
+   1,
+   0
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": false,
+    "checks": [
+     {
+      "t": 1.3,
+      "expect": {
+       "bargraph1": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       "bargraph2": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "observed": {
+       "t": 1.3,
+       "bargraph1": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       "bargraph2": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "passed": false,
+      "failed": [
+       "bargraph1"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": false,
+    "checks": [
+     {
+      "t": 4.3,
+      "expect": {
+       "bargraph1": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       "bargraph2": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "observed": {
+       "t": 4.3,
+       "bargraph1": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       "bargraph2": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "passed": false,
+      "failed": [
+       "bargraph1",
+       "bargraph2"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": false,
+    "checks": [
+     {
+      "t": 9.3,
+      "expect": {
+       "bargraph1": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       "bargraph2": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "observed": {
+       "t": 9.3,
+       "bargraph1": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       "bargraph2": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "passed": false,
+      "failed": [
+       "bargraph1",
+       "bargraph2"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 4,
+    "passed": true,
+    "checks": [
+     {
+      "t": 22.3,
+      "expect": {
+       "bargraph1": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+       ],
+       "bargraph2": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+       ]
+      },
+      "observed": {
+       "t": 22.3,
+       "bargraph1": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+       ],
+       "bargraph2": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 5,
+    "passed": false,
+    "checks": [
+     {
+      "t": 45.3,
+      "expect": {
+       "bargraph1": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       "bargraph2": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "observed": {
+       "t": 45.3,
+       "bargraph1": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       "bargraph2": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "passed": false,
+      "failed": [
+       "bargraph1",
+       "bargraph2"
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

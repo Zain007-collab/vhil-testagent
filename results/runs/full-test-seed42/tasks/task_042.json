@@ -1,0 +1,297 @@
+{
+ "task_id": 42,
+ "status": "done",
+ "config": "full",
+ "final_code": "#include <Servo.h>\n\n// Pin definitions based on connections\nconst int dataPin = A0;   // mega:A0 -> sr1:DS\nconst int latchPin = A1;  // mega:A1 -> sr1:STCP\nconst int clockPin = A2;  // mega:A2 -> sr1:SHCP\n\n// Servo objects\nServo servo1;\nServo servo2;\nServo servo3;\n\n// Timing variables\nunsigned long previousMillis = 0;\nconst long interval = 2000; // 2 seconds\nint currentNumber = 0;\n\nbyte getSegmentCode(int digit) {\n  // Segments: A, B, C, D, E, F, G\n  bool segA = false, segB = false, segC = false, segD = false, segE = false, segF = false, segG = false;\n  \n  switch (digit) {\n    case 0: segA=1; segB=1; segC=1; segD=1; segE=1; segF=1; segG=0; break;\n    case 1: segA=0; segB=1; segC=1; segD=0; segE=0; segF=0; segG=0; break;\n    case 2: segA=1; segB=1; segC=0; segD=1; segE=1; segF=0; segG=1; break;\n    case 3: segA=1; segB=1; segC=1; segD=1; segE=0; segF=0; segG=1; break;\n    case 4: segA=0; segB=1; segC=1; segD=0; segE=0; segF=1; segG=1; break;\n    case 5: segA=1; segB=0; segC=1; segD=1; segE=0; segF=1; segG=1; break;\n    case 6: segA=1; segB=0; segC=1; segD=1; segE=1; segF=1; segG=1; break;\n    case 7: segA=1; segB=1; segC=1; segD=0; segE=0; segF=0; segG=0; break;\n    case 8: segA=1; segB=1; segC=1; segD=1; segE=1; segF=1; segG=1; break;\n    case 9: segA=1; segB=1; segC=1; segD=1; segE=0; segF=1; segG=1; break;\n  }\n  \n  // Active LOW: if segment is 1 (ON), bit should be 0. If 0 (OFF), bit should be 1.\n  byte val = 0xFF;\n  if (segA) val &= ~(1 << 0);\n  if (segB) val &= ~(1 << 1);\n  if (segC) val &= ~(1 << 2);\n  if (segD) val &= ~(1 << 3);\n  if (segE) val &= ~(1 << 4);\n  if (segF) val &= ~(1 << 5);\n  if (segG) val &= ~(1 << 6);\n  \n  return val;\n}\n\nvoid updateSystem(int num) {\n  int tens = num / 10;\n  int units = num % 10;\n  \n  // 1. Update 7-segment displays via 74HC595 shift registers.\n  // Chain order: sr1 is first in chain (connected to mega:DS), sr2 is second (connected via sr1:Q7S).\n  // Therefore, to load bytes correctly, we shift out the second register's data (tens) FIRST, \n  // then the first register's data (units) SECOND.\n  digitalWrite(latchPin, LOW);\n  shiftOut(dataPin, clockPin, MSBFIRST, getSegmentCode(tens));  // Goes to sr2 (tens / left display)\n  shiftOut(dataPin, clockPin, MSBFIRST, getSegmentCode(units)); // Goes to sr1 (units / right display)\n  digitalWrite(latchPin, HIGH);\n\n  // 2. Update LED Bar Graph (pins 2 to 11 correspond to A1 to A10)\n  for (int i = 0; i < 10; i++) {\n    int pin = 2 + i;\n    if (i < tens) {\n      digitalWrite(pin, HIGH); // Turn on LED\n    } else {\n      digitalWrite(pin, LOW);  // Turn off LED\n    }\n  }\n\n  // 3. Check if we just completed a cycle where units was 9 (i.e. num % 10 == 0 after incrementing from a number ending in 9, \n  // or specifically handle the rule: \"When sevseg displays 9, hold this state for 2 seconds, then rotate servo 1, servo 2, servo 3 to 0 degrees.\")\n  // Note: The rule says when sevseg displays 9, hold for 2s, then set servos to 0. \n  // Since each number stays for 2 seconds, when currentNumber is X9 (like 9, 19, 29...), it displays 9.\n  // Wait, let's check units digit of current number:\n  if (units == 9) {\n    // When displaying 9, keep servos at 0 degrees according to the reset rule or specific requirement? \n    // Wait, let's re-read carefully: \"When sevseg displays 9, hold this state for 2 seconds, then rotate servo 1, servo 2, servo 3 to 0 degrees.\"\n    // Normally units=9 gives angle = 9 * 18 = 162. But when displaying 9, it should hold for 2 seconds and THEN rotate to 0 degrees!\n    servo1.write(0);\n    servo2.write(0);\n    servo3.write(0);\n  } else {\n    // Normal servo update based on units digit\n    int angle1 = units * 18;\n    int angle2 = units * 18 + 60;\n    int angle3 = units * 18 + 120;\n\n    servo1.write(angle1);\n    servo2.write(angle2);\n    servo3.write(angle3);\n  }\n}\n\nvoid setup() {\n  // Configure shift register control pins\n  pinMode(dataPin, OUTPUT);\n  pinMode(latchPin, OUTPUT);\n  pinMode(clockPin, OUTPUT);\n\n  // Configure LED bar graph pins (2 to 11)\n  for (int i = 2; i <= 11; i++) {\n    pinMode(i, OUTPUT);\n    digitalWrite(i, LOW);\n  }\n\n  // Attach servos\n  servo1.attach(12);\n  servo2.attach(13);\n  servo3.attach(44);\n\n  // Initialization: 00, bar graph off, servos at 0 degrees\n  currentNumber = 0;\n  updateSystem(currentNumber);\n}\n\nvoid loop() {\n  unsigned long currentMillis = millis();\n\n  if (currentMillis - previousMillis >= interval) {\n    previousMillis = currentMillis;\n\n    // Increment number\n    currentNumber++;\n    if (currentNumber > 99) {\n      currentNumber = 0;\n    }\n\n    updateSystem(currentNumber);\n  }\n}\n",
+ "self_verified": false,
+ "attempts": 3,
+ "final_attempt": 3,
+ "llm_calls": 4,
+ "prompt_tokens": 15484,
+ "output_tokens": 6197,
+ "thought_tokens": 0,
+ "llm_latency_s": 36.18,
+ "wall_s": 39.66,
+ "intention_tests": 3,
+ "verifications": 3,
+ "final_compiled": true,
+ "hidden": {
+  "status": "fail",
+  "msg": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": false,
+    "checks": [
+     {
+      "t": 2.25,
+      "expect": {
+       "sevseg1": "0",
+       "sevseg2": "1",
+       "bargraph1": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       "servo1": 17.94,
+       "servo2": 77.97,
+       "servo3": 137.91
+      },
+      "observed": {
+       "t": 2.25,
+       "sevseg1": "1",
+       "sevseg2": "0",
+       "bargraph1": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       "servo1": 17.9,
+       "servo2": 78.0,
+       "servo3": 137.9
+      },
+      "passed": false,
+      "failed": [
+       "sevseg1",
+       "sevseg2"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": false,
+    "checks": [
+     {
+      "t": 20.25,
+      "expect": {
+       "sevseg1": "1",
+       "sevseg2": "0",
+       "bargraph1": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       "servo1": 0.0,
+       "servo2": 59.94,
+       "servo3": 119.97
+      },
+      "observed": {
+       "t": 20.25,
+       "sevseg1": "0",
+       "sevseg2": "1",
+       "bargraph1": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       "servo1": 0.0,
+       "servo2": 59.9,
+       "servo3": 120.0
+      },
+      "passed": false,
+      "failed": [
+       "sevseg1",
+       "sevseg2"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": false,
+    "checks": [
+     {
+      "t": 11.8,
+      "expect": {
+       "sevseg1": "0",
+       "sevseg2": "5",
+       "bargraph1": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       "servo1": 90.0,
+       "servo2": 149.94,
+       "servo3": 180.0
+      },
+      "observed": {
+       "t": 11.8,
+       "sevseg1": "5",
+       "sevseg2": "0",
+       "bargraph1": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       "servo1": 90.0,
+       "servo2": 149.9,
+       "servo3": 180.0
+      },
+      "passed": false,
+      "failed": [
+       "sevseg1",
+       "sevseg2"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 4,
+    "passed": false,
+    "checks": [
+     {
+      "t": 20.25,
+      "expect": {
+       "sevseg1": "1",
+       "sevseg2": "0",
+       "bargraph1": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       "servo1": 0.0,
+       "servo2": 59.94,
+       "servo3": 119.97
+      },
+      "observed": {
+       "t": 20.25,
+       "sevseg1": "0",
+       "sevseg2": "1",
+       "bargraph1": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       "servo1": 0.0,
+       "servo2": 59.9,
+       "servo3": 120.0
+      },
+      "passed": false,
+      "failed": [
+       "sevseg1",
+       "sevseg2"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 5,
+    "passed": false,
+    "checks": [
+     {
+      "t": 25.8,
+      "expect": {
+       "sevseg1": "1",
+       "sevseg2": "2",
+       "bargraph1": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       "servo1": 35.98,
+       "servo2": 95.92,
+       "servo3": 155.95
+      },
+      "observed": {
+       "t": 25.8,
+       "sevseg1": "2",
+       "sevseg2": "1",
+       "bargraph1": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       "servo1": 36.0,
+       "servo2": 95.9,
+       "servo3": 155.9
+      },
+      "passed": false,
+      "failed": [
+       "sevseg1",
+       "sevseg2"
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

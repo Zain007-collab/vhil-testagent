@@ -1,0 +1,127 @@
+{
+ "task_id": 104,
+ "status": "done",
+ "config": "no_intention",
+ "final_code": "// Pin definitions based on connections\nconst int led1Pin = 2; // PWM pin for led1\nconst int led2Pin = 3; // PWM pin for led2\n\nconst int srDataPin = A0;   // DS for sr1\nconst int srLatchPin = A1;  // STCP for sr1 and sr2\nconst int srClockPin = A2;  // SHCP for sr1 and sr2\n\nconst int pot1Pin = A3;\nconst int pot2Pin = A4;\nconst int pot3Pin = A5;\n\n// Segment mapping for common anode 7-segment display (lit when LOW)\n// Q0: A, Q1: B, Q2: C, Q3: D, Q4: E, Q5: F, Q6: G, Q7: unused/DP\n// Bits: 7(DP) G F E D C B A\nconst byte digitSegments[10] = {\n  0b11000000, // 0: A,B,C,D,E,F are LOW\n  0b11111001, // 1: B,C are LOW\n  0b10100100, // 2: A,B,D,E,G are LOW\n  0b10110000, // 3: A,B,C,D,G are LOW\n  0b10011001, // 4: B,C,F,G are LOW\n  0b10010010, // 5: A,C,D,F,G are LOW\n  0b10000010, // 6: A,C,D,E,F,G are LOW\n  0b11111000, // 7: A,B,C are LOW\n  0b10000000, // 8: A,B,C,D,E,F,G are LOW\n  0b10010000  // 9: A,B,C,D,F,G are LOW\n};\n\nvoid setup() {\n  // Initialize LED pins as outputs\n  pinMode(led1Pin, OUTPUT);\n  pinMode(led2Pin, OUTPUT);\n\n  // Initialize shift register control pins as outputs\n  pinMode(srDataPin, OUTPUT);\n  pinMode(srLatchPin, OUTPUT);\n  pinMode(srClockPin, OUTPUT);\n\n  // Initialize potentiometers as inputs\n  pinMode(pot1Pin, INPUT);\n  pinMode(pot2Pin, INPUT);\n  pinMode(pot3Pin, INPUT);\n\n  // Initial state: displays show \"00\", both LEDs off\n  updateDisplays(0, 0);\n  analogWrite(led1Pin, 0);\n  analogWrite(led2Pin, 0);\n}\n\nvoid loop() {\n  // Read potentiometer values (0 to 1023)\n  int val1 = analogRead(pot1Pin);\n  int val2 = analogRead(pot2Pin);\n  int val3 = analogRead(pot3Pin);\n\n  // Map pot1 and pot2 to PWM range (0-255) for LED brightness\n  int brightness1 = map(val1, 0, 1023, 0, 255);\n  int brightness2 = map(val2, 0, 1023, 0, 255);\n\n  // Map pot3 to range 0-99 for the 7-segment displays\n  int number = map(val3, 0, 1023, 0, 99);\n\n  // Determine tens and units digits\n  int tens = number / 10;\n  int units = number % 10;\n\n  // Update 7-segment displays\n  updateDisplays(tens, units);\n\n  // LED indication based on even/odd of the displayed number\n  if (number % 2 == 0) {\n    // Even number: led1 on (using pot1 brightness), led2 off\n    analogWrite(led1Pin, brightness1);\n    analogWrite(led2Pin, 0);\n  } else {\n    // Odd number: led1 off, led2 on (using pot2 brightness)\n    analogWrite(led1Pin, 0);\n    analogWrite(led2Pin, brightness2);\n  }\n\n  // Small delay for stability\n  delay(20);\n}\n\nvoid updateDisplays(int tens, int units) {\n  // Since sr1 is chained to sr2 (sr1's Q7S connects to sr2's DS):\n  // The first byte sent goes through sr1 and ends up in sr2 (the last register).\n  // The second byte sent stays in sr1.\n  // Therefore, to put tens in sr1 and units in sr2:\n  // Send units first (goes to sr2), then send tens (stays in sr1).\n  byte dataSr2 = digitSegments[units];\n  byte dataSr1 = digitSegments[tens];\n\n  digitalWrite(srLatchPin, LOW);\n  shiftOut(srDataPin, srClockPin, MSBFIRST, dataSr2);\n  shiftOut(srDataPin, srClockPin, MSBFIRST, dataSr1);\n  digitalWrite(srLatchPin, HIGH);\n}\n",
+ "self_verified": true,
+ "attempts": 2,
+ "final_attempt": 2,
+ "llm_calls": 2,
+ "prompt_tokens": 6548,
+ "output_tokens": 2772,
+ "thought_tokens": 0,
+ "llm_latency_s": 7.713,
+ "wall_s": 9.7,
+ "intention_tests": null,
+ "verifications": 2,
+ "final_compiled": true,
+ "hidden": {
+  "status": "pass",
+  "msg": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": true,
+    "checks": [
+     {
+      "t": 0.5,
+      "expect": {
+       "led1": "off",
+       "led2": "off",
+       "sevseg1": "0",
+       "sevseg2": "0"
+      },
+      "observed": {
+       "t": 0.5,
+       "led1": 0.0,
+       "led2": 0.0,
+       "sevseg1": "0",
+       "sevseg2": "0"
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": true,
+    "checks": [
+     {
+      "t": 3.0,
+      "expect": {
+       "led1": "on",
+       "led2": "off",
+       "sevseg1": "0",
+       "sevseg2": "0"
+      },
+      "observed": {
+       "t": 3.0,
+       "led1": 1.0,
+       "led2": 0.0,
+       "sevseg1": "0",
+       "sevseg2": "0"
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": true,
+    "checks": [
+     {
+      "t": 5.5,
+      "expect": {
+       "led1": "off",
+       "led2": "off",
+       "sevseg1": "9",
+       "sevseg2": "9"
+      },
+      "observed": {
+       "t": 5.5,
+       "led1": 0.0,
+       "led2": 0.0,
+       "sevseg1": "9",
+       "sevseg2": "9"
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 4,
+    "passed": true,
+    "checks": [
+     {
+      "t": 8.0,
+      "expect": {
+       "led1": "off",
+       "led2": "on",
+       "sevseg1": "9",
+       "sevseg2": "9"
+      },
+      "observed": {
+       "t": 8.0,
+       "led1": 0.0,
+       "led2": 1.0,
+       "sevseg1": "9",
+       "sevseg2": "9"
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   }
+  ]
+ }
+}

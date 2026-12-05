@@ -1,0 +1,279 @@
+{
+ "task_id": 55,
+ "status": "done",
+ "config": "full",
+ "final_code": "// Pin definitions based on Connections\nconst int rgb1_R = 2;\nconst int rgb1_G = 3;\nconst int rgb1_B = 4;\n\nconst int rgb2_R = 5;\nconst int rgb2_G = 6;\nconst int rgb2_B = 7;\n\nconst int pot1_pin = A3;\nconst int pot2_pin = A4;\n\n// Bar graph pins (A1 to A8 are connected in this setup)\nconst int barPins[] = {8, 9, 10, 11, 12, 13, 44, 45};\nconst int numBars = 8;\n\n// Timing variables for the 2-second stability requirement\nunsigned long lastChangeTime = 0;\nint lastDisplayedBars = -1;\n\nvoid setup() {\n  // Initialize RGB LED pins as outputs\n  pinMode(rgb1_R, OUTPUT);\n  pinMode(rgb1_G, OUTPUT);\n  pinMode(rgb1_B, OUTPUT);\n  \n  pinMode(rgb2_R, OUTPUT);\n  pinMode(rgb2_G, OUTPUT);\n  pinMode(rgb2_B, OUTPUT);\n\n  // Initialize bar graph pins as outputs\n  for (int i = 0; i < numBars; i++) {\n    pinMode(barPins[i], OUTPUT);\n    digitalWrite(barPins[i], LOW);\n  }\n\n  // Ensure all components start in an off state\n  digitalWrite(rgb1_R, LOW);\n  digitalWrite(rgb1_G, LOW);\n  digitalWrite(rgb1_B, LOW);\n  digitalWrite(rgb2_R, LOW);\n  digitalWrite(rgb2_G, LOW);\n  digitalWrite(rgb2_B, LOW);\n}\n\nvoid updateRGBLed(int rPin, int gPin, int bPin, int val) {\n  // Turn all channels off first\n  digitalWrite(rPin, LOW);\n  digitalWrite(gPin, LOW);\n  digitalWrite(bPin, LOW);\n\n  // Lower third: Red (0 - 340)\n  // Middle third: Green (341 - 681)\n  // Upper third: Blue (682 - 1023)\n  if (val <= 340) {\n    digitalWrite(rPin, HIGH);\n  } else if (val <= 681) {\n    digitalWrite(gPin, HIGH);\n  } else {\n    digitalWrite(bPin, HIGH);\n  }\n}\n\nvoid loop() {\n  // Read potentiometers continuously for real-time updates\n  int pot1Val = analogRead(pot1_pin);\n  int pot2Val = analogRead(pot2_pin);\n\n  // Update RGB LEDs immediately based on pot values\n  updateRGBLed(rgb1_R, rgb1_G, rgb1_B, pot1Val);\n  updateRGBLed(rgb2_R, rgb2_G, rgb2_B, pot2Val);\n\n  // Calculate average intensity for the bar graph\n  int avgVal = (pot1Val + pot2Val) / 2;\n  \n  // Map average value (0 - 1023) to the number of LEDs on the bar graph (0 - numBars)\n  int targetBars = map(avgVal, 0, 1023, 0, numBars);\n\n  unsigned long currentMillis = millis();\n\n  // Maintain each state for at least 2 seconds if potentiometers remain stable,\n  // but allow real-time updates if the target changes, ensuring stability minimum.\n  if (targetBars != lastDisplayedBars) {\n    if (currentMillis - lastChangeTime >= 2000 || lastDisplayedBars == -1) {\n      lastDisplayedBars = targetBars;\n      lastChangeTime = currentMillis;\n    }\n  } else {\n    // Reset timer while the state matches the target to keep it stable\n    lastChangeTime = currentMillis;\n  }\n\n  // Apply the bar graph display state\n  for (int i = 0; i < numBars; i++) {\n    if (i < lastDisplayedBars) {\n      digitalWrite(barPins[i], HIGH);\n    } else {\n      digitalWrite(barPins[i], LOW);\n    }\n  }\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 2,
+ "prompt_tokens": 3692,
+ "output_tokens": 1784,
+ "thought_tokens": 0,
+ "llm_latency_s": 29.28,
+ "wall_s": 30.56,
+ "intention_tests": 2,
+ "verifications": 1,
+ "final_compiled": true,
+ "hidden": {
+  "status": "fail",
+  "msg": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": false,
+    "checks": [
+     {
+      "t": 0.5,
+      "expect": {
+       "rgb1": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "rgb2": [
+        1.0,
+        0.0,
+        0.0
+       ],
+       "bargraph1": [
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "observed": {
+       "t": 0.5,
+       "rgb1": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "rgb2": [
+        1.0,
+        0.0,
+        0.0
+       ],
+       "bargraph1": [
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "passed": false,
+      "failed": [
+       "bargraph1"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": false,
+    "checks": [
+     {
+      "t": 2.5,
+      "expect": {
+       "rgb1": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "rgb2": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "bargraph1": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "observed": {
+       "t": 2.5,
+       "rgb1": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "rgb2": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "bargraph1": [
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "passed": false,
+      "failed": [
+       "bargraph1"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": false,
+    "checks": [
+     {
+      "t": 4.75,
+      "expect": {
+       "rgb1": [
+        1.0,
+        0.0,
+        0.0
+       ],
+       "rgb2": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "bargraph1": [
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "observed": {
+       "t": 4.75,
+       "rgb1": [
+        1.0,
+        0.0,
+        0.0
+       ],
+       "rgb2": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "bargraph1": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "passed": false,
+      "failed": [
+       "bargraph1"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 4,
+    "passed": false,
+    "checks": [
+     {
+      "t": 5.25,
+      "expect": {
+       "rgb1": [
+        1.0,
+        0.0,
+        0.0
+       ],
+       "rgb2": [
+        1.0,
+        0.0,
+        0.0
+       ],
+       "bargraph1": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "observed": {
+       "t": 5.25,
+       "rgb1": [
+        1.0,
+        0.0,
+        0.0
+       ],
+       "rgb2": [
+        1.0,
+        0.0,
+        0.0
+       ],
+       "bargraph1": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "passed": false,
+      "failed": [
+       "bargraph1"
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,84 @@
+{
+ "task_id": 19,
+ "status": "done",
+ "config": "no_repair",
+ "final_code": "// Define the pin connected to led1's Anode (A)\nconst int ledPin = 2;\n\n// Timing durations in milliseconds\nconst unsigned long TIME_ON_1  = 1000; // 1 second\nconst unsigned long TIME_OFF_1 = 2000; // 2 seconds\nconst unsigned long TIME_ON_2  = 3000; // 3 seconds\nconst unsigned long TIME_OFF_2 = 3000; // 3 seconds\n\n// Total cycle time\nconst unsigned long TOTAL_CYCLE_TIME = TIME_ON_1 + TIME_OFF_1 + TIME_ON_2 + TIME_OFF_2;\n\nvoid setup() {\n  // Initialize the LED pin as an output\n  pinMode(ledPin, OUTPUT);\n  // Ensure the LED is off upon reset/power-on\n  digitalWrite(ledPin, LOW);\n}\n\nvoid loop() {\n  // Get the current time elapsed since the program started\n  unsigned long currentMillis = millis();\n  \n  // Find the current position within the repeating cycle\n  unsigned long cycleTime = currentMillis % TOTAL_CYCLE_TIME;\n\n  // Determine the LED state based on the current time in the cycle\n  if (cycleTime < TIME_ON_1) {\n    // Step 1: ON for 1 second\n    digitalWrite(ledPin, HIGH);\n  } \n  else if (cycleTime < (TIME_ON_1 + TIME_OFF_1)) {\n    // Step 2: OFF for 2 seconds\n    digitalWrite(ledPin, LOW);\n  } \n  else if (cycleTime < (TIME_ON_1 + TIME_OFF_1 + TIME_ON_2)) {\n    // Step 3: ON for 3 seconds\n    digitalWrite(ledPin, HIGH);\n  } \n  else {\n    // Step 4: OFF for 3 seconds\n    digitalWrite(ledPin, LOW);\n  }\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 776,
+ "output_tokens": 605,
+ "thought_tokens": 0,
+ "llm_latency_s": 2.218,
+ "wall_s": 3.37,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true,
+ "hidden": {
+  "status": "pass",
+  "msg": [
+   1,
+   1,
+   1
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": true,
+    "checks": [
+     {
+      "t": 0.5,
+      "expect": {
+       "led1": "on"
+      },
+      "observed": {
+       "t": 0.5,
+       "led1": 1.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": true,
+    "checks": [
+     {
+      "t": 2.5,
+      "expect": {
+       "led1": "off"
+      },
+      "observed": {
+       "t": 2.5,
+       "led1": 0.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": true,
+    "checks": [
+     {
+      "t": 4.5,
+      "expect": {
+       "led1": "on"
+      },
+      "observed": {
+       "t": 4.5,
+       "led1": 1.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   }
+  ]
+ }
+}

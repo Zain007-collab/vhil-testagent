@@ -1,0 +1,166 @@
+{
+ "task_id": 85,
+ "status": "done",
+ "config": "full",
+ "final_code": "// Pin definitions based on Connections specification\nconst int btn1Pin = 2;       // btn1 connected to digital pin 2\nconst int btn2Pin = 3;       // btn2 connected to digital pin 3\nconst int rgbR = 4;          // rgb1 R connected to digital pin 4 (PWM)\nconst int rgbG = 5;          // rgb1 G connected to digital pin 5 (PWM)\nconst int rgbB = 6;          // rgb1 B connected to digital pin 6 (PWM)\nconst int potPin = A3;       // pot1 SIG connected to analog pin A3\n\n// Modes and States\n// Primary Mode: 1 (Red -> Green -> Blue)\n// Secondary Mode: 2 (Yellow -> Cyan -> Magenta)\n// Off: 0\nint colorMode = 1; \nint colorIndex = 0; // 0: Red/Yellow, 1: Green/Cyan, 2: Blue/Magenta\n\n// Debounce variables for buttons\nunsigned long lastBtn1Press = 0;\nunsigned long lastBtn2Press = 0;\nconst unsigned long debounceDelay = 50; // 50ms debounce\n\nbool lastBtn1State = HIGH;\nbool lastBtn2State = HIGH;\n\nvoid setup() {\n  // Initialize button pins with internal pull-up resistors\n  pinMode(btn1Pin, INPUT_PULLUP);\n  pinMode(btn2Pin, INPUT_PULLUP);\n\n  // Initialize RGB LED pins as outputs\n  pinMode(rgbR, OUTPUT);\n  pinMode(rgbG, OUTPUT);\n  pinMode(rgbB, OUTPUT);\n\n  // Initial state upon powering on: Red, brightness managed by potentiometer\n  colorMode = 1;\n  colorIndex = 0;\n}\n\nvoid loop() {\n  unsigned long currentMillis = millis();\n\n  // Read Potentiometer for brightness (0 to 1023 mapped to 0 to 255)\n  int potValue = analogRead(potPin);\n  int brightness = map(potValue, 0, 1023, 0, 255);\n\n  // Read Button 1 with debouncing\n  bool currentBtn1State = digitalRead(btn1Pin);\n  if (lastBtn1State == HIGH && currentBtn1State == LOW) {\n    if (currentMillis - lastBtn1Press > debounceDelay) {\n      lastBtn1Press = currentMillis;\n      \n      if (colorMode == 2) {\n        // Rule: If RGB LED is in second mode and btn1 is pressed, turn off\n        colorMode = 0;\n      } else if (colorMode == 0) {\n        // If off, switch to primary mode starting from red\n        colorMode = 1;\n        colorIndex = 0;\n      } else {\n        // Cycle through Primary Mode: red -> green -> blue -> red\n        colorMode = 1;\n        colorIndex = (colorIndex + 1) % 3;\n      }\n    }\n  }\n  lastBtn1State = currentBtn1State;\n\n  // Read Button 2 with debouncing\n  bool currentBtn2State = digitalRead(btn2Pin);\n  if (lastBtn2State == HIGH && currentBtn2State == LOW) {\n    if (currentMillis - lastBtn2Press > debounceDelay) {\n      lastBtn2Press = currentMillis;\n      \n      if (colorMode == 1) {\n        // Rule: If RGB LED is in first mode and btn2 is pressed, turn off\n        colorMode = 0;\n      } else if (colorMode == 0) {\n        // If off, switch to secondary mode starting from yellow\n        colorMode = 2;\n        colorIndex = 0;\n      } else {\n        // Cycle through Secondary Mode: yellow -> cyan -> magenta -> yellow\n        colorMode = 2;\n        colorIndex = (colorIndex + 1) % 3;\n      }\n    }\n  }\n  lastBtn2State = currentBtn2State;\n\n  // Apply colors and brightness to RGB LED\n  int rVal = 0, gVal = 0, bVal = 0;\n\n  if (colorMode == 1) {\n    // Primary Colors (Red, Green, Blue)\n    if (colorIndex == 0) {\n      rVal = 255; // Red\n    } else if (colorIndex == 1) {\n      gVal = 255; // Green\n    } else if (colorIndex == 2) {\n      bVal = 255; // Blue\n    }\n  } else if (colorMode == 2) {\n    // Secondary Colors (Yellow = R+G, Cyan = G+B, Magenta = R+B)\n    if (colorIndex == 0) {\n      rVal = 255; gVal = 255; // Yellow\n    } else if (colorIndex == 1) {\n      gVal = 255; bVal = 255; // Cyan\n    } else if (colorIndex == 2) {\n      rVal = 255; bVal = 255; // Magenta\n    }\n  } else {\n    // Off mode\n    rVal = 0; gVal = 0; bVal = 0;\n  }\n\n  // Scale color intensity by potentiometer brightness level\n  analogWrite(rgbR, (rVal * brightness) / 255);\n  analogWrite(rgbG, (gVal * brightness) / 255);\n  analogWrite(rgbB, (bVal * brightness) / 255);\n}\n",
+ "self_verified": false,
+ "attempts": 3,
+ "final_attempt": 3,
+ "llm_calls": 4,
+ "prompt_tokens": 11788,
+ "output_tokens": 4565,
+ "thought_tokens": 0,
+ "llm_latency_s": 33.606,
+ "wall_s": 37.75,
+ "intention_tests": 4,
+ "verifications": 3,
+ "final_compiled": true,
+ "hidden": {
+  "status": "fail",
+  "msg": [
+   1,
+   1,
+   0,
+   1,
+   0
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": true,
+    "checks": [
+     {
+      "t": 1.0,
+      "expect": {
+       "rgb1": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "observed": {
+       "t": 1.0,
+       "rgb1": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": true,
+    "checks": [
+     {
+      "t": 2.153,
+      "expect": {
+       "rgb1": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "observed": {
+       "t": 2.153,
+       "rgb1": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": false,
+    "checks": [
+     {
+      "t": 3.806,
+      "expect": {
+       "rgb1": [
+        0.0,
+        0.0,
+        1.0
+       ]
+      },
+      "observed": {
+       "t": 3.806,
+       "rgb1": [
+        0.0,
+        1.0,
+        0.0
+       ]
+      },
+      "passed": false,
+      "failed": [
+       "rgb1"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 4,
+    "passed": true,
+    "checks": [
+     {
+      "t": 5.459,
+      "expect": {
+       "rgb1": [
+        1.0,
+        0.0,
+        0.0
+       ]
+      },
+      "observed": {
+       "t": 5.459,
+       "rgb1": [
+        1.0,
+        0.0,
+        0.0
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 5,
+    "passed": false,
+    "checks": [
+     {
+      "t": 7.112,
+      "expect": {
+       "rgb1": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "observed": {
+       "t": 7.112,
+       "rgb1": [
+        1.0,
+        1.0,
+        0.0
+       ]
+      },
+      "passed": false,
+      "failed": [
+       "rgb1"
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

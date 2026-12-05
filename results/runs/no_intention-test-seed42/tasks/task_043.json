@@ -1,0 +1,162 @@
+{
+ "task_id": 43,
+ "status": "done",
+ "config": "no_intention",
+ "final_code": "// Arduino Mega Code for 7-segment display via 74HC595, LED bar graph, and 3 slide potentiometers.\n\n#define LATCH_PIN A1\n#define CLOCK_PIN A2\n#define DATA_PIN  A0\n\n// Potentiometers\nconst int POT1_PIN = A3; // Brightness control for LED bar graph\nconst int POT2_PIN = A4; // Speed control part 1\nconst int POT3_PIN = A5; // Speed control part 2\n\n// LED bar graph anode pins connected to PWM/Digital pins 2 to 11\nconst int barGraphPins[10] = {2, 3, 4, 5, 6, 7, 8, 9, 10, 11};\n\n// 7-segment patterns for digits 0-9 (Common Anode through 74HC595: Q0=A, Q1=B, Q2=C, Q3=D, Q4=E, Q5=F, Q6=G)\n// Since common anode means LOW lights up the segment, bit = 0 means segment ON, bit = 1 means segment OFF.\n// Segments: [G, F, E, D, C, B, A] -> mapped to bits 6 to 0.\nconst byte digitPatterns[10] = {\n  0b1000000, // 0: A,B,C,D,E,F ON (G OFF)\n  0b1111001, // 1: B,C ON\n  0b0100100, // 2: A,B,D,E,G ON\n  0b0110000, // 3: A,B,C,D,G ON\n  0b0011001, // 4: B,C,F,G ON\n  0b0010010, // 5: A,C,D,F,G ON\n  0b0000010, // 6: A,C,D,E,F,G ON\n  0b1111000, // 7: A,B,C ON\n  0b0000000, // 8: All segments ON\n  0b0010000  // 9: A,B,C,D,F,G ON\n};\n\nint currentDigit = 0;\nunsigned long lastUpdateTime = 0;\n\nvoid setup() {\n  // Initialize shift register pins\n  pinMode(LATCH_PIN, OUTPUT);\n  pinMode(CLOCK_PIN, OUTPUT);\n  pinMode(DATA_PIN, OUTPUT);\n\n  // Initialize LED bar graph pins\n  for (int i = 0; i < 10; i++) {\n    pinMode(barGraphPins[i], OUTPUT);\n  }\n\n  // Initialize potentiometer pins\n  pinMode(POT1_PIN, INPUT);\n  pinMode(POT2_PIN, INPUT);\n  pinMode(POT3_PIN, INPUT);\n\n  lastUpdateTime = millis();\n}\n\nvoid loop() {\n  // Read potentiometers\n  int val1 = analogRead(POT1_PIN); // 0 to 1023\n  int val2 = analogRead(POT2_PIN); // 0 to 1023\n  int val3 = analogRead(POT3_PIN); // 0 to 1023\n\n  // Map pot1 (0-1023) to brightness (0-255)\n  int brightness = map(val1, 0, 1023, 0, 255);\n\n  // Map pot2 and pot3 to speed range (1000ms to 2000ms total)\n  // pot2 contributes 500ms range, pot3 contributes 500ms range -> sum between 1000 and 2000 ms.\n  long speed2 = map(val2, 0, 1023, 500, 1000);\n  long speed3 = map(val3, 0, 1023, 500, 1000);\n  long interval = speed2 + speed3; // Total interval between 1000ms (1s) and 2000ms (2s)\n\n  // Check if it's time to update the digit\n  unsigned long currentTime = millis();\n  if (currentTime - lastUpdateTime >= interval) {\n    lastUpdateTime = currentTime;\n    currentDigit = (currentDigit + 1) % 10;\n  }\n\n  // Update 7-segment display via 74HC595\n  digitalWrite(LATCH_PIN, LOW);\n  shiftOut(DATA_PIN, CLOCK_PIN, MSBFIRST, digitPatterns[currentDigit]);\n  digitalWrite(LATCH_PIN, HIGH);\n\n  // Update LED bar graph: light up 'currentDigit' number of segments with 'brightness'\n  for (int i = 0; i < 10; i++) {\n    if (i < currentDigit) {\n      analogWrite(barGraphPins[i], brightness);\n    } else {\n      analogWrite(barGraphPins[i], 0);\n    }\n  }\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 2419,
+ "output_tokens": 1230,
+ "thought_tokens": 0,
+ "llm_latency_s": 3.704,
+ "wall_s": 4.93,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true,
+ "hidden": {
+  "status": "fail",
+  "msg": [
+   0,
+   0,
+   1
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": false,
+    "checks": [
+     {
+      "t": 4.5,
+      "expect": {
+       "sevseg1": "2",
+       "bargraph1": [
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "observed": {
+       "t": 4.5,
+       "sevseg1": "4",
+       "bargraph1": [
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "passed": false,
+      "failed": [
+       "sevseg1",
+       "bargraph1"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": false,
+    "checks": [
+     {
+      "t": 28.9,
+      "expect": {
+       "sevseg1": "8",
+       "bargraph1": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0
+       ]
+      },
+      "observed": {
+       "t": 28.9,
+       "sevseg1": "6",
+       "bargraph1": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "passed": false,
+      "failed": [
+       "sevseg1",
+       "bargraph1"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": true,
+    "checks": [
+     {
+      "t": 31.15,
+      "expect": {
+       "sevseg1": "8",
+       "bargraph1": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "observed": {
+       "t": 31.15,
+       "sevseg1": "8",
+       "bargraph1": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   }
+  ]
+ }
+}

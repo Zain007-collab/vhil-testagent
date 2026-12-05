@@ -1,0 +1,108 @@
+{
+ "task_id": 91,
+ "status": "done",
+ "config": "no_intention",
+ "final_code": "#include <Servo.h>\n\n// Define pins based on connections\nconst int led1Pin = 2;\nconst int led2Pin = 3;\nconst int servo1Pin = 4;\nconst int servo2Pin = 5;\nconst int servo3Pin = 6;\n\n// Create Servo objects\nServo servo1;\nServo servo2;\nServo servo3;\n\n// Timing variables for millis() non-blocking execution\nunsigned long previousLedMillis = 0;\nunsigned long previousServoMillis = 0;\n\nconst long ledInterval = 2000;   // LED alternates every 2000 ms\nconst long servoInterval = 2000; // Servos change state every 2000 ms\n\nbool ledState = false;           // false: led1 ON, led2 OFF; true: led1 OFF, led2 ON\nint servoState = 0;              // 0: State 1, 1: State 2\n\nvoid setup() {\n  // Initialize LED pins\n  pinMode(led1Pin, OUTPUT);\n  pinMode(led2Pin, OUTPUT);\n\n  // Initialize LEDs to OFF (Initial rule: both LEDs off)\n  digitalWrite(led1Pin, LOW);\n  digitalWrite(led2Pin, LOW);\n\n  // Attach servos and set to initial positions (0\u00b0)\n  servo1.attach(servo1Pin);\n  servo2.attach(servo2Pin);\n  servo3.attach(servo3Pin);\n\n  servo1.write(0);\n  servo2.write(0);\n  servo3.write(0);\n\n  // Reset timers\n  unsigned long currentMillis = millis();\n  previousLedMillis = currentMillis;\n  previousServoMillis = currentMillis;\n}\n\nvoid loop() {\n  unsigned long currentMillis = millis();\n\n  // LED Behavior: Blink alternately every 2000 ms\n  if (currentMillis - previousLedMillis >= ledInterval) {\n    previousLedMillis = currentMillis;\n    ledState = !ledState;\n\n    if (ledState) {\n      digitalWrite(led1Pin, LOW);\n      digitalWrite(led2Pin, HIGH);\n    } else {\n      digitalWrite(led1Pin, HIGH);\n      digitalWrite(led2Pin, LOW);\n    }\n  }\n\n  // Servo Behavior: Alternate between two states every 2000 ms\n  if (currentMillis - previousServoMillis >= servoInterval) {\n    previousServoMillis = currentMillis;\n    servoState = 1 - servoState; // Toggle between 0 and 1\n\n    if (servoState == 0) {\n      // State 1: servo1 to 0\u00b0, servo2 to 90\u00b0, servo3 to 180\u00b0\n      servo1.write(0);\n      servo2.write(90);\n      servo3.write(180);\n    } else {\n      // State 2: servo1 to 180\u00b0, servo2 to 0\u00b0, servo3 to 90\u00b0\n      servo1.write(180);\n      servo2.write(0);\n      servo3.write(90);\n    }\n  }\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 1239,
+ "output_tokens": 720,
+ "thought_tokens": 0,
+ "llm_latency_s": 2.76,
+ "wall_s": 4.17,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true,
+ "hidden": {
+  "status": "pass",
+  "msg": [
+   1,
+   1,
+   1
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": true,
+    "checks": [
+     {
+      "t": 6.25,
+      "expect": {
+       "servo1": 180.0,
+       "servo2": 0.0,
+       "servo3": 90.0,
+       "led1": "off",
+       "led2": "on"
+      },
+      "observed": {
+       "t": 6.25,
+       "led1": 0.0,
+       "led2": 1.0,
+       "servo1": 180.0,
+       "servo2": 0.0,
+       "servo3": 90.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": true,
+    "checks": [
+     {
+      "t": 3.8,
+      "expect": {
+       "servo1": 180.0,
+       "servo2": 0.0,
+       "servo3": 90.0,
+       "led1": "off",
+       "led2": "on"
+      },
+      "observed": {
+       "t": 3.8,
+       "led1": 0.0,
+       "led2": 1.0,
+       "servo1": 180.0,
+       "servo2": 0.0,
+       "servo3": 90.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": true,
+    "checks": [
+     {
+      "t": 5.8,
+      "expect": {
+       "servo1": 0.0,
+       "servo2": 90.0,
+       "servo3": 180.0,
+       "led1": "on",
+       "led2": "off"
+      },
+      "observed": {
+       "t": 5.8,
+       "led1": 1.0,
+       "led2": 0.0,
+       "servo1": 0.0,
+       "servo2": 90.0,
+       "servo3": 180.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,215 @@
+{
+ "task_id": 115,
+ "status": "done",
+ "config": "full",
+ "final_code": "// Pin definitions based on connections\nconst int led1Pin = 2;\nconst int led2Pin = 3;\nconst int led3Pin = 4;\n\nconst int rgb1R = 5;\nconst int rgb1G = 6;\nconst int rgb1B = 7;\n\nconst int rgb2R = 8;\nconst int rgb2G = 9;\nconst int rgb2B = 10;\n\n// Shift register pins\nconst int dataPin = A0;   // DS\nconst int latchPin = A1;  // STCP\nconst int clockPin = A2;  // SHCP\n\n// Segment mappings for common anode 7-segment display (lit = LOW)\n// Connections: Q0=A, Q1=B, Q2=C, Q3=D, Q4=E, Q5=F, Q6=G\n// Inverted bits for common anode: 0 means segment is ON, 1 means OFF.\nconst byte digitCodes[10] = {\n  ~0x3F, // 0: ABCDEF\n  ~0x06, // 1: BC\n  ~0x5B, // 2: ABDEG\n  ~0x4F, // 3: ABCDG\n  ~0x66, // 4: BCFG\n  ~0x6D, // 5: ACDFG\n  ~0x7D, // 6: ACDEFG\n  ~0x07, // 7: ABC\n  ~0x7F, // 8: ABCDEFG\n  ~0x6F  // 9: ABCDFG\n};\n\nvoid displayNumbers(int num1, int num2) {\n  digitalWrite(latchPin, LOW);\n  shiftOut(dataPin, clockPin, MSBFIRST, digitCodes[num2]); // sr2 gets num2\n  shiftOut(dataPin, clockPin, MSBFIRST, digitCodes[num1]); // sr1 gets num1\n  digitalWrite(latchPin, HIGH);\n}\n\nvoid setRGBColor(int rPin, int gPin, int bPin, int colorIndex) {\n  if (colorIndex == 0) { // Red\n    analogWrite(rPin, 255);\n    analogWrite(gPin, 0);\n    analogWrite(bPin, 0);\n  } else if (colorIndex == 1) { // Green\n    analogWrite(rPin, 0);\n    analogWrite(gPin, 255);\n    analogWrite(bPin, 0);\n  } else if (colorIndex == 2) { // Blue\n    analogWrite(rPin, 0);\n    analogWrite(gPin, 0);\n    analogWrite(bPin, 255);\n  } else if (colorIndex == 3) { // White\n    analogWrite(rPin, 255);\n    analogWrite(gPin, 255);\n    analogWrite(bPin, 255);\n  }\n}\n\nvoid setup() {\n  pinMode(led1Pin, OUTPUT);\n  pinMode(led2Pin, OUTPUT);\n  pinMode(led3Pin, OUTPUT);\n\n  pinMode(rgb1R, OUTPUT);\n  pinMode(rgb1G, OUTPUT);\n  pinMode(rgb1B, OUTPUT);\n  pinMode(rgb2R, OUTPUT);\n  pinMode(rgb2G, OUTPUT);\n  pinMode(rgb2B, OUTPUT);\n\n  pinMode(dataPin, OUTPUT);\n  pinMode(latchPin, OUTPUT);\n  pinMode(clockPin, OUTPUT);\n\n  // Initialization: Upon powering on, displays should show \"99\", all LEDs off\n  displayNumbers(9, 9);\n  \n  digitalWrite(led1Pin, LOW);\n  digitalWrite(led2Pin, LOW);\n  digitalWrite(led3Pin, LOW);\n\n  analogWrite(rgb1R, 0);\n  analogWrite(rgb1G, 0);\n  analogWrite(rgb1B, 0);\n  analogWrite(rgb2R, 0);\n  analogWrite(rgb2G, 0);\n  analogWrite(rgb2B, 0);\n}\n\nvoid loop() {\n  // Countdown from 9 down to 0\n  for (int i = 9; i >= 0; i--) {\n    // 1. Update 7-segment display to current countdown value\n    displayNumbers(i, i);\n\n    // 2. Single-color LEDs sequence: led1 (at i=9), led2 (at i=8), led3 (at i=7), repeating\n    int ledStep = (9 - i) % 3;\n    digitalWrite(led1Pin, (ledStep == 0) ? HIGH : LOW);\n    digitalWrite(led2Pin, (ledStep == 1) ? HIGH : LOW);\n    digitalWrite(led3Pin, (ledStep == 2) ? HIGH : LOW);\n\n    // 3. RGB LEDs cycle through red, green, blue\n    int colorIdx = (9 - i) % 3; // 0: Red, 1: Green, 2: Blue\n    if (i == 0) {\n      // When countdown reaches 0: RGB LEDs should display a steady white light\n      setRGBColor(rgb1R, rgb1G, rgb1B, 3);\n      setRGBColor(rgb2R, rgb2G, rgb2B, 3);\n      // all single-color LEDs should turn off\n      digitalWrite(led1Pin, LOW);\n      digitalWrite(led2Pin, LOW);\n      digitalWrite(led3Pin, LOW);\n      // 7-segment displays show \"00\"\n      displayNumbers(0, 0);\n    } else {\n      setRGBColor(rgb1R, rgb1G, rgb1B, colorIdx);\n      setRGBColor(rgb2R, rgb2G, rgb2B, colorIdx);\n    }\n\n    // Wait for 2 seconds per step\n    delay(2000);\n  }\n}\n",
+ "self_verified": false,
+ "attempts": 3,
+ "final_attempt": 3,
+ "llm_calls": 4,
+ "prompt_tokens": 15886,
+ "output_tokens": 5618,
+ "thought_tokens": 0,
+ "llm_latency_s": 47.317,
+ "wall_s": 52.58,
+ "intention_tests": 5,
+ "verifications": 3,
+ "final_compiled": true,
+ "hidden": {
+  "status": "pass",
+  "msg": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": true,
+    "checks": [
+     {
+      "t": 0.5,
+      "expect": {
+       "led1": "on",
+       "led2": "off",
+       "led3": "off",
+       "rgb1": [
+        1.0,
+        0.0,
+        0.0
+       ],
+       "rgb2": [
+        1.0,
+        0.0,
+        0.0
+       ],
+       "sevseg1": "9",
+       "sevseg2": "9"
+      },
+      "observed": {
+       "t": 0.5,
+       "led1": 1.0,
+       "led2": 0.0,
+       "led3": 0.0,
+       "rgb1": [
+        1.0,
+        0.0,
+        0.0
+       ],
+       "rgb2": [
+        1.0,
+        0.0,
+        0.0
+       ],
+       "sevseg1": "9",
+       "sevseg2": "9"
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": true,
+    "checks": [
+     {
+      "t": 3.0,
+      "expect": {
+       "led1": "off",
+       "led2": "on",
+       "led3": "off",
+       "rgb1": [
+        0.0,
+        1.0,
+        0.0
+       ],
+       "rgb2": [
+        0.0,
+        1.0,
+        0.0
+       ],
+       "sevseg1": "8",
+       "sevseg2": "8"
+      },
+      "observed": {
+       "t": 3.0,
+       "led1": 0.0,
+       "led2": 1.0,
+       "led3": 0.0,
+       "rgb1": [
+        0.0,
+        1.0,
+        0.0
+       ],
+       "rgb2": [
+        0.0,
+        1.0,
+        0.0
+       ],
+       "sevseg1": "8",
+       "sevseg2": "8"
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": true,
+    "checks": [
+     {
+      "t": 5.0,
+      "expect": {
+       "led1": "off",
+       "led2": "off",
+       "led3": "on",
+       "rgb1": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "rgb2": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "sevseg1": "7",
+       "sevseg2": "7"
+      },
+      "observed": {
+       "t": 5.0,
+       "led1": 0.0,
+       "led2": 0.0,
+       "led3": 1.0,
+       "rgb1": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "rgb2": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "sevseg1": "7",
+       "sevseg2": "7"
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 4,
+    "passed": true,
+    "checks": [
+     {
+      "t": 7.0,
+      "expect": {
+       "led1": "on",
+       "led2": "off",
+       "led3": "off",
+       "rgb1": [
+        1.0,
+        0.0,
+        0.0
+       ],
+       "rgb2": [
+        1.0,
+        0.0,
+        0.0
+       ],
+       "sevseg1": "6",
+       "sevseg2": "6"
+      },
+      "observed": {
+       "t": 7.0,
+       "led1": 1.0,
+       "led2": 0.0,
+       "led3": 0.0,
+       "rgb1": [
+        1.0,
+        0.0,
+        0.0
+       ],
+       "rgb2": [
+        1.0,
+        0.0,
+        0.0
+       ],
+       "sevseg1": "6",
+       "sevseg2": "6"
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   }
+  ]
+ }
+}

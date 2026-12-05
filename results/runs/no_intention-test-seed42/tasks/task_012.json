@@ -1,0 +1,111 @@
+{
+ "task_id": 12,
+ "status": "done",
+ "config": "no_intention",
+ "final_code": "const int dataPin = A0;   // DS\nconst int latchPin = A1;  // STCP\nconst int clockPin = A2;  // SHCP\nconst int btnPin = 2;     // btn1\n\nint counter = 0;\nbool lastButtonState = HIGH;\nunsigned long lastDebounceTime = 0;\nconst unsigned long debounceDelay = 30; // 30ms debounce time\n\n// Segment bit patterns for Common Anode (0 = ON, 1 = OFF)\n// Bit order: [DP, G, F, E, D, C, B, A] corresponding to [Q7...Q0]\nconst byte digitPatterns[10] = {\n  0xC0, // 0: ABCDEF\n  0xF9, // 1: BC\n  0xA4, // 2: ABDEG\n  0xB0, // 3: ABCDG\n  0x99, // 4: BCFG\n  0x92, // 5: ACDFG\n  0x82, // 6: ACDEFG\n  0xF8, // 7: ABC\n  0x80, // 8: ABCDEFG\n  0x90  // 9: ABCDFG\n};\n\nvoid displayDigit(int num) {\n  digitalWrite(latchPin, LOW);\n  shiftOut(dataPin, clockPin, MSBFIRST, digitPatterns[num]);\n  digitalWrite(latchPin, HIGH);\n}\n\nvoid setup() {\n  pinMode(dataPin, OUTPUT);\n  pinMode(latchPin, OUTPUT);\n  pinMode(clockPin, OUTPUT);\n  pinMode(btnPin, INPUT_PULLUP);\n\n  // Initialization: Display 0 upon reset\n  counter = 0;\n  displayDigit(counter);\n}\n\nvoid loop() {\n  int reading = digitalRead(btnPin);\n\n  // Check if the button state has changed (due to pressing or noise)\n  if (reading != lastButtonState) {\n    lastDebounceTime = millis();\n  }\n\n  // If the stable time exceeds debounceDelay, process the button state\n  if ((millis() - lastDebounceTime) > debounceDelay) {\n    // Button is pressed when it goes LOW\n    if (reading == LOW && lastButtonState == HIGH) {\n      counter += 3;\n      if (counter > 9) {\n        counter = 0;\n      }\n      displayDigit(counter);\n    }\n  }\n\n  lastButtonState = reading;\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 1767,
+ "output_tokens": 1702,
+ "thought_tokens": 0,
+ "llm_latency_s": 4.633,
+ "wall_s": 6.23,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true,
+ "hidden": {
+  "status": "fail",
+  "msg": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": false,
+    "checks": [
+     {
+      "t": 0.653,
+      "expect": {
+       "sevseg1": "3"
+      },
+      "observed": {
+       "t": 0.653,
+       "sevseg1": "0"
+      },
+      "passed": false,
+      "failed": [
+       "sevseg1"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": false,
+    "checks": [
+     {
+      "t": 3.306,
+      "expect": {
+       "sevseg1": "6"
+      },
+      "observed": {
+       "t": 3.306,
+       "sevseg1": "0"
+      },
+      "passed": false,
+      "failed": [
+       "sevseg1"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": false,
+    "checks": [
+     {
+      "t": 5.959,
+      "expect": {
+       "sevseg1": "9"
+      },
+      "observed": {
+       "t": 5.959,
+       "sevseg1": "0"
+      },
+      "passed": false,
+      "failed": [
+       "sevseg1"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 4,
+    "passed": false,
+    "checks": [
+     {
+      "t": 14.369,
+      "expect": {
+       "sevseg1": "9"
+      },
+      "observed": {
+       "t": 14.369,
+       "sevseg1": "0"
+      },
+      "passed": false,
+      "failed": [
+       "sevseg1"
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

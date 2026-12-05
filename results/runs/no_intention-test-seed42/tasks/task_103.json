@@ -1,0 +1,108 @@
+{
+ "task_id": 103,
+ "status": "done",
+ "config": "no_intention",
+ "final_code": "#include <Servo.h>\n\n// Pin definitions based on connections\nconst int led1Pin = 2; // led1:A connected to mega:2\nconst int led2Pin = 3; // led2:A connected to mega:3\n\n// Shift register pins for 7-segment display (sevseg1)\nconst int srDS = A0;   // mega:A0 to sr1:DS\nconst int srSTCP = A1; // mega:A1 to sr1:STCP\nconst int srSHCP = A2; // mega:A2 to sr1:SHCP\n\n// Servo pins\nconst int servo1Pin = 4; // mega:4 to servo1:PWM\nconst int servo2Pin = 5; // mega:5 to servo2:PWM\n\nServo servo1;\nServo servo2;\n\n// Timing variables using millis()\nunsigned long previousMillisLED = 0;\nunsigned long previousMillisSeg = 0;\n\n// State variables\nbool led1State = LOW;\nbool led2State = HIGH;\nint currentDigit = 0;\n\n// Servo state machine variables\n// Servo sweep takes 4 seconds for 0 to 180 (or 180 to 0).\n// Pause at endpoints is 2 seconds.\n// Total cycle time = 4s (sweep) + 2s (pause) + 4s (sweep) + 2s (pause) = 12s.\nunsigned long servoStartTime = 0;\nbool firstServoRun = true;\n\n// Segment encoding for common anode display through 74HC595:\n// Connections: Q0->A, Q1->B, Q2->C, Q3->D, Q4->E, Q5->F, Q6->G\n// Common anode: segment lit when LOW, unlit when HIGH.\n// MSBFIRST: bit 7 unused/DP, bit 6=G, bit 5=F, bit 4=E, bit 3=D, bit 2=C, bit 1=B, bit 0=A.\n// 0 = A,B,C,D,E,F lit -> G,DP unlit -> bits for G..A: 0 111111 = 0x3F (inverted: segment lit=0, unlit=1 -> ~(0x3F) & 0x7F)\n// Let's compute exact byte for each digit (0-9) where bit=0 means segment ON:\n// Segments order from Q6 to Q0: G, F, E, D, C, B, A\nconst byte digitTable[10] = {\n  ~B0111111, // 0: A,B,C,D,E,F on\n  ~B0000110, // 1: B,C on\n  ~B1011011, // 2: A,B,D,E,G on\n  ~B1001111, // 3: A,B,C,D,G on\n  ~B1100110, // 4: B,C,F,G on\n  ~B1101101, // 5: A,C,D,F,G on\n  ~B1111101, // 6: A,C,D,E,F,G on\n  ~B0000111, // 7: A,B,C on\n  ~B1111111, // 8: A,B,C,D,E,F,G on\n  ~B1101111  // 9: A,B,C,D,F,G on\n};\n\nvoid shiftOutAndLatch(byte data) {\n  digitalWrite(srSTCP, LOW);\n  shiftOut(srDS, srSHCP, MSBFIRST, data);\n  digitalWrite(srSTCP, HIGH);\n}\n\nvoid setup() {\n  // Initialize LED pins\n  pinMode(led1Pin, OUTPUT);\n  pinMode(led2Pin, OUTPUT);\n\n  // Initialize Shift Register pins\n  pinMode(srDS, OUTPUT);\n  pinMode(srSTCP, OUTPUT);\n  pinMode(srSHCP, OUTPUT);\n\n  // Initialize servos\n  servo1.attach(servo1Pin);\n  servo2.attach(servo2Pin);\n  \n  // Initial positions without delay for first sweep rule\n  servo1.write(0);\n  servo2.write(180);\n\n  // Initial LED state: led1 off, led2 on\n  digitalWrite(led1Pin, led1State);\n  digitalWrite(led2Pin, led2State);\n\n  // Initial 7-segment display: 0\n  shiftOutAndLatch(digitTable[0]);\n\n  servoStartTime = millis();\n}\n\nvoid loop() {\n  unsigned long currentMillis = millis();\n\n  // 1. LEDs: Alternate every 2 seconds\n  // First led1 off (LOW), led2 on (HIGH), then led1 on, led2 off.\n  if (currentMillis - previousMillisLED >= 2000) {\n    previousMillisLED = currentMillis;\n    led1State = !led1State;\n    led2State = !led2State;\n    digitalWrite(led1Pin, led1State);\n    digitalWrite(led2Pin, led2State);\n  }\n\n  // 2. 7-Segment Display: Count 0 to 9 repeatedly, each for 2 seconds\n  if (currentMillis - previousMillisSeg >= 2000) {\n    previousMillisSeg = currentMillis;\n    currentDigit = (currentDigit + 1) % 10;\n    shiftOutAndLatch(digitTable[currentDigit]);\n  }\n\n  // 3. Servo Motors Control\n  // Servo1 sweeps 0 -> 180 -> 0 (each sweep 4s, pause 2s at endpoints)\n  // Servo2 sweeps 180 -> 0 -> 180 (opposite directions simultaneously)\n  // Total period of one full cycle (0->180->0): \n  //   - Sweep to 180: 4s\n  //   - Pause at 180: 2s\n  //   - Sweep to 0: 4s\n  //   - Pause at 0: 2s\n  //   Total = 12 seconds per full cycle.\n  \n  unsigned long servoElapsed = currentMillis - servoStartTime;\n  \n  if (firstServoRun) {\n    // Before the very first sweep starts, rule says: \"althoug the servo is in 0\u00b0 or 180\u00b0, the servo don't need to stop for 2 second.\"\n    // So the first sweep starts immediately at t = 0.\n    // Let's map time into the cycle.\n  }\n\n  unsigned long cycleTime = servoElapsed % 12000;\n  int angle1 = 0;\n  int angle2 = 180;\n\n  if (firstServoRun && servoElapsed < 4000) {\n    // First sweep from 0 to 180 directly without initial pause\n    angle1 = map(servoElapsed, 0, 4000, 0, 180);\n    angle2 = map(servoElapsed, 0, 4000, 180, 0);\n  } else {\n    if (firstServoRun && servoElapsed >= 4000) {\n      firstServoRun = false; // Transition out of special first-run case\n    }\n    \n    // Standard 12s cycle:\n    // 0 - 4000ms: sweep 0 -> 180 (servo1), 180 -> 0 (servo2)\n    // 4000 - 6000ms: pause at 180 (servo1), 0 (servo2)\n    // 6000 - 10000ms: sweep 180 -> 0 (servo1), 0 -> 180 (servo2)\n    // 10000 - 12000ms: pause at 0 (servo1), 180 (servo2)\n\n    if (cycleTime < 4000) {\n      // Sweep 0 -> 180\n      angle1 = map(cycleTime, 0, 4000, 0, 180);\n      angle2 = map(cycleTime, 0, 4000, 180, 0);\n    } else if (cycleTime < 6000) {\n      // Pause at 180 / 0\n      angle1 = 180;\n      angle2 = 0;\n    } else if (cycleTime < 10000) {\n      // Sweep 180 -> 0\n      angle1 = map(cycleTime, 6000, 10000, 180, 0);\n      angle2 = map(cycleTime, 6000, 10000, 0, 180);\n    } else {\n      // Pause at 0 / 180\n      angle1 = 0;\n      angle2 = 180;\n    }\n  }\n\n  servo1.write(angle1);\n  servo2.write(angle2);\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 2075,
+ "output_tokens": 2181,
+ "thought_tokens": 0,
+ "llm_latency_s": 5.553,
+ "wall_s": 6.79,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true,
+ "hidden": {
+  "status": "pass",
+  "msg": [
+   1,
+   1,
+   1
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": true,
+    "checks": [
+     {
+      "t": 4.25,
+      "expect": {
+       "led1": "off",
+       "led2": "on",
+       "sevseg1": "2",
+       "servo1": 180.0,
+       "servo2": 0.0
+      },
+      "observed": {
+       "t": 4.25,
+       "led1": 0.0,
+       "led2": 1.0,
+       "sevseg1": "2",
+       "servo1": 180.0,
+       "servo2": 0.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": true,
+    "checks": [
+     {
+      "t": 16.25,
+      "expect": {
+       "led1": "off",
+       "led2": "on",
+       "sevseg1": "8",
+       "servo1": 180.0,
+       "servo2": 0.0
+      },
+      "observed": {
+       "t": 16.25,
+       "led1": 0.0,
+       "led2": 1.0,
+       "sevseg1": "8",
+       "servo1": 180.0,
+       "servo2": 0.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": true,
+    "checks": [
+     {
+      "t": 16.55,
+      "expect": {
+       "led1": "off",
+       "led2": "on",
+       "sevseg1": "8",
+       "servo1": 180.0,
+       "servo2": 0.0
+      },
+      "observed": {
+       "t": 16.55,
+       "led1": 0.0,
+       "led2": 1.0,
+       "sevseg1": "8",
+       "servo1": 180.0,
+       "servo2": 0.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   }
+  ]
+ }
+}

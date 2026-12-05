@@ -1,0 +1,119 @@
+{
+ "task_id": 25,
+ "status": "done",
+ "config": "full",
+ "final_code": "#include <Servo.h>\n\n// Define pins based on the connections\nconst int pot1Pin = A3;\nconst int pot2Pin = A4;\n\nconst int servo1Pin = 2;\nconst int servo2Pin = 3;\nconst int servo3Pin = 4;\n\n// Create servo objects\nServo servo1;\nServo servo2;\nServo servo3;\n\nvoid setup() {\n  // Attach the servos to their respective digital pins\n  servo1.attach(servo1Pin);\n  servo2.attach(servo2Pin);\n  servo3.attach(servo3Pin);\n\n  // Initialize servos to a known position (e.g., 0 degrees) immediately after attach\n  servo1.write(0);\n  servo2.write(0);\n  servo3.write(0);\n}\n\nvoid loop() {\n  // Read the values from the slide potentiometers (0 to 1023)\n  int pot1Value = analogRead(pot1Pin);\n  int pot2Value = analogRead(pot2Pin);\n\n  // Map the potentiometer values from 0-1023 to servo angles from 0-180 degrees\n  int angle1 = map(pot1Value, 0, 1023, 0, 180);\n  int angle2 = map(pot2Value, 0, 1023, 0, 180);\n\n  // Control the servos with the mapped angles\n  servo1.write(angle1);\n  servo2.write(angle2);\n  servo3.write(angle2);\n\n  // Small delay for smooth operation and stability\n  delay(15);\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 2,
+ "prompt_tokens": 2708,
+ "output_tokens": 877,
+ "thought_tokens": 0,
+ "llm_latency_s": 27.934,
+ "wall_s": 29.38,
+ "intention_tests": 4,
+ "verifications": 1,
+ "final_compiled": true,
+ "hidden": {
+  "status": "pass",
+  "msg": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": true,
+    "checks": [
+     {
+      "t": 0.9,
+      "expect": {
+       "servo1": 0.0,
+       "servo2": 0.0,
+       "servo3": 0.0
+      },
+      "observed": {
+       "t": 0.9,
+       "servo1": 0.0,
+       "servo2": 0.0,
+       "servo3": 0.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": true,
+    "checks": [
+     {
+      "t": 1.75,
+      "expect": {
+       "servo1": 180.0,
+       "servo2": 0.0,
+       "servo3": 0.0
+      },
+      "observed": {
+       "t": 1.75,
+       "servo1": 180.0,
+       "servo2": 0.0,
+       "servo3": 0.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": true,
+    "checks": [
+     {
+      "t": 3.25,
+      "expect": {
+       "servo1": 180.0,
+       "servo2": 180.0,
+       "servo3": 180.0
+      },
+      "observed": {
+       "t": 3.25,
+       "servo1": 180.0,
+       "servo2": 180.0,
+       "servo3": 180.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 4,
+    "passed": true,
+    "checks": [
+     {
+      "t": 4.75,
+      "expect": {
+       "servo1": 0.0,
+       "servo2": 180.0,
+       "servo3": 180.0
+      },
+      "observed": {
+       "t": 4.75,
+       "servo1": 0.0,
+       "servo2": 180.0,
+       "servo3": 180.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   }
+  ]
+ }
+}

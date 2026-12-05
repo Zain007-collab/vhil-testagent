@@ -1,0 +1,191 @@
+{
+ "task_id": 56,
+ "status": "done",
+ "config": "no_repair",
+ "final_code": "// Pins definition based on connections\n// RGB LED 1\nconst int rgb1_R = 2;\nconst int rgb1_G = 3;\nconst int rgb1_B = 4;\n\n// RGB LED 2\nconst int rgb2_R = 5;\nconst int rgb2_G = 6;\nconst int rgb2_B = 7;\n\n// Shift Registers (74HC595 chained: sr1 then sr2)\nconst int sr_DS = A0;   // data pin\nconst int sr_STCP = A1; // latch pin\nconst int sr_SHCP = A2; // clock pin\n\n// Color sequence definition (Red, Green, Blue, Yellow, Cyan, Magenta, White)\n// Common cathode RGB: HIGH = ON, LOW = OFF\nstruct Color {\n  byte r;\n  byte g;\n  byte b;\n};\n\nColor colors[] = {\n  {255,   0,   0},  // Red\n  {  0, 255,   0},  // Green\n  {  0,   0, 255},  // Blue\n  {255, 255,   0},  // Yellow\n  {  0, 255, 255},  // Cyan\n  {255,   0, 255},  // Magenta\n  {255, 255, 255}   // White\n};\n\nconst int numColors = 7;\nint currentColorIndex = 0;\n\n// Number sequence for 7-segment displays (00 to 99)\nint currentNumber = 0;\n\n// Timing variables\nunsigned long previousMillis = 0;\nconst long interval = 2000; // 2 seconds\n\n// 7-segment bit pattern for common anode displays:\n// Segments: A=Q0, B=Q1, C=Q2, D=Q3, E=Q4, F=Q5, G=Q6\n// Common anode: segment is lit when pin is LOW (bit = 0), off when HIGH (bit = 1)\nbyte getDigitBitPattern(int digit) {\n  byte pattern = 0xFF; // All segments off by default (HIGH)\n  switch (digit) {\n    case 0: pattern = ~(_BV(0) | _BV(1) | _BV(2) | _BV(3) | _BV(4) | _BV(5)); break; // ABCDEF\n    case 1: pattern = ~(_BV(1) | _BV(2)); break;                                       // BC\n    case 2: pattern = ~(_BV(0) | _BV(1) | _BV(6) | _BV(4) | _BV(3)); break;           // ABDEG\n    case 3: pattern = ~(_BV(0) | _BV(1) | _BV(2) | _BV(3) | _BV(6)); break;           // ABCDG\n    case 4: pattern = ~(_BV(1) | _BV(2) | _BV(5) | _BV(6)); break;                    // BCFG\n    case 5: pattern = ~(_BV(0) | _BV(2) | _BV(3) | _BV(5) | _BV(6)); break;           // ACDFG\n    case 6: pattern = ~(_BV(0) | _BV(2) | _BV(3) | _BV(4) | _BV(5) | _BV(6)); break;    // ACDEFG\n    case 7: pattern = ~(_BV(0) | _BV(1) | _BV(2)); break;                             // ABC\n    case 8: pattern = ~(_BV(0) | _BV(1) | _BV(2) | _BV(3) | _BV(4) | _BV(5) | _BV(6)); break; // ABCDEFG\n    case 9: pattern = ~(_BV(0) | _BV(1) | _BV(2) | _BV(3) | _BV(5) | _BV(6)); break;    // ABCDFG\n  }\n  return pattern;\n}\n\nvoid setRGBColor(Color c) {\n  // RGB LED 1\n  analogWrite(rgb1_R, c.r);\n  analogWrite(rgb1_G, c.g);\n  analogWrite(rgb1_B, c.b);\n\n  // RGB LED 2\n  analogWrite(rgb2_R, c.r);\n  analogWrite(rgb2_G, c.g);\n  analogWrite(rgb2_B, c.b);\n}\n\nvoid updateDisplays(int number) {\n  int tens = number / 10;\n  int units = number % 10;\n\n  byte patternTens = getDigitBitPattern(tens);\n  byte patternUnits = getDigitBitPattern(units);\n\n  digitalWrite(sr_STCP, LOW);\n  \n  // Since sr1 is chained to sr2 (sr1:Q7S -> sr2:DS), \n  // we shift out the data for the last register in the chain (sr2 -> units) first, \n  // then the data for the first register (sr1 -> tens).\n  shiftOut(sr_DS, sr_SHCP, MSBFIRST, patternUnits);\n  shiftOut(sr_DS, sr_SHCP, MSBFIRST, patternTens);\n  \n  digitalWrite(sr_STCP, HIGH);\n}\n\nvoid setup() {\n  // Configure RGB LED pins as outputs\n  pinMode(rgb1_R, OUTPUT);\n  pinMode(rgb1_G, OUTPUT);\n  pinMode(rgb1_B, OUTPUT);\n  pinMode(rgb2_R, OUTPUT);\n  pinMode(rgb2_G, OUTPUT);\n  pinMode(rgb2_B, OUTPUT);\n\n  // Configure Shift Register control pins as outputs\n  pinMode(sr_DS, OUTPUT);\n  pinMode(sr_STCP, OUTPUT);\n  pinMode(sr_SHCP, OUTPUT);\n\n  // Initial State: RGB LEDs display Red, 7-segment shows \"00\"\n  setRGBColor(colors[currentColorIndex]);\n  updateDisplays(currentNumber);\n  \n  previousMillis = millis();\n}\n\nvoid loop() {\n  unsigned long currentMillis = millis();\n\n  // Check if 2 seconds have passed\n  if (currentMillis - previousMillis >= interval) {\n    previousMillis = currentMillis;\n\n    // Update RGB Color\n    currentColorIndex = (currentColorIndex + 1) % numColors;\n    setRGBColor(colors[currentColorIndex]);\n\n    // Update 7-Segment Number\n    currentNumber++;\n    if (currentNumber > 99) {\n      currentNumber = 0;\n    }\n    updateDisplays(currentNumber);\n  }\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 2207,
+ "output_tokens": 1579,
+ "thought_tokens": 0,
+ "llm_latency_s": 12.377,
+ "wall_s": 13.79,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true,
+ "hidden": {
+  "status": "pass",
+  "msg": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": true,
+    "checks": [
+     {
+      "t": 2.25,
+      "expect": {
+       "rgb1": [
+        0.0,
+        1.0,
+        0.0
+       ],
+       "rgb2": [
+        0.0,
+        1.0,
+        0.0
+       ],
+       "sevseg1": "0",
+       "sevseg2": "1"
+      },
+      "observed": {
+       "t": 2.25,
+       "rgb1": [
+        0.0,
+        1.0,
+        0.0
+       ],
+       "rgb2": [
+        0.0,
+        1.0,
+        0.0
+       ],
+       "sevseg1": "0",
+       "sevseg2": "1"
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": true,
+    "checks": [
+     {
+      "t": 8.4,
+      "expect": {
+       "rgb1": [
+        0.0,
+        1.0,
+        1.0
+       ],
+       "rgb2": [
+        0.0,
+        1.0,
+        1.0
+       ],
+       "sevseg1": "0",
+       "sevseg2": "4"
+      },
+      "observed": {
+       "t": 8.4,
+       "rgb1": [
+        0.0,
+        1.0,
+        1.0
+       ],
+       "rgb2": [
+        0.0,
+        1.0,
+        1.0
+       ],
+       "sevseg1": "0",
+       "sevseg2": "4"
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": true,
+    "checks": [
+     {
+      "t": 18.6,
+      "expect": {
+       "rgb1": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "rgb2": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "sevseg1": "0",
+       "sevseg2": "9"
+      },
+      "observed": {
+       "t": 18.6,
+       "rgb1": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "rgb2": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "sevseg1": "0",
+       "sevseg2": "9"
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 4,
+    "passed": true,
+    "checks": [
+     {
+      "t": 32.8,
+      "expect": {
+       "rgb1": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "rgb2": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "sevseg1": "1",
+       "sevseg2": "6"
+      },
+      "observed": {
+       "t": 32.8,
+       "rgb1": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "rgb2": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "sevseg1": "1",
+       "sevseg2": "6"
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   }
+  ]
+ }
+}

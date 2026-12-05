@@ -1,0 +1,119 @@
+{
+ "task_id": 21,
+ "status": "done",
+ "config": "full",
+ "final_code": "#include <Servo.h>\n\n// Define servo objects\nServo servo1;\nServo servo2;\nServo servo3;\n\n// Define PWM pins for the servos based on connections\nconst int servo1Pin = 2;\nconst int servo2Pin = 3;\nconst int servo3Pin = 4;\n\n// Timing variables\nunsigned long previousMillis = 0;\nconst long interval = 2000; // 2 seconds pause\nint stepState = 0;\n\nvoid setup() {\n  // Attach servos to their respective pins\n  servo1.attach(servo1Pin);\n  servo2.attach(servo2Pin);\n  servo3.attach(servo3Pin);\n\n  // Initialization: Upon powering on or resetting, all servos start at 0 degrees.\n  // Rule 1: Servo1 = 0, Servo2 = 0, Servo3 = 0, maintain for 2 seconds.\n  servo1.write(0);\n  servo2.write(0);\n  servo3.write(0);\n  \n  previousMillis = millis();\n  stepState = 1; // Next step will be step 2\n}\n\nvoid loop() {\n  unsigned long currentMillis = millis();\n\n  // Check if 2 seconds have elapsed\n  if (currentMillis - previousMillis >= interval) {\n    previousMillis = currentMillis;\n\n    // Execute sequence based on the current step state\n    switch (stepState) {\n      case 1:\n        // Step 2: Servo1 = 0, Servo2 = 45, Servo3 = 90\n        servo1.write(0);\n        servo2.write(45);\n        servo3.write(90);\n        stepState = 2;\n        break;\n\n      case 2:\n        // Step 3: Servo1 = 45, Servo2 = 90, Servo3 = 135\n        servo1.write(45);\n        servo2.write(90);\n        servo3.write(135);\n        stepState = 3;\n        break;\n\n      case 3:\n        // Step 4: Servo1 = 90, Servo2 = 135, Servo3 = 180\n        servo1.write(90);\n        servo2.write(135);\n        servo3.write(180);\n        stepState = 4;\n        break;\n\n      case 4:\n        // Step 5: Servo1 = 135, Servo2 = 180, Servo3 = 0\n        servo1.write(135);\n        servo2.write(180);\n        servo3.write(0);\n        stepState = 5;\n        break;\n\n      case 5:\n        // Step 6: Servo1 = 180, Servo2 = 0, Servo3 = 45\n        servo1.write(180);\n        servo2.write(0);\n        servo3.write(45);\n        // Rule 7: The sequence should then repeat from step 2.\n        stepState = 1; \n        break;\n\n      default:\n        stepState = 1;\n        break;\n    }\n  }\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 2,
+ "prompt_tokens": 2540,
+ "output_tokens": 1276,
+ "thought_tokens": 0,
+ "llm_latency_s": 75.111,
+ "wall_s": 76.62,
+ "intention_tests": 5,
+ "verifications": 1,
+ "final_compiled": true,
+ "hidden": {
+  "status": "pass",
+  "msg": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": true,
+    "checks": [
+     {
+      "t": 3.0,
+      "expect": {
+       "servo1": 0.0,
+       "servo2": 45.0,
+       "servo3": 90.0
+      },
+      "observed": {
+       "t": 3.0,
+       "servo1": 0.0,
+       "servo2": 45.0,
+       "servo3": 90.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": true,
+    "checks": [
+     {
+      "t": 12.25,
+      "expect": {
+       "servo1": 0.0,
+       "servo2": 45.0,
+       "servo3": 90.0
+      },
+      "observed": {
+       "t": 12.25,
+       "servo1": 0.0,
+       "servo2": 45.0,
+       "servo3": 90.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": true,
+    "checks": [
+     {
+      "t": 12.25,
+      "expect": {
+       "servo1": 0.0,
+       "servo2": 45.0,
+       "servo3": 90.0
+      },
+      "observed": {
+       "t": 12.25,
+       "servo1": 0.0,
+       "servo2": 45.0,
+       "servo3": 90.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 4,
+    "passed": true,
+    "checks": [
+     {
+      "t": 15.8,
+      "expect": {
+       "servo1": 45.0,
+       "servo2": 90.0,
+       "servo3": 135.0
+      },
+      "observed": {
+       "t": 15.8,
+       "servo1": 45.0,
+       "servo2": 90.0,
+       "servo3": 135.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   }
+  ]
+ }
+}

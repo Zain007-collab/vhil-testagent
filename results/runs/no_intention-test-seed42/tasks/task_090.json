@@ -1,0 +1,135 @@
+{
+ "task_id": 90,
+ "status": "done",
+ "config": "no_intention",
+ "final_code": "#include <Servo.h>\n\n// Define pins based on connections\nconst int led1Pin = 2;\nconst int led2Pin = 3;\nconst int led3Pin = 4;\nconst int servo1Pin = 5;\nconst int servo2Pin = 6;\n\nServo servo1;\nServo servo2;\n\n// State machine definition\nenum State {\n  SERVO1_MOVING,\n  SERVO2_MOVING,\n  FINISHED_STATE,\n  RESET_STATE\n};\n\nState currentState = SERVO1_MOVING;\n\nint servo1Angle = 0;\nint servo2Angle = 180;\n\nunsigned long previousMillis = 0;\nconst long interval = 2000; // 2 seconds delay\n\nvoid setup() {\n  // Initialize LED pins as outputs\n  pinMode(led1Pin, OUTPUT);\n  pinMode(led2Pin, OUTPUT);\n  pinMode(led3Pin, OUTPUT);\n\n  // Initialize servos\n  servo1.attach(servo1Pin);\n  servo2.attach(servo2Pin);\n\n  // Initial positions: Servo1 at 0, Servo2 at 180\n  servo1.write(0);\n  servo2.write(180);\n\n  // All LEDs off initially\n  digitalWrite(led1Pin, LOW);\n  digitalWrite(led2Pin, LOW);\n  digitalWrite(led3Pin, LOW);\n\n  previousMillis = millis();\n}\n\nvoid loop() {\n  unsigned long currentMillis = millis();\n\n  switch (currentState) {\n    case SERVO1_MOVING:\n      // LED1 lights up when Servo1 is moving\n      digitalWrite(led1Pin, HIGH);\n      digitalWrite(led2Pin, LOW);\n      digitalWrite(led3Pin, LOW);\n\n      if (currentMillis - previousMillis >= interval) {\n        previousMillis = currentMillis;\n        servo1Angle += 30;\n        if (servo1Angle <= 180) {\n          servo1.write(servo1Angle);\n        }\n\n        // Check if Servo1 has reached 180\n        if (servo1Angle >= 180) {\n          digitalWrite(led1Pin, LOW); // Turn off LED1\n          currentState = SERVO2_MOVING;\n        }\n      }\n      break;\n\n    case SERVO2_MOVING:\n      // LED2 lights up when Servo2 is moving\n      digitalWrite(led1Pin, LOW);\n      digitalWrite(led2Pin, HIGH);\n      digitalWrite(led3Pin, LOW);\n\n      if (currentMillis - previousMillis >= interval) {\n        previousMillis = currentMillis;\n        servo2Angle -= 30;\n        if (servo2Angle >= 0) {\n          servo2.write(servo2Angle);\n        }\n\n        // Check if Servo2 has reached 0\n        if (servo2Angle <= 0) {\n          digitalWrite(led2Pin, LOW); // Turn off LED2\n          currentState = FINISHED_STATE;\n        }\n      }\n      break;\n\n    case FINISHED_STATE:\n      // Both servos reached target (Servo1 = 180, Servo2 = 0), LED3 lights up\n      digitalWrite(led1Pin, LOW);\n      digitalWrite(led2Pin, LOW);\n      digitalWrite(led3Pin, HIGH);\n\n      if (currentMillis - previousMillis >= interval) {\n        previousMillis = currentMillis;\n        digitalWrite(led3Pin, LOW); // Turn off LED3\n        currentState = RESET_STATE;\n      }\n      break;\n\n    case RESET_STATE:\n      // Reset servos to initial positions\n      servo1Angle = 0;\n      servo2Angle = 180;\n      servo1.write(servo1Angle);\n      servo2.write(servo2Angle);\n\n      // Transition back to Servo1 moving\n      currentState = SERVO1_MOVING;\n      previousMillis = millis();\n      break;\n  }\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 1275,
+ "output_tokens": 917,
+ "thought_tokens": 0,
+ "llm_latency_s": 2.694,
+ "wall_s": 4.41,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true,
+ "hidden": {
+  "status": "pass",
+  "msg": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": true,
+    "checks": [
+     {
+      "t": 0.7,
+      "expect": {
+       "led1": "on",
+       "led2": "off",
+       "led3": "off",
+       "servo1": 0.0,
+       "servo2": 180.0
+      },
+      "observed": {
+       "t": 0.7,
+       "led1": 1.0,
+       "led2": 0.0,
+       "led3": 0.0,
+       "servo1": 0.0,
+       "servo2": 180.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": true,
+    "checks": [
+     {
+      "t": 9.0,
+      "expect": {
+       "led1": "on",
+       "led2": "off",
+       "led3": "off",
+       "servo1": 119.97,
+       "servo2": 180.0
+      },
+      "observed": {
+       "t": 9.0,
+       "led1": 1.0,
+       "led2": 0.0,
+       "led3": 0.0,
+       "servo1": 120.0,
+       "servo2": 180.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": true,
+    "checks": [
+     {
+      "t": 17.0,
+      "expect": {
+       "led1": "off",
+       "led2": "on",
+       "led3": "off",
+       "servo1": 180.0,
+       "servo2": 119.97
+      },
+      "observed": {
+       "t": 17.0,
+       "led1": 0.0,
+       "led2": 1.0,
+       "led3": 0.0,
+       "servo1": 180.0,
+       "servo2": 120.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 4,
+    "passed": true,
+    "checks": [
+     {
+      "t": 25.0,
+      "expect": {
+       "led1": "off",
+       "led2": "off",
+       "led3": "on",
+       "servo1": 180.0,
+       "servo2": 0.0
+      },
+      "observed": {
+       "t": 25.0,
+       "led1": 0.0,
+       "led2": 0.0,
+       "led3": 1.0,
+       "servo1": 180.0,
+       "servo2": 0.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   }
+  ]
+ }
+}

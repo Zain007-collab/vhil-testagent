@@ -1,0 +1,139 @@
+{
+ "task_id": 3,
+ "status": "done",
+ "config": "no_repair",
+ "final_code": "// Pin definitions based on Connections specification\nconst int pinRed   = 2;\nconst int pinGreen = 3;\nconst int pinBlue  = 4;\n\nconst int pinK1 = 5; // btn1 - Stop cycling, hold current color\nconst int pinK2 = 6; // btn2 - Resume cycling\nconst int pinK3 = 7; // btn3 - Turn off RGB LED completely\n\n// System States\nenum SystemState {\n  STATE_CYCLING,\n  STATE_HOLD,\n  STATE_OFF\n};\n\nSystemState currentState = STATE_CYCLING;\n\n// Color cycling definitions\nenum ColorState {\n  COLOR_RED,\n  COLOR_GREEN,\n  COLOR_BLUE\n};\n\nColorState currentColor = COLOR_RED;\nunsigned long lastColorChangeTime = 0;\nconst unsigned long colorInterval = 2000; // 2 seconds per color\n\n// Debounce variables\nunsigned long lastDebounceTimeK1 = 0;\nunsigned long lastDebounceTimeK2 = 0;\nunsigned long lastDebounceTimeK3 = 0;\nconst unsigned long debounceDelay = 50; // 50ms debounce time\n\nint lastButtonStateK1 = HIGH;\nint lastButtonStateK2 = HIGH;\nint lastButtonStateK3 = HIGH;\n\nvoid setup() {\n  // Configure LED pins as outputs\n  pinMode(pinRed, OUTPUT);\n  pinMode(pinGreen, OUTPUT);\n  pinMode(pinBlue, OUTPUT);\n\n  // Configure Button pins with internal pull-ups\n  pinMode(pinK1, INPUT_PULLUP);\n  pinMode(pinK2, INPUT_PULLUP);\n  pinMode(pinK3, INPUT_PULLUP);\n\n  // Initialize start time\n  lastColorChangeTime = millis();\n  \n  // Start with Red color\n  setColor(COLOR_RED);\n}\n\nvoid loop() {\n  unsigned long currentMillis = millis();\n\n  // Handle Button Inputs with non-blocking debounce\n  handleButtons(currentMillis);\n\n  // Handle LED behavior based on current state\n  switch (currentState) {\n    case STATE_CYCLING:\n      // Check if 2 seconds have passed to switch color\n      if (currentMillis - lastColorChangeTime >= colorInterval) {\n        lastColorChangeTime = currentMillis;\n        \n        // Cycle to next color\n        if (currentColor == COLOR_RED) {\n          currentColor = COLOR_GREEN;\n        } else if (currentColor == COLOR_GREEN) {\n          currentColor = COLOR_BLUE;\n        } else {\n          currentColor = COLOR_RED;\n        }\n        \n        setColor(currentColor);\n      }\n      break;\n\n    case STATE_HOLD:\n      // Keep the current color displayed; do nothing with color timers\n      setColor(currentColor);\n      break;\n\n    case STATE_OFF:\n      // Turn off all channels completely\n      turnOffLED();\n      break;\n  }\n}\n\nvoid setColor(ColorState color) {\n  // Common cathode RGB LED: HIGH turns on, LOW turns off\n  if (color == COLOR_RED) {\n    digitalWrite(pinRed, HIGH);\n    digitalWrite(pinGreen, LOW);\n    digitalWrite(pinBlue, LOW);\n  } else if (color == COLOR_GREEN) {\n    digitalWrite(pinRed, LOW);\n    digitalWrite(pinGreen, HIGH);\n    digitalWrite(pinBlue, LOW);\n  } else if (color == COLOR_BLUE) {\n    digitalWrite(pinRed, LOW);\n    digitalWrite(pinGreen, LOW);\n    digitalWrite(pinBlue, HIGH);\n  }\n}\n\nvoid turnOffLED() {\n  digitalWrite(pinRed, LOW);\n  digitalWrite(pinGreen, LOW);\n  digitalWrite(pinBlue, LOW);\n}\n\nvoid handleButtons(unsigned long currentMillis) {\n  // --- Button K1 (Stop / Hold) ---\n  int readingK1 = digitalRead(pinK1);\n  if (readingK1 != lastButtonStateK1) {\n    lastDebounceTimeK1 = currentMillis;\n  }\n  if ((currentMillis - lastDebounceTimeK1) > debounceDelay) {\n    // If the button state has changed and is now LOW (pressed)\n    static int actualStateK1 = HIGH;\n    if (readingK1 != actualStateK1) {\n      actualStateK1 = readingK1;\n      if (actualStateK1 == LOW) {\n        // Pressing btn1 stops color cycling and holds current color\n        currentState = STATE_HOLD;\n      }\n    }\n  }\n  lastButtonStateK1 = readingK1;\n\n  // --- Button K2 (Resume Cycling) ---\n  int readingK2 = digitalRead(pinK2);\n  if (readingK2 != lastButtonStateK2) {\n    lastDebounceTimeK2 = currentMillis;\n  }\n  if ((currentMillis - lastDebounceTimeK2) > debounceDelay) {\n    static int actualStateK2 = HIGH;\n    if (readingK2 != actualStateK2) {\n      actualStateK2 = readingK2;\n      if (actualStateK2 == LOW) {\n        // Pressing btn2 resumes color cycling from the current color\n        currentState = STATE_CYCLING;\n        lastColorChangeTime = millis(); // Reset timer so it stays on current color for full 2s\n      }\n    }\n  }\n  lastButtonStateK2 = readingK2;\n\n  // --- Button K3 (Turn Off) ---\n  int readingK3 = digitalRead(pinK3);\n  if (readingK3 != lastButtonStateK3) {\n    lastDebounceTimeK3 = currentMillis;\n  }\n  if ((currentMillis - lastDebounceTimeK3) > debounceDelay) {\n    static int actualStateK3 = HIGH;\n    if (readingK3 != actualStateK3) {\n      actualStateK3 = readingK3;\n      if (actualStateK3 == LOW) {\n        // Pressing btn3 turns off the RGB LED completely\n        currentState = STATE_OFF;\n      }\n    }\n  }\n  lastButtonStateK3 = readingK3;\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 1542,
+ "output_tokens": 1412,
+ "thought_tokens": 0,
+ "llm_latency_s": 20.793,
+ "wall_s": 24.61,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true,
+ "hidden": {
+  "status": "fail",
+  "msg": [
+   1,
+   1,
+   0,
+   0
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": true,
+    "checks": [
+     {
+      "t": 0.45,
+      "expect": {
+       "led1": [
+        1.0,
+        0.0,
+        0.0
+       ]
+      },
+      "observed": {
+       "t": 0.45,
+       "led1": [
+        1.0,
+        0.0,
+        0.0
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": true,
+    "checks": [
+     {
+      "t": 2.653,
+      "expect": {
+       "led1": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "observed": {
+       "t": 2.653,
+       "led1": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": false,
+    "checks": [
+     {
+      "t": 6.753,
+      "expect": {
+       "led1": [
+        0.0,
+        1.0,
+        0.0
+       ]
+      },
+      "observed": {
+       "t": 6.753,
+       "led1": [
+        0.0,
+        0.0,
+        1.0
+       ]
+      },
+      "passed": false,
+      "failed": [
+       "led1"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 4,
+    "passed": false,
+    "checks": [
+     {
+      "t": 8.603,
+      "expect": {
+       "led1": [
+        0.0,
+        1.0,
+        0.0
+       ]
+      },
+      "observed": {
+       "t": 8.603,
+       "led1": [
+        0.0,
+        0.0,
+        1.0
+       ]
+      },
+      "passed": false,
+      "failed": [
+       "led1"
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,127 @@
+{
+ "task_id": 38,
+ "status": "done",
+ "config": "full",
+ "final_code": "#include <Servo.h>\n\n// Pin definitions based on connections\nconst int srDataPin = A0;   // mega:A0 to sr1:DS\nconst int srLatchPin = A1;  // mega:A1 to sr1:STCP\nconst int srClockPin = A2;  // mega:A2 to sr1:SHCP\n\nconst int pot1Pin = A3;     // mega:A3 to pot1:SIG\nconst int pot2Pin = A4;     // mega:A4 to pot2:SIG\n\nconst int servo1Pin = 2;    // mega:2 to servo1:PWM\nconst int servo2Pin = 3;    // mega:3 to servo2:PWM\n\nServo servo1;\nServo servo2;\n\n// Segment encoding for common anode 7-segment display (LOW = ON)\n// Q0=A, Q1=B, Q2=C, Q3=D, Q4=E, Q5=F, Q6=G, Q7=unused/DP\n// 0 = A,B,C,D,E,F ON -> bits 0 to 5 LOW -> ~(0x3F) = 0xC0 (if active low bit=0)\n// Let's explicitly build byte where bit corresponds to Q0..Q6:\n// 0: ABCDEF  -> Q0,Q1,Q2,Q3,Q4,Q5 LOW -> ~(0x3F) = 0xC0\n// 1: BC      -> Q1,Q2 LOW -> ~(0x06) = 0xF9\n// 2: ABDEG   -> Q0,Q1,Q3,Q4,Q6 LOW -> ~(0x5B) = 0xA4\n// 3: ABCDG   -> Q0,Q1,Q2,Q3,Q6 LOW -> ~(0x4F) = 0xB0\n// 4: BCFG    -> Q1,Q2,Q5,Q6 LOW -> ~(0x66) = 0x99\n// 5: ACDFG   -> Q0,Q2,Q3,Q5,Q6 LOW -> ~(0x6D) = 0x92\n// 6: ACDEFG  -> Q0,Q2,Q3,Q4,Q5,Q6 LOW -> ~(0x7D) = 0x82\n// 7: ABC     -> Q0,Q1,Q2 LOW -> ~(0x07) = 0xF8\n// 8: ABCDEFG -> Q0..Q6 LOW -> ~(0x7F) = 0x80\n// 9: ABCDFG  -> Q0,Q1,Q2,Q3,Q5,Q6 LOW -> ~(0x6F) = 0x90\n\nconst byte digitTable[10] = {\n  0xC0, // 0\n  0xF9, // 1\n  0xA4, // 2\n  0xB0, // 3\n  0x99, // 4\n  0x92, // 5\n  0x82, // 6\n  0xF8, // 7\n  0x80, // 8\n  0x90  // 9\n};\n\nvoid setup() {\n  pinMode(srDataPin, OUTPUT);\n  pinMode(srLatchPin, OUTPUT);\n  pinMode(srClockPin, OUTPUT);\n\n  servo1.attach(servo1Pin);\n  servo2.attach(servo2Pin);\n\n  // Initialize servos to 0 degrees\n  servo1.write(0);\n  servo2.write(0);\n\n  // Initialize displays to \"00\"\n  updateDisplays(0, 0);\n}\n\nvoid loop() {\n  // Read potentiometers (0 to 1023)\n  int pot1Val = analogRead(pot1Pin);\n  int pot2Val = analogRead(pot2Pin);\n\n  // Map potentiometer values to 0-99 degrees\n  int angle1 = map(pot1Val, 0, 1023, 0, 99);\n  int angle2 = map(pot2Val, 0, 1023, 0, 99);\n\n  // Move servos smoothly to the mapped angles\n  servo1.write(angle1);\n  servo2.write(angle2);\n\n  // Update 7-segment displays with servo1 angles (tens and units)\n  int tens = angle1 / 10;\n  int units = angle1 % 10;\n  updateDisplays(tens, units);\n\n  delay(20); // Small delay for stability and smooth updates\n}\n\nvoid updateDisplays(int tens, int units) {\n  byte seg1Val = digitTable[tens];\n  byte seg2Val = digitTable[units];\n\n  digitalWrite(srLatchPin, LOW);\n  // Since sr1 is chained to sr2 via Q7S -> DS, \n  // shift out the data for the last register in the chain (sr2) first, then sr1.\n  shiftOut(srDataPin, srClockPin, MSBFIRST, seg2Val);\n  shiftOut(srDataPin, srClockPin, MSBFIRST, seg1Val);\n  digitalWrite(srLatchPin, HIGH);\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 2,
+ "prompt_tokens": 4984,
+ "output_tokens": 1739,
+ "thought_tokens": 0,
+ "llm_latency_s": 21.211,
+ "wall_s": 22.7,
+ "intention_tests": 4,
+ "verifications": 1,
+ "final_compiled": true,
+ "hidden": {
+  "status": "pass",
+  "msg": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": true,
+    "checks": [
+     {
+      "t": 0.5,
+      "expect": {
+       "sevseg1": "0",
+       "sevseg2": "0",
+       "servo1": 0.0,
+       "servo2": 0.0
+      },
+      "observed": {
+       "t": 0.5,
+       "sevseg1": "0",
+       "sevseg2": "0",
+       "servo1": 0.0,
+       "servo2": 0.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": true,
+    "checks": [
+     {
+      "t": 1.5,
+      "expect": {
+       "sevseg1": "0",
+       "sevseg2": "0",
+       "servo1": 0.0,
+       "servo2": 0.0
+      },
+      "observed": {
+       "t": 1.5,
+       "sevseg1": "0",
+       "sevseg2": "0",
+       "servo1": 0.0,
+       "servo2": 0.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": true,
+    "checks": [
+     {
+      "t": 3.0,
+      "expect": {
+       "sevseg1": "0",
+       "sevseg2": "0",
+       "servo1": 0.0,
+       "servo2": 0.0
+      },
+      "observed": {
+       "t": 3.0,
+       "sevseg1": "0",
+       "sevseg2": "0",
+       "servo1": 0.0,
+       "servo2": 0.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 4,
+    "passed": true,
+    "checks": [
+     {
+      "t": 4.5,
+      "expect": {
+       "sevseg1": "0",
+       "sevseg2": "0",
+       "servo1": 0.0,
+       "servo2": 0.0
+      },
+      "observed": {
+       "t": 4.5,
+       "sevseg1": "0",
+       "sevseg2": "0",
+       "servo1": 0.0,
+       "servo2": 0.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   }
+  ]
+ }
+}

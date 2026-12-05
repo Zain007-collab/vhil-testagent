@@ -1,0 +1,127 @@
+{
+ "task_id": 37,
+ "status": "done",
+ "config": "no_repair",
+ "final_code": "#include <Servo.h>\n\n// Pin definitions based on connections\nconst int dsPin = A0;   // sr1:DS\nconst int stcpPin = A1; // sr1:STCP\nconst int shcpPin = A2; // sr1:SHCP\n\nconst int pot1Pin = A3; // pot1:SIG\nconst int pot2Pin = A4; // pot2:SIG\n\nconst int servo1Pin = 2;\nconst int servo2Pin = 3;\nconst int servo3Pin = 4;\n\nServo servo1;\nServo servo2;\nServo servo3;\n\n// Segment mapping based on 74HC595 outputs (Q0->A, Q1->B, Q2->C, Q3->D, Q4->E, Q5->F, Q6->G)\n// Common anode: segment lit when LOW (0), unlit when HIGH (1).\n// Digits 0-9 bit patterns (bit 0 = Q0 (A), bit 1 = Q1 (B), ..., bit 6 = Q6 (G))\n// 0 = ABCDEF  -> ~0b0111111 = 0x80 (if bit 7 is unused) -> let's compute explicitly:\n// A=0, B=0, C=0, D=0, E=0, F=0, G=1 => 0b01000000 (0x40)\n// Let's list segments:\n// 0: A,B,C,D,E,F lit -> ~0b00111111 = 0xC0\n// 1: B,C lit -> ~0b00000110 = 0xF9\n// 2: A,B,D,E,G lit -> ~0b01101101 = 0xA4\n// 3: A,B,C,D,G lit -> ~0b01100111 = 0xB0\n// 4: B,C,F,G lit -> ~0b01100110 = 0x99\n// 5: A,C,D,F,G lit -> ~0b01011011 = 0x92\n// 6: A,C,D,E,F,G lit -> ~0b01011111 = 0x82\n// 7: A,B,C lit -> ~0b00000111 = 0xF8\n// 8: A,B,C,D,E,F,G lit -> ~0b01111111 = 0x80\n// 9: A,B,C,D,F,G lit -> ~0b01101111 = 0x90\n\nconst byte digitTable[10] = {\n  0xC0, // 0\n  0xF9, // 1\n  0xA4, // 2\n  0xB0, // 3\n  0x99, // 4\n  0x92, // 5\n  0x82, // 6\n  0xF8, // 7\n  0x80, // 8\n  0x90  // 9\n};\n\nunsigned long lastUpdateTime = 0;\nconst unsigned long interval = 2000; // 2 seconds state maintenance interval\n\nint currentDisplayNum = -1;\nint currentServo1Angle = -1;\nint currentServo2Angle = -1;\nint currentServo3Angle = -1;\n\nvoid setup() {\n  pinMode(dsPin, OUTPUT);\n  pinMode(stcpPin, OUTPUT);\n  pinMode(shcpPin, OUTPUT);\n\n  servo1.attach(servo1Pin);\n  servo2.attach(servo2Pin);\n  servo3.attach(servo3Pin);\n\n  // Initialize positions\n  servo1.write(0);\n  servo2.write(90);\n  servo3.write(180);\n}\n\nvoid loop() {\n  unsigned long currentMillis = millis();\n\n  // Continuously read potentiometers\n  int pot1Val = analogRead(pot1Pin);\n  int pot2Val = analogRead(pot2Pin);\n\n  // Map pot1 (0-1023) to 7-segment digit (0-9)\n  int targetDisplayNum = map(pot1Val, 0, 1023, 0, 9);\n\n  // Map pot2 (0-1023) to servo angles\n  // Servo1: 0\u00b0 to 90\u00b0\n  int targetServo1 = map(pot2Val, 0, 1023, 0, 90);\n  // Servo2: 90\u00b0 to 180\u00b0\n  int targetServo2 = map(pot2Val, 0, 1023, 90, 180);\n  // Servo3: 180\u00b0 to 270\u00b0, clamped to 180\u00b0 since standard servos support 0-180\u00b0\n  int targetServo3 = map(pot2Val, 0, 1023, 180, 270);\n  if (targetServo3 > 180) {\n    targetServo3 = 180;\n  }\n\n  // Update hardware if values change or every 2 seconds to satisfy the state maintenance rule\n  if (currentMillis - lastUpdateTime >= interval || \n      targetDisplayNum != currentDisplayNum ||\n      targetServo1 != currentServo1Angle ||\n      targetServo2 != currentServo2Angle ||\n      targetServo3 != currentServo3Angle) {\n    \n    lastUpdateTime = currentMillis;\n\n    currentDisplayNum = targetDisplayNum;\n    currentServo1Angle = targetServo1;\n    currentServo2Angle = targetServo2;\n    currentServo3Angle = targetServo3;\n\n    // Update 7-segment display via shift register\n    digitalWrite(stcpPin, LOW);\n    shiftOut(dsPin, shcpPin, MSBFIRST, digitTable[currentDisplayNum]);\n    digitalWrite(stcpPin, HIGH);\n\n    // Update servos smoothly\n    servo1.write(currentServo1Angle);\n    servo2.write(currentServo2Angle);\n    servo3.write(currentServo3Angle);\n  }\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 2207,
+ "output_tokens": 1487,
+ "thought_tokens": 0,
+ "llm_latency_s": 4.178,
+ "wall_s": 5.42,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true,
+ "hidden": {
+  "status": "pass",
+  "msg": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": true,
+    "checks": [
+     {
+      "t": 0.5,
+      "expect": {
+       "sevseg1": "0",
+       "servo1": 0.0,
+       "servo2": 90.0,
+       "servo3": 180.0
+      },
+      "observed": {
+       "t": 0.5,
+       "sevseg1": "0",
+       "servo1": 0.0,
+       "servo2": 90.0,
+       "servo3": 180.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": true,
+    "checks": [
+     {
+      "t": 2.05,
+      "expect": {
+       "sevseg1": "9",
+       "servo1": 0.0,
+       "servo2": 90.0,
+       "servo3": 180.0
+      },
+      "observed": {
+       "t": 2.05,
+       "sevseg1": "9",
+       "servo1": 0.0,
+       "servo2": 90.0,
+       "servo3": 180.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": true,
+    "checks": [
+     {
+      "t": 4.05,
+      "expect": {
+       "sevseg1": "9",
+       "servo1": 90.0,
+       "servo2": 180.0,
+       "servo3": 180.0
+      },
+      "observed": {
+       "t": 4.05,
+       "sevseg1": "9",
+       "servo1": 90.0,
+       "servo2": 180.0,
+       "servo3": 180.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 4,
+    "passed": true,
+    "checks": [
+     {
+      "t": 4.75,
+      "expect": {
+       "sevseg1": "0",
+       "servo1": 90.0,
+       "servo2": 180.0,
+       "servo3": 180.0
+      },
+      "observed": {
+       "t": 4.75,
+       "sevseg1": "0",
+       "servo1": 90.0,
+       "servo2": 180.0,
+       "servo3": 180.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   }
+  ]
+ }
+}

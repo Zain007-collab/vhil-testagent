@@ -1,0 +1,84 @@
+{
+ "task_id": 20,
+ "status": "done",
+ "config": "full",
+ "final_code": "#include <Servo.h>\n\n// Create a Servo object for servo1\nServo servo1;\n\n// Define the pin connected to the servo based on the connections\nconst int servoPin = 2;\n\n// Variables for timing and sweep state\nunsigned long previousMillis = 0;\nconst long interval = 2000; // 2 seconds hold time at each position\n\nint currentAngle = 0;\nint step = 10; // Increment/decrement step size\n\nvoid setup() {\n  // Attach the servo to its control pin\n  servo1.attach(servoPin);\n  \n  // Rule: Upon powering on or resetting, start at the 0\u00b0 position immediately\n  currentAngle = 0;\n  servo1.write(currentAngle);\n  \n  // Initialize timing\n  previousMillis = millis();\n}\n\nvoid loop() {\n  unsigned long currentMillis = millis();\n\n  // Check if 2 seconds have elapsed since the last position change\n  if (currentMillis - previousMillis >= interval) {\n    // Save the current time for the next interval\n    previousMillis = currentMillis;\n\n    // Move to the next angle\n    currentAngle += step;\n\n    // Update the servo position\n    servo1.write(currentAngle);\n\n    // Reverse direction if boundaries (0\u00b0 or 180\u00b0) are reached\n    if (currentAngle >= 180) {\n      currentAngle = 180; // Ensure it doesn't exceed 180\n      step = -10;         // Change direction to decrement\n    } else if (currentAngle <= 0) {\n      currentAngle = 0;   // Ensure it doesn't go below 0\n      step = 10;          // Change direction to increment\n    }\n  }\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 2,
+ "prompt_tokens": 1880,
+ "output_tokens": 698,
+ "thought_tokens": 0,
+ "llm_latency_s": 16.384,
+ "wall_s": 18.06,
+ "intention_tests": 3,
+ "verifications": 1,
+ "final_compiled": true,
+ "hidden": {
+  "status": "pass",
+  "msg": [
+   1,
+   1,
+   1
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": true,
+    "checks": [
+     {
+      "t": 2.3,
+      "expect": {
+       "servo1": 9.99
+      },
+      "observed": {
+       "t": 2.3,
+       "servo1": 10.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": true,
+    "checks": [
+     {
+      "t": 4.3,
+      "expect": {
+       "servo1": 19.98
+      },
+      "observed": {
+       "t": 4.3,
+       "servo1": 20.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": true,
+    "checks": [
+     {
+      "t": 6.3,
+      "expect": {
+       "servo1": 29.97
+      },
+      "observed": {
+       "t": 6.3,
+       "servo1": 30.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   }
+  ]
+ }
+}

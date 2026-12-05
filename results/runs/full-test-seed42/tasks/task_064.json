@@ -1,0 +1,108 @@
+{
+ "task_id": 64,
+ "status": "done",
+ "config": "full",
+ "final_code": "// Pin definitions based on the provided connections\nconst int PIN_BTN1 = 2;   // btn1 connected to digital pin 2\nconst int PIN_BTN2 = 3;   // btn2 connected to digital pin 3\nconst int PIN_RED = 4;    // RGB LED Red pin connected to digital pin 4 (PWM capable)\nconst int PIN_GREEN = 5;  // RGB LED Green pin connected to digital pin 5 (PWM capable)\nconst int PIN_BLUE = 6;   // RGB LED Blue pin connected to digital pin 6 (PWM capable)\n\n// Debounce settings\nconst unsigned long DEBOUNCE_DELAY = 30; // 30 ms debounce time\n\n// Button states and timers for btn1\nint lastBtn1State = HIGH;\nint btn1State = HIGH;\nunsigned long lastDebounceTime1 = 0;\n\n// Button states and timers for btn2\nint lastBtn2State = HIGH;\nint btn2State = HIGH;\nunsigned long lastDebounceTime2 = 0;\n\n// Color sequence definition:\n// 0: Off\n// 1: Red\n// 2: Green\n// 3: Blue\n// 4: Yellow (R + G)\n// 5: Cyan (G + B)\n// 6: Magenta (R + B)\n// 7: White (R + G + B)\nint currentColorIndex = 0;\nconst int TOTAL_COLORS = 8;\n\nvoid setup() {\n  // Configure button pins with internal pull-up resistors\n  pinMode(PIN_BTN1, INPUT_PULLUP);\n  pinMode(PIN_BTN2, INPUT_PULLUP);\n\n  // Configure RGB LED pins as outputs\n  pinMode(PIN_RED, OUTPUT);\n  pinMode(PIN_GREEN, OUTPUT);\n  pinMode(PIN_BLUE, OUTPUT);\n\n  // Initialize RGB LED in the off state\n  updateColor(currentColorIndex);\n}\n\nvoid loop() {\n  unsigned long currentMillis = millis();\n\n  // --- Read and debounce btn1 (Next Color) ---\n  int reading1 = digitalRead(PIN_BTN1);\n  if (reading1 != lastBtn1State) {\n    lastDebounceTime1 = currentMillis;\n  }\n  if ((currentMillis - lastDebounceTime1) > DEBOUNCE_DELAY) {\n    if (reading1 != btn1State) {\n      btn1State = reading1;\n      // Trigger on falling edge (button pressed, since using INPUT_PULLUP)\n      if (btn1State == LOW) {\n        currentColorIndex = (currentColorIndex + 1) % TOTAL_COLORS;\n        updateColor(currentColorIndex);\n      }\n    }\n  }\n  lastBtn1State = reading1;\n\n  // --- Read and debounce btn2 (Previous Color) ---\n  int reading2 = digitalRead(PIN_BTN2);\n  if (reading2 != lastBtn2State) {\n    lastDebounceTime2 = currentMillis;\n  }\n  if ((currentMillis - lastDebounceTime2) > DEBOUNCE_DELAY) {\n    if (reading2 != btn2State) {\n      btn2State = reading2;\n      // Trigger on falling edge (button pressed, since using INPUT_PULLUP)\n      if (btn2State == LOW) {\n        currentColorIndex = (currentColorIndex - 1 + TOTAL_COLORS) % TOTAL_COLORS;\n        updateColor(currentColorIndex);\n      }\n    }\n  }\n  lastBtn2State = reading2;\n}\n\n// Function to update the RGB LED output based on the color index\nvoid updateColor(int colorIndex) {\n  int rVal = 0, gVal = 0, bVal = 0;\n\n  switch (colorIndex) {\n    case 0: // Off\n      rVal = 0;   gVal = 0;   bVal = 0;\n      break;\n    case 1: // Red\n      rVal = 255; gVal = 0;   bVal = 0;\n      break;\n    case 2: // Green\n      rVal = 0;   gVal = 255; bVal = 0;\n      break;\n    case 3: // Blue\n      rVal = 0;   gVal = 0;   bVal = 255;\n      break;\n    case 4: // Yellow (Red + Green)\n      rVal = 255; gVal = 255; bVal = 0;\n      break;\n    case 5: // Cyan (Green + Blue)\n      rVal = 0;   gVal = 255; bVal = 255;\n      break;\n    case 6: // Magenta (Red + Blue)\n      rVal = 255; gVal = 0;   bVal = 255;\n      break;\n    case 7: // White (Red + Green + Blue)\n      rVal = 255; gVal = 255; bVal = 255;\n      break;\n  }\n\n  // Common cathode RGB LED: HIGH / 255 turns the channel on\n  analogWrite(PIN_RED, rVal);\n  analogWrite(PIN_GREEN, gVal);\n  analogWrite(PIN_BLUE, bVal);\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 2,
+ "prompt_tokens": 2822,
+ "output_tokens": 1909,
+ "thought_tokens": 0,
+ "llm_latency_s": 5.696,
+ "wall_s": 7.0,
+ "intention_tests": 4,
+ "verifications": 1,
+ "final_compiled": true,
+ "hidden": {
+  "status": "pass",
+  "msg": [
+   1,
+   1,
+   1
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": true,
+    "checks": [
+     {
+      "t": 0.503,
+      "expect": {
+       "rgb1": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      },
+      "observed": {
+       "t": 0.503,
+       "rgb1": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": true,
+    "checks": [
+     {
+      "t": 2.412,
+      "expect": {
+       "rgb1": [
+        0.0,
+        1.0,
+        0.0
+       ]
+      },
+      "observed": {
+       "t": 2.412,
+       "rgb1": [
+        0.0,
+        1.0,
+        0.0
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": true,
+    "checks": [
+     {
+      "t": 6.58,
+      "expect": {
+       "rgb1": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "observed": {
+       "t": 6.58,
+       "rgb1": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   }
+  ]
+ }
+}

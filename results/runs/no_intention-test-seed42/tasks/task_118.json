@@ -1,0 +1,94 @@
+{
+ "task_id": 118,
+ "status": "done",
+ "config": "no_intention",
+ "final_code": "#include <Servo.h>\n\n// Pin definitions based on connections\nconst int ledPin = 2;       // led1:A connected to mega:2 (C connected to GND)\nconst int btn1Pin = 3;      // btn1:1.l connected to mega:3 (2.r to GND)\nconst int btn2Pin = 4;      // btn2:1.l connected to mega:4 (2.r to GND)\nconst int servoPin = 5;     // servo1:PWM connected to mega:5\n\nServo servo1;\n\nint currentAngle = 90;\nunsigned long ledTurnOffTime = 0;\nbool ledState = false;\n\n// Debounce variables\nunsigned long lastDebounceTimeBtn1 = 0;\nunsigned long lastDebounceTimeBtn2 = 0;\nint lastButtonStateBtn1 = HIGH;\nint lastButtonStateBtn2 = HIGH;\nint buttonStateBtn1 = HIGH;\nint buttonStateBtn2 = HIGH;\nconst unsigned long debounceDelay = 50; // 50 ms debounce time\n\nvoid setup() {\n  pinMode(ledPin, OUTPUT);\n  digitalWrite(ledPin, LOW); // LED off initially\n\n  pinMode(btn1Pin, INPUT_PULLUP);\n  pinMode(btn2Pin, INPUT_PULLUP);\n\n  servo1.attach(servoPin);\n  servo1.write(currentAngle); // Servo at 90 degrees initially\n}\n\nvoid loop() {\n  unsigned long currentMillis = millis();\n\n  // Read button 1 (Increment angle)\n  int readingBtn1 = digitalRead(btn1Pin);\n  if (readingBtn1 != lastButtonStateBtn1) {\n    lastDebounceTimeBtn1 = currentMillis;\n  }\n  if ((currentMillis - lastDebounceTimeBtn1) > debounceDelay) {\n    if (readingBtn1 != buttonStateBtn1) {\n      buttonStateBtn1 = readingBtn1;\n      // Trigger on HIGH to LOW transition (button press)\n      if (buttonStateBtn1 == LOW) {\n        if (currentAngle < 180) {\n          int newAngle = currentAngle + 30;\n          if (newAngle > 180) newAngle = 180;\n          \n          if (newAngle != currentAngle) {\n            currentAngle = newAngle;\n            servo1.write(currentAngle);\n            \n            // Turn on LED and ensure it stays on for at least 2 seconds\n            digitalWrite(ledPin, HIGH);\n            ledState = true;\n            ledTurnOffTime = currentMillis + 2000;\n          }\n        }\n      }\n    }\n  }\n  lastButtonStateBtn1 = readingBtn1;\n\n  // Read button 2 (Decrement angle)\n  int readingBtn2 = digitalRead(btn2Pin);\n  if (readingBtn2 != lastButtonStateBtn2) {\n    lastDebounceTimeBtn2 = currentMillis;\n  }\n  if ((currentMillis - lastDebounceTimeBtn2) > debounceDelay) {\n    if (readingBtn2 != buttonStateBtn2) {\n      buttonStateBtn2 = readingBtn2;\n      // Trigger on HIGH to LOW transition (button press)\n      if (buttonStateBtn2 == LOW) {\n        if (currentAngle > 0) {\n          int newAngle = currentAngle - 30;\n          if (newAngle < 0) newAngle = 0;\n          \n          if (newAngle != currentAngle) {\n            currentAngle = newAngle;\n            servo1.write(currentAngle);\n            \n            // Turn on LED and ensure it stays on for at least 2 seconds\n            digitalWrite(ledPin, HIGH);\n            ledState = true;\n            ledTurnOffTime = currentMillis + 2000;\n          }\n        }\n      }\n    }\n  }\n  lastButtonStateBtn2 = readingBtn2;\n\n  // Manage LED timeout (at least 2 seconds during/after movement)\n  if (ledState && (currentMillis >= ledTurnOffTime)) {\n    digitalWrite(ledPin, LOW);\n    ledState = false;\n  }\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 1494,
+ "output_tokens": 957,
+ "thought_tokens": 0,
+ "llm_latency_s": 23.164,
+ "wall_s": 25.26,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true,
+ "hidden": {
+  "status": "fail",
+  "msg": [
+   1,
+   0,
+   0
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": true,
+    "checks": [
+     {
+      "t": 0.503,
+      "expect": {
+       "led1": "on",
+       "servo1": 119.97
+      },
+      "observed": {
+       "t": 0.503,
+       "led1": 1.0,
+       "servo1": 120.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": false,
+    "checks": [
+     {
+      "t": 1.806,
+      "expect": {
+       "led1": "on",
+       "servo1": 119.97
+      },
+      "observed": {
+       "t": 1.806,
+       "led1": 1.0,
+       "servo1": 149.9
+      },
+      "passed": false,
+      "failed": [
+       "servo1"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": false,
+    "checks": [
+     {
+      "t": 2.959,
+      "expect": {
+       "led1": "on",
+       "servo1": 90.0
+      },
+      "observed": {
+       "t": 2.959,
+       "led1": 1.0,
+       "servo1": 120.0
+      },
+      "passed": false,
+      "failed": [
+       "servo1"
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

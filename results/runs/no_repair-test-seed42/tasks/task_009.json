@@ -1,0 +1,197 @@
+{
+ "task_id": 9,
+ "status": "done",
+ "config": "no_repair",
+ "final_code": "// Define pins for LED bar graph anodes (connected to digital pins 2 through 11)\nconst int ledPins[10] = {2, 3, 4, 5, 6, 7, 8, 9, 10, 11};\n\n// Define pin for the push button\nconst int btnPin = 12;\n\n// State variables\nint pressCount = 0;\nbool lastBtnState = HIGH;\nunsigned long lastDebounceTime = 0;\nconst unsigned long debounceDelay = 50; // 50 ms debounce time\n\nvoid setup() {\n  // Initialize LED pins as outputs and turn them off\n  for (int i = 0; i < 10; i++) {\n    pinMode(ledPins[i], OUTPUT);\n    digitalWrite(ledPins[i], LOW);\n  }\n\n  // Initialize button pin with internal pull-up resistor\n  pinMode(btnPin, INPUT_PULLUP);\n}\n\nvoid loop() {\n  // Read the current state of the button\n  int reading = digitalRead(btnPin);\n\n  // Check for button press (transition from HIGH to LOW) with debouncing\n  if (reading != lastBtnState) {\n    lastDebounceTime = millis();\n  }\n\n  if ((millis() - lastDebounceTime) > debounceDelay) {\n    // If the button state has changed and is stable\n    static int stableBtnState = HIGH;\n    if (reading != stableBtnState) {\n      stableBtnState = reading;\n\n      // Trigger action on falling edge (button pressed)\n      if (stableBtnState == LOW) {\n        pressCount++;\n        if (pressCount > 6) {\n          pressCount = 1;\n        }\n        updateLEDs();\n      }\n    }\n  }\n\n  lastBtnState = reading;\n}\n\nvoid updateLEDs() {\n  int ledsToLit = 0;\n\n  // Determine how many LEDs should be lit based on the press count\n  switch (pressCount) {\n    case 1: ledsToLit = 2; break;\n    case 2: ledsToLit = 4; break;\n    case 3: ledsToLit = 6; break;\n    case 4: ledsToLit = 8; break;\n    case 5: ledsToLit = 10; break;\n    case 6: ledsToLit = 0; break; // Turn all off\n  }\n\n  // Update the bar graph from bottom up (A1 corresponds to index 0, A10 to index 9)\n  for (int i = 0; i < 10; i++) {\n    if (i < ledsToLit) {\n      digitalWrite(ledPins[i], HIGH);\n    } else {\n      digitalWrite(ledPins[i], LOW);\n    }\n  }\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 1742,
+ "output_tokens": 664,
+ "thought_tokens": 0,
+ "llm_latency_s": 3.226,
+ "wall_s": 4.94,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true,
+ "hidden": {
+  "status": "fail",
+  "msg": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": true,
+    "checks": [
+     {
+      "t": 0.5,
+      "expect": {
+       "bargraph1": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "observed": {
+       "t": 0.5,
+       "bargraph1": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": false,
+    "checks": [
+     {
+      "t": 3.153,
+      "expect": {
+       "bargraph1": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1
+       ]
+      },
+      "observed": {
+       "t": 3.153,
+       "bargraph1": [
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "passed": false,
+      "failed": [
+       "bargraph1"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": false,
+    "checks": [
+     {
+      "t": 5.806,
+      "expect": {
+       "bargraph1": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1
+       ]
+      },
+      "observed": {
+       "t": 5.806,
+       "bargraph1": [
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "passed": false,
+      "failed": [
+       "bargraph1"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 4,
+    "passed": false,
+    "checks": [
+     {
+      "t": 8.459,
+      "expect": {
+       "bargraph1": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+       ]
+      },
+      "observed": {
+       "t": 8.459,
+       "bargraph1": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "passed": false,
+      "failed": [
+       "bargraph1"
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

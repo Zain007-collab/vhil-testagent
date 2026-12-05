@@ -1,0 +1,158 @@
+{
+ "task_id": 66,
+ "status": "done",
+ "config": "no_intention",
+ "final_code": "#include <Servo.h>\n\n// Define pins based on connections\nconst int btnPin = 2;       // btn1:1.l connected to mega:2 (btn1:2.r connected to GND.1)\nconst int servo1Pin = 3;    // servo1:PWM connected to mega:3\nconst int servo2Pin = 4;    // servo2:PWM connected to mega:4\nconst int servo3Pin = 5;    // servo3:PWM connected to mega:5\n\n// Create Servo objects\nServo servo1;\nServo servo2;\nServo servo3;\n\n// State variables\nint currentState = 1;\n\n// Debounce variables\nunsigned long lastDebounceTime = 0;\nunsigned long debounceDelay = 50; // 50 ms debounce\nint lastButtonState = HIGH;\nint buttonState = HIGH;\n\n// Minimum state duration (2 seconds)\nunsigned long lastStateChangeTime = 0;\nconst unsigned long minServoTime = 2000; \n\n// Angles structure for states\nstruct ServoAngles {\n  int angle1;\n  int angle2;\n  int angle3;\n};\n\n// Define the 5 states according to the prompt\nconst ServoAngles states[5] = {\n  {  0,   0,   0}, // State 1\n  { 90,  45, 135}, // State 2\n  {180,  90,   0}, // State 3\n  { 45, 135,  90}, // State 4\n  {  0,   0,   0}  // State 5\n};\n\nvoid applyState(int stateIndex) {\n  int idx = stateIndex - 1;\n  servo1.write(states[idx].angle1);\n  servo2.write(states[idx].angle2);\n  servo3.write(states[idx].angle3);\n}\n\nvoid setup() {\n  // Configure button pin with internal pull-up\n  pinMode(btnPin, INPUT_PULLUP);\n\n  // Attach servos and immediately set to initial position (State 1)\n  servo1.attach(servo1Pin);\n  servo2.attach(servo2Pin);\n  servo3.attach(servo3Pin);\n\n  currentState = 1;\n  applyState(currentState);\n  lastStateChangeTime = millis();\n}\n\nvoid loop() {\n  unsigned long currentMillis = millis();\n\n  // Read the pushbutton state (LOW when pressed)\n  int reading = digitalRead(btnPin);\n\n  // Check if the button state changed (due to pressing or noise)\n  if (reading != lastButtonState) {\n    lastDebounceTime = currentMillis;\n  }\n\n  // If the reading has been stable for longer than the debounce delay\n  if ((currentMillis - lastDebounceTime) > debounceDelay) {\n    // If the button state has actually changed\n    if (reading != buttonState) {\n      buttonState = reading;\n\n      // Trigger action only on the falling edge (HIGH to LOW transition)\n      if (buttonState == LOW) {\n        // Enforce the 2 seconds minimum duration rule if needed, \n        // or check if 2 seconds have passed since the state was set.\n        // The requirement says: \"each state should be maintained for at least 2 seconds before transitioning\"\n        if (currentMillis - lastStateChangeTime >= minServoTime) {\n          currentState++;\n          if (currentState > 5) {\n            currentState = 1; // Reset to State 1 after State 5\n          }\n          applyState(currentState);\n          lastStateChangeTime = currentMillis;\n        }\n      }\n    }\n  }\n\n  lastButtonState = reading;\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 1404,
+ "output_tokens": 851,
+ "thought_tokens": 0,
+ "llm_latency_s": 2.764,
+ "wall_s": 4.35,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true,
+ "hidden": {
+  "status": "fail",
+  "msg": [
+   0,
+   0,
+   0,
+   0,
+   1
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": false,
+    "checks": [
+     {
+      "t": 0.653,
+      "expect": {
+       "servo1": 90.0,
+       "servo2": 45.0,
+       "servo3": 135.0
+      },
+      "observed": {
+       "t": 0.653,
+       "servo1": 0.0,
+       "servo2": 0.0,
+       "servo3": 0.0
+      },
+      "passed": false,
+      "failed": [
+       "servo1",
+       "servo2",
+       "servo3"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": false,
+    "checks": [
+     {
+      "t": 3.306,
+      "expect": {
+       "servo1": 180.0,
+       "servo2": 90.0,
+       "servo3": 0.0
+      },
+      "observed": {
+       "t": 3.306,
+       "servo1": 90.0,
+       "servo2": 45.0,
+       "servo3": 135.0
+      },
+      "passed": false,
+      "failed": [
+       "servo1",
+       "servo2",
+       "servo3"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": false,
+    "checks": [
+     {
+      "t": 5.959,
+      "expect": {
+       "servo1": 45.0,
+       "servo2": 135.0,
+       "servo3": 90.0
+      },
+      "observed": {
+       "t": 5.959,
+       "servo1": 180.0,
+       "servo2": 90.0,
+       "servo3": 0.0
+      },
+      "passed": false,
+      "failed": [
+       "servo1",
+       "servo2",
+       "servo3"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 4,
+    "passed": false,
+    "checks": [
+     {
+      "t": 8.612,
+      "expect": {
+       "servo1": 0.0,
+       "servo2": 0.0,
+       "servo3": 0.0
+      },
+      "observed": {
+       "t": 8.612,
+       "servo1": 45.0,
+       "servo2": 135.0,
+       "servo3": 90.0
+      },
+      "passed": false,
+      "failed": [
+       "servo1",
+       "servo2",
+       "servo3"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 5,
+    "passed": true,
+    "checks": [
+     {
+      "t": 11.265,
+      "expect": {
+       "servo1": 0.0,
+       "servo2": 0.0,
+       "servo3": 0.0
+      },
+      "observed": {
+       "t": 11.265,
+       "servo1": 0.0,
+       "servo2": 0.0,
+       "servo3": 0.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   }
+  ]
+ }
+}

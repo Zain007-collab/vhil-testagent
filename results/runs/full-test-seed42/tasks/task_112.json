@@ -1,0 +1,199 @@
+{
+ "task_id": 112,
+ "status": "done",
+ "config": "full",
+ "final_code": "// Pin definitions based on the provided connections\nconst int pot1Pin = A3;\nconst int pot2Pin = A4;\n\nconst int led1Pin = 2; // PWM pin for led1\nconst int led2Pin = 3; // PWM pin for led2\nconst int led3Pin = 4; // Digital/PWM pin for led3\n\n// RGB 1 pins (PWM)\nconst int rgb1R = 5;\nconst int rgb1G = 6;\nconst int rgb1B = 7;\n\n// RGB 2 pins (PWM)\nconst int rgb2R = 8;\nconst int rgb2G = 9;\nconst int rgb2B = 10;\n\nvoid setup() {\n  // Configure single-color LEDs as outputs\n  pinMode(led1Pin, OUTPUT);\n  pinMode(led2Pin, OUTPUT);\n  pinMode(led3Pin, OUTPUT);\n\n  // Configure RGB LEDs as outputs\n  pinMode(rgb1R, OUTPUT);\n  pinMode(rgb1G, OUTPUT);\n  pinMode(rgb1B, OUTPUT);\n  \n  pinMode(rgb2R, OUTPUT);\n  pinMode(rgb2G, OUTPUT);\n  pinMode(rgb2B, OUTPUT);\n\n  // Configure potentiometer pins as inputs\n  pinMode(pot1Pin, INPUT);\n  pinMode(pot2Pin, INPUT);\n}\n\nvoid loop() {\n  // Read potentiometer values (0 to 1023)\n  int pot1Val = analogRead(pot1Pin);\n  int pot2Val = analogRead(pot2Pin);\n\n  // Map potentiometer values to brightness (0 to 255)\n  int brightness1 = map(pot1Val, 0, 1023, 0, 255);\n  int brightness2 = map(pot2Val, 0, 1023, 0, 255);\n\n  // Control single-color LEDs\n  analogWrite(led1Pin, brightness1);\n  analogWrite(led2Pin, brightness2);\n\n  // led3 should be on if both pot1 and pot2 are at their maximum value (1023)\n  if (pot1Val == 1023 && pot2Val == 1023) {\n    digitalWrite(led3Pin, HIGH);\n  } else {\n    digitalWrite(led3Pin, LOW);\n  }\n\n  // RGB LED Color Control:\n  // Red component controlled by pot1, Green component controlled by pot2.\n  int redVal = map(pot1Val, 0, 1023, 0, 255);\n  int greenVal = map(pot2Val, 0, 1023, 0, 255);\n  int blueVal = 0; // Blue is not controlled by pots in this rule set\n\n  // If both pot1 and pot2 are at maximum (1023), RGB LEDs should display white (R=255, G=255, B=255)\n  if (pot1Val == 1023 && pot2Val == 1023) {\n    redVal = 255;\n    greenVal = 255;\n    blueVal = 255;\n  }\n\n  // Apply colors to rgb1\n  analogWrite(rgb1R, redVal);\n  analogWrite(rgb1G, greenVal);\n  analogWrite(rgb1B, blueVal);\n\n  // Apply colors to rgb2\n  analogWrite(rgb2R, redVal);\n  analogWrite(rgb2G, greenVal);\n  analogWrite(rgb2B, blueVal);\n\n  // Small delay for stability\n  delay(10);\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 2,
+ "prompt_tokens": 3588,
+ "output_tokens": 1429,
+ "thought_tokens": 0,
+ "llm_latency_s": 27.13,
+ "wall_s": 28.51,
+ "intention_tests": 4,
+ "verifications": 1,
+ "final_compiled": true,
+ "hidden": {
+  "status": "pass",
+  "msg": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": true,
+    "checks": [
+     {
+      "t": 0.5,
+      "expect": {
+       "led1": "off",
+       "led2": "off",
+       "led3": "off",
+       "rgb1": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "rgb2": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "observed": {
+       "t": 0.5,
+       "led1": 0.0,
+       "led2": 0.0,
+       "led3": 0.0,
+       "rgb1": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "rgb2": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": true,
+    "checks": [
+     {
+      "t": 1.75,
+      "expect": {
+       "led1": "on",
+       "led2": "off",
+       "led3": "off",
+       "rgb1": [
+        1.0,
+        0.0,
+        0.0
+       ],
+       "rgb2": [
+        1.0,
+        0.0,
+        0.0
+       ]
+      },
+      "observed": {
+       "t": 1.75,
+       "led1": 1.0,
+       "led2": 0.0,
+       "led3": 0.0,
+       "rgb1": [
+        1.0,
+        0.0,
+        0.0
+       ],
+       "rgb2": [
+        1.0,
+        0.0,
+        0.0
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": true,
+    "checks": [
+     {
+      "t": 2.75,
+      "expect": {
+       "led1": "on",
+       "led2": "on",
+       "led3": "on",
+       "rgb1": [
+        1.0,
+        1.0,
+        1.0
+       ],
+       "rgb2": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      },
+      "observed": {
+       "t": 2.75,
+       "led1": 1.0,
+       "led2": 1.0,
+       "led3": 1.0,
+       "rgb1": [
+        1.0,
+        1.0,
+        1.0
+       ],
+       "rgb2": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 4,
+    "passed": true,
+    "checks": [
+     {
+      "t": 3.75,
+      "expect": {
+       "led1": "off",
+       "led2": "on",
+       "led3": "off",
+       "rgb1": [
+        0.0,
+        1.0,
+        0.0
+       ],
+       "rgb2": [
+        0.0,
+        1.0,
+        0.0
+       ]
+      },
+      "observed": {
+       "t": 3.75,
+       "led1": 0.0,
+       "led2": 1.0,
+       "led3": 0.0,
+       "rgb1": [
+        0.0,
+        1.0,
+        0.0
+       ],
+       "rgb2": [
+        0.0,
+        1.0,
+        0.0
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   }
+  ]
+ }
+}

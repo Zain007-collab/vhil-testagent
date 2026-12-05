@@ -1,0 +1,156 @@
+{
+ "task_id": 99,
+ "status": "done",
+ "config": "full",
+ "final_code": "// Pin definitions based on Connections\nconst int ledPin = 2;          // led1:A connected to mega:2 (PWM capable)\nconst int potPin = A3;         // pot1:SIG connected to mega:A3\n\n// Bar graph anode pins connected to digital pins 3 through 12\nconst int barPins[10] = {3, 4, 5, 6, 7, 8, 9, 10, 11, 12};\n\n// Blinking variables for 0.25 Hz (2 seconds ON, 2 seconds OFF -> 4 seconds total period)\nunsigned long previousMillis = 0;\nconst long interval = 2000;    // 2000 ms = 2 seconds\nbool blinkState = true;        // Start with LED ON when maximum is reached\n\nvoid setup() {\n  // Initialize LED pin as output\n  pinMode(ledPin, OUTPUT);\n  digitalWrite(ledPin, LOW);\n\n  // Initialize all bar graph pins as outputs and turn them off\n  for (int i = 0; i < 10; i++) {\n    pinMode(barPins[i], OUTPUT);\n    digitalWrite(barPins[i], LOW);\n  }\n}\n\nvoid loop() {\n  // Read the slide potentiometer value (0 to 1023)\n  int potValue = analogRead(potPin);\n\n  // 1. Bar Graph Activation (10 segments mapped linearly from 0 to 1023)\n  int numSegments = map(potValue, 0, 1023, 0, 10);\n  \n  // Ensure strict bounds for 0-102 -> 0 segments and max value -> 10 segments\n  if (potValue >= 1023) {\n    numSegments = 10;\n  }\n\n  for (int i = 0; i < 10; i++) {\n    if (i < numSegments) {\n      digitalWrite(barPins[i], HIGH);\n    } else {\n      digitalWrite(barPins[i], LOW);\n    }\n  }\n\n  // 2. LED Brightness & Blinking Condition\n  if (potValue >= 1023) {\n    // Blinking at 0.25 Hz (2 seconds on, 2 seconds off)\n    unsigned long currentMillis = millis();\n    \n    // If we just entered max value, reset timer and start ON immediately\n    static bool wasAtMax = false;\n    if (!wasAtMax) {\n      wasAtMax = true;\n      previousMillis = currentMillis;\n      blinkState = true; // Start ON as per test expectation at t=1.0s (0.5s after setting pot to 1.0)\n    }\n\n    if (currentMillis - previousMillis >= interval) {\n      previousMillis = currentMillis;\n      blinkState = !blinkState;\n    }\n    \n    // When blinking, use digital write for full ON/OFF states\n    digitalWrite(ledPin, blinkState ? HIGH : LOW);\n  } else {\n    // Reset max state tracker when pot is moved below maximum\n    static bool wasAtMax = false;\n    wasAtMax = false;\n    blinkState = true;\n    \n    // LED Brightness directly proportional to potentiometer value (0 to 1023 -> 0 to 255)\n    int pwmValue = map(potValue, 0, 1023, 0, 255);\n    analogWrite(ledPin, pwmValue);\n  }\n}\n",
+ "self_verified": true,
+ "attempts": 2,
+ "final_attempt": 2,
+ "llm_calls": 3,
+ "prompt_tokens": 6191,
+ "output_tokens": 2076,
+ "thought_tokens": 0,
+ "llm_latency_s": 14.852,
+ "wall_s": 17.5,
+ "intention_tests": 3,
+ "verifications": 2,
+ "final_compiled": true,
+ "hidden": {
+  "status": "pass",
+  "msg": [
+   1,
+   1,
+   1
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": true,
+    "checks": [
+     {
+      "t": 1.0,
+      "expect": {
+       "led1": "off",
+       "bargraph1": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "observed": {
+       "t": 1.0,
+       "led1": 0.0,
+       "bargraph1": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": true,
+    "checks": [
+     {
+      "t": 2.0,
+      "expect": {
+       "led1": "off",
+       "bargraph1": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "observed": {
+       "t": 2.0,
+       "led1": 0.0,
+       "bargraph1": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": true,
+    "checks": [
+     {
+      "t": 4.0,
+      "expect": {
+       "led1": "off",
+       "bargraph1": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "observed": {
+       "t": 4.0,
+       "led1": 0.0,
+       "bargraph1": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,84 @@
+{
+ "task_id": 5,
+ "status": "done",
+ "config": "full",
+ "final_code": "// Define pin constants based on the connections\nconst int buttonPin = 2; // k1 connected to pin 2\nconst int ledPin = 3;    // led1 connected to pin 3\n\n// Variables for button state and debouncing\nbool ledState = HIGH;         // Initial state: LED is ON upon reset\nbool lastButtonState = HIGH;  // Previous reading from the input pin\nbool currentButtonState = HIGH; // Current reading from the input pin\n\nunsigned long lastDebounceTime = 0;  // Last time the output pin was toggled\nunsigned long debounceDelay = 35;    // Debounce time in milliseconds (20-50ms recommended)\n\nvoid setup() {\n  // Configure the LED pin as an output\n  pinMode(ledPin, OUTPUT);\n  \n  // Configure the pushbutton pin as an input with internal pull-up resistor\n  pinMode(buttonPin, INPUT_PULLUP);\n\n  // Set the initial state of the LED (ON)\n  digitalWrite(ledPin, ledState);\n}\n\nvoid loop() {\n  // Read the state of the switch/button\n  int reading = digitalRead(buttonPin);\n\n  // If the switch changed, due to noise or pressing:\n  if (reading != lastButtonState) {\n    // Reset the debouncing timer\n    lastDebounceTime = millis();\n  }\n\n  // Check if the elapsed time is greater than the debounce delay\n  if ((millis() - lastDebounceTime) > debounceDelay) {\n    // Whatever the reading is at, it's been there for longer than the debounce\n    // delay, so take it as the actual current state:\n\n    // If the button state has changed:\n    if (reading != currentButtonState) {\n      currentButtonState = reading;\n\n      // Only toggle the LED if the new button state is LOW (button pressed)\n      // Since INPUT_PULLUP is used, LOW means pressed.\n      if (currentButtonState == LOW) {\n        ledState = !ledState;           // Toggle the LED state\n        digitalWrite(ledPin, ledState); // Apply the new state to the LED\n      }\n    }\n  }\n\n  // Save the reading. Next time through the loop, it'll be the lastButtonState:\n  lastButtonState = reading;\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 2,
+ "prompt_tokens": 2442,
+ "output_tokens": 1101,
+ "thought_tokens": 0,
+ "llm_latency_s": 95.363,
+ "wall_s": 96.64,
+ "intention_tests": 3,
+ "verifications": 1,
+ "final_compiled": true,
+ "hidden": {
+  "status": "pass",
+  "msg": [
+   1,
+   1,
+   1
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": true,
+    "checks": [
+     {
+      "t": 0.5,
+      "expect": {
+       "led1": "on"
+      },
+      "observed": {
+       "t": 0.5,
+       "led1": 1.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": true,
+    "checks": [
+     {
+      "t": 3.153,
+      "expect": {
+       "led1": "off"
+      },
+      "observed": {
+       "t": 3.153,
+       "led1": 0.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": true,
+    "checks": [
+     {
+      "t": 5.806,
+      "expect": {
+       "led1": "on"
+      },
+      "observed": {
+       "t": 5.806,
+       "led1": 1.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   }
+  ]
+ }
+}

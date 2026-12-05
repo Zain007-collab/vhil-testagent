@@ -1,0 +1,199 @@
+{
+ "task_id": 39,
+ "status": "done",
+ "config": "full",
+ "final_code": "// Pin definitions based on the connections\nconst int dataPin = A0;   // DS of 74HC595\nconst int latchPin = A1;  // STCP of 74HC595\nconst int clockPin = A2;  // SHCP of 74HC595\n\n// Bar graph anode pins connected to digital pins 2 to 11\nconst int barGraphPins[] = {2, 3, 4, 5, 6, 7, 8, 9, 10, 11};\n\n// Current displayed number (0-9)\nint currentNum = 0;\n\n// Timing variables\nunsigned long previousMillis = 0;\nconst long interval = 2000; // 2 seconds\n\n// 7-segment display encoding for common anode (COM connected to VCC/5V through MR/VCC):\n// Segments: Q0=A, Q1=B, Q2=C, Q3=D, Q4=E, Q5=F, Q6=G, Q7=DP\n// A segment is lit when its pin is LOW (0), and off when HIGH (1).\n// Therefore, the bit pattern is the inverse of the lit segments.\nconst byte digitPatterns[10] = {\n  ~0b00111111, // 0: A, B, C, D, E, F are lit (Q0-Q5 LOW)\n  ~0b00000110, // 1: B, C are lit (Q1-Q2 LOW)\n  ~0b01011011, // 2: A, B, D, E, G are lit\n  ~0b01001111, // 3: A, B, C, D, G are lit\n  ~0b01100110, // 4: B, C, F, G are lit\n  ~0b01101101, // 5: A, C, D, F, G are lit\n  ~0b01111101, // 6: A, C, D, E, F, G are lit\n  ~0b00000111, // 7: A, B, C are lit\n  ~0b01111111, // 8: A, B, C, D, E, F, G are lit\n  ~0b01101111  // 9: A, B, C, D, F, G are lit\n};\n\nvoid setup() {\n  // Initialize shift register pins\n  pinMode(dataPin, OUTPUT);\n  pinMode(latchPin, OUTPUT);\n  pinMode(clockPin, OUTPUT);\n\n  // Initialize bar graph pins as outputs\n  for (int i = 0; i < 10; i++) {\n    pinMode(barGraphPins[i], OUTPUT);\n    digitalWrite(barGraphPins[i], LOW); // Start with all LEDs off\n  }\n\n  // Initial display setup (Number 0)\n  updateDisplay(0);\n}\n\nvoid loop() {\n  unsigned long currentMillis = millis();\n\n  // Check if 2 seconds have passed\n  if (currentMillis - previousMillis >= interval) {\n    previousMillis = currentMillis;\n\n    // Increment number and wrap around at 9\n    currentNum++;\n    if (currentNum > 9) {\n      currentNum = 0;\n    }\n\n    // Update displays\n    updateDisplay(currentNum);\n  }\n}\n\nvoid updateDisplay(int num) {\n  // 1. Update 7-segment display via 74HC595 shift register\n  digitalWrite(latchPin, LOW);\n  shiftOut(dataPin, clockPin, MSBFIRST, digitPatterns[num]);\n  digitalWrite(latchPin, HIGH);\n\n  // 2. Update LED bar graph\n  // Light up 'num' number of LEDs (from A1 to A10, corresponding to indices 0 to num-1)\n  for (int i = 0; i < 10; i++) {\n    if (i < num) {\n      digitalWrite(barGraphPins[i], HIGH); // Turn on LED\n    } else {\n      digitalWrite(barGraphPins[i], LOW);  // Turn off LED\n    }\n  }\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 2,
+ "prompt_tokens": 4214,
+ "output_tokens": 1686,
+ "thought_tokens": 0,
+ "llm_latency_s": 98.103,
+ "wall_s": 99.61,
+ "intention_tests": 4,
+ "verifications": 1,
+ "final_compiled": true,
+ "hidden": {
+  "status": "pass",
+  "msg": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": true,
+    "checks": [
+     {
+      "t": 4.25,
+      "expect": {
+       "sevseg1": "2",
+       "bargraph1": [
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "observed": {
+       "t": 4.25,
+       "sevseg1": "2",
+       "bargraph1": [
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": true,
+    "checks": [
+     {
+      "t": 10.4,
+      "expect": {
+       "sevseg1": "5",
+       "bargraph1": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "observed": {
+       "t": 10.4,
+       "sevseg1": "5",
+       "bargraph1": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": true,
+    "checks": [
+     {
+      "t": 21.8,
+      "expect": {
+       "sevseg1": "0",
+       "bargraph1": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "observed": {
+       "t": 21.8,
+       "sevseg1": "0",
+       "bargraph1": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 4,
+    "passed": true,
+    "checks": [
+     {
+      "t": 51.1,
+      "expect": {
+       "sevseg1": "5",
+       "bargraph1": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "observed": {
+       "t": 51.1,
+       "sevseg1": "5",
+       "bargraph1": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   }
+  ]
+ }
+}

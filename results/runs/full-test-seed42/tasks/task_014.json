@@ -1,0 +1,84 @@
+{
+ "task_id": 14,
+ "status": "done",
+ "config": "full",
+ "final_code": "// Pin definitions based on connections\nconst int dataPin = A0;   // mega:A0 to sr1:DS\nconst int latchPin = A1;  // mega:A1 to sr1:STCP\nconst int clockPin = A2;  // mega:A2 to sr1:SHCP\n\n// 74HC595 outputs to 7-segment display (Common Anode, connected via VCC/MR)\n// sr1:Q0 -> A, Q1 -> B, Q2 -> C, Q3 -> D, Q4 -> E, Q5 -> F, Q6 -> G\n// For Common Anode, a segment lights up when the output is LOW (0).\n// Therefore, the bit pattern for a segment should be 0 to turn it ON, and 1 to turn it OFF.\n\n// Segment mapping for digits 0-9 (Active LOW):\n// Bits: [Q7(not used), Q6(G), Q5(F), Q4(E), Q3(D), Q2(C), Q1(B), Q0(A)]\nconst byte digitSegments[10] = {\n  0b11000000, // 0: A, B, C, D, E, F ON (LOW), G OFF (HIGH) -> 0xC0\n  0b11111001, // 1: B, C ON -> 0xF9\n  0b10100100, // 2: A, B, D, E, G ON -> 0xA4\n  0b10110000, // 3: A, B, C, D, G ON -> 0xB0\n  0b10011001, // 4: B, C, F, G ON -> 0x99\n  0b10010010, // 5: A, C, D, F, G ON -> 0x92\n  0b10000010, // 6: A, C, D, E, F, G ON -> 0x82\n  0b11111000, // 7: A, B, C ON -> 0xF8\n  0b10000000, // 8: All segments ON -> 0x80\n  0b10010000  // 9: A, B, C, D, F, G ON -> 0x90\n};\n\n// Blank display pattern (all segments OFF -> HIGH)\nconst byte blankDisplay = 0xFF;\n\nunsigned long timerValue = 0;\nunsigned long lastMillis = 0;\n\nvoid setup() {\n  pinMode(dataPin, OUTPUT);\n  pinMode(latchPin, OUTPUT);\n  pinMode(clockPin, OUTPUT);\n\n  // Initialization: Upon powering on or resetting, the 7-segment display should be off.\n  updateDisplay(blankDisplay);\n  \n  lastMillis = millis();\n}\n\nvoid loop() {\n  unsigned long currentMillis = millis();\n\n  // Every real-time second, increment the timer by 2 seconds\n  if (currentMillis - lastMillis >= 1000) {\n    lastMillis += 1000;\n    timerValue += 2;\n\n    // Display Rule: If the timer value exceeds 10 seconds, only the last digit should be displayed.\n    byte valToDisplay;\n    if (timerValue > 10) {\n      valToDisplay = timerValue % 10;\n    } else {\n      valToDisplay = timerValue;\n    }\n\n    // Since we only display single digits (0-9 according to the rule),\n    // we fetch the segment pattern for valToDisplay.\n    // If valToDisplay goes above 9 (though timer increments by 2, so it hits 12, etc.),\n    // taking modulo 10 keeps it in the 0-9 range.\n    byte pattern = digitSegments[valToDisplay % 10];\n    updateDisplay(pattern);\n  }\n}\n\nvoid updateDisplay(byte value) {\n  digitalWrite(latchPin, LOW);\n  shiftOut(dataPin, clockPin, MSBFIRST, value);\n  digitalWrite(latchPin, HIGH);\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 2,
+ "prompt_tokens": 3212,
+ "output_tokens": 1290,
+ "thought_tokens": 0,
+ "llm_latency_s": 38.693,
+ "wall_s": 40.29,
+ "intention_tests": 3,
+ "verifications": 1,
+ "final_compiled": true,
+ "hidden": {
+  "status": "pass",
+  "msg": [
+   1,
+   1,
+   1
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": true,
+    "checks": [
+     {
+      "t": 1.25,
+      "expect": {
+       "sevseg1": "2"
+      },
+      "observed": {
+       "t": 1.25,
+       "sevseg1": "2"
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": true,
+    "checks": [
+     {
+      "t": 3.25,
+      "expect": {
+       "sevseg1": "6"
+      },
+      "observed": {
+       "t": 3.25,
+       "sevseg1": "6"
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": true,
+    "checks": [
+     {
+      "t": 6.25,
+      "expect": {
+       "sevseg1": "2"
+      },
+      "observed": {
+       "t": 6.25,
+       "sevseg1": "2"
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   }
+  ]
+ }
+}

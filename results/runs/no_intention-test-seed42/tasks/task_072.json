@@ -1,0 +1,156 @@
+{
+ "task_id": 72,
+ "status": "done",
+ "config": "no_intention",
+ "final_code": "// Pin definitions based on Connections\nconst int btnPin = 2;\nconst int ledPins[10] = {3, 4, 5, 6, 7, 8, 9, 10, 11, 12};\n\n// State variables\nint ledCount = 0;\nbool lastButtonState = HIGH;\nunsigned long lastDebounceTime = 0;\nconst unsigned long debounceDelay = 150; // 0.15-second debounce period as requested\n\nvoid setup() {\n  // Configure button pin with internal pull-up resistor\n  pinMode(btnPin, INPUT_PULLUP);\n\n  // Configure all LED bar graph anode pins as outputs\n  for (int i = 0; i < 10; i++) {\n    pinMode(ledPins[i], OUTPUT);\n    digitalWrite(ledPins[i], LOW); // Ensure all LEDs are off at start\n  }\n}\n\nvoid loop() {\n  // Read the current state of the button\n  int reading = digitalRead(btnPin);\n\n  // Check if the button state has changed (due to pressing or noise)\n  if (reading != lastButtonState) {\n    // Reset the debouncing timer\n    lastDebounceTime = millis();\n  }\n\n  // Check if the time elapsed since the last state change is greater than the debounce delay\n  if ((millis() - lastDebounceTime) > debounceDelay) {\n    // If the button state has stably changed (and it is a HIGH-to-LOW transition, i.e., pressed)\n    static int previousStableState = HIGH;\n    if (reading == LOW && previousStableState == HIGH) {\n      // Valid button press detected\n      ledCount++;\n      if (ledCount > 10) {\n        ledCount = 0; // Reset after 10 lit LEDs\n      }\n      updateBarGraph();\n    }\n    previousStableState = reading;\n  }\n\n  lastButtonState = reading;\n}\n\n// Function to update the LED bar graph display\nvoid updateBarGraph() {\n  for (int i = 0; i < 10; i++) {\n    if (i < ledCount) {\n      digitalWrite(ledPins[i], HIGH);\n    } else {\n      digitalWrite(ledPins[i], LOW);\n    }\n  }\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 1424,
+ "output_tokens": 536,
+ "thought_tokens": 0,
+ "llm_latency_s": 2.611,
+ "wall_s": 4.02,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true,
+ "hidden": {
+  "status": "fail",
+  "msg": [
+   0,
+   0,
+   0
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": false,
+    "checks": [
+     {
+      "t": 0.503,
+      "expect": {
+       "bargraph1": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "observed": {
+       "t": 0.503,
+       "bargraph1": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "passed": false,
+      "failed": [
+       "bargraph1"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": false,
+    "checks": [
+     {
+      "t": 2.512,
+      "expect": {
+       "bargraph1": [
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "observed": {
+       "t": 2.512,
+       "bargraph1": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "passed": false,
+      "failed": [
+       "bargraph1"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": false,
+    "checks": [
+     {
+      "t": 7.989,
+      "expect": {
+       "bargraph1": [
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "observed": {
+       "t": 7.989,
+       "bargraph1": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "passed": false,
+      "failed": [
+       "bargraph1"
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

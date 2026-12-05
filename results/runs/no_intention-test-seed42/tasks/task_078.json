@@ -1,0 +1,137 @@
+{
+ "task_id": 78,
+ "status": "done",
+ "config": "no_intention",
+ "final_code": "const int dataPin = A0;   // sr1:DS\nconst int latchPin = A1;  // sr1:STCP\nconst int clockPin = A2;  // sr1:SHCP\n\nconst int btn1Pin = 2;    // Increment button\nconst int btn2Pin = 3;    // Decrement button\n\nconst int pot1Pin = A3;   // Tens digit / speed 1\nconst int pot2Pin = A4;   // Units digit / speed 2\n\n// Common Anode 7-segment segment mapping (inverted: 0 = segment ON, 1 = segment OFF)\n// Bits: Q7(unused/DP), Q6(G), Q5(F), Q4(E), Q3(D), Q2(C), Q1(B), Q0(A)\nconst byte digitTable[10] = {\n  0b11000000, // 0: A, B, C, D, E, F ON\n  0b11111001, // 1: B, C ON\n  0b10100100, // 2: A, B, D, E, G ON\n  0b10110000, // 3: A, B, C, D, G ON\n  0b10011001, // 4: B, C, F, G ON\n  0b10010010, // 5: A, C, D, F, G ON\n  0b10000010, // 6: A, C, D, E, F, G ON\n  0b11111000, // 7: A, B, C ON\n  0b10000000, // 8: A, B, C, D, E, F, G ON\n  0b10010000  // 9: A, B, C, D, F, G ON\n};\n\nint currentNumber = 0;\n\n// Debounce and timing variables\nunsigned long lastDebounceBtn1 = 0;\nunsigned long lastDebounceBtn2 = 0;\nunsigned long lastActionTime = 0;\nint lastBtn1State = HIGH;\nint lastBtn2State = HIGH;\nint btn1Pressed = false;\nint btn2Pressed = false;\nconst unsigned long debounceDelay = 30;\n\nvoid setup() {\n  pinMode(dataPin, OUTPUT);\n  pinMode(latchPin, OUTPUT);\n  pinMode(clockPin, OUTPUT);\n\n  pinMode(btn1Pin, INPUT_PULLUP);\n  pinMode(btn2Pin, INPUT_PULLUP);\n\n  // Initialize value from potentiometers upon startup\n  int p1 = analogRead(pot1Pin);\n  int p2 = analogRead(pot2Pin);\n  int tens = map(p1, 0, 1023, 0, 9);\n  int units = map(p2, 0, 1023, 0, 9);\n  currentNumber = tens * 10 + units;\n\n  updateDisplay(currentNumber);\n}\n\nvoid loop() {\n  unsigned long currentMillis = millis();\n\n  // Read potentiometers for current speed (0.1s to 1.0s -> 100ms to 1000ms)\n  int p1Val = analogRead(pot1Pin);\n  int p2Val = analogRead(pot2Pin);\n  \n  unsigned long speed1 = map(p1Val, 0, 1023, 100, 1000);\n  unsigned long speed2 = map(p2Val, 0, 1023, 100, 1000);\n\n  // Read buttons (active LOW)\n  int readingBtn1 = digitalRead(btn1Pin);\n  int readingBtn2 = digitalRead(btn2Pin);\n\n  // Button 1 logic (Increment)\n  if (readingBtn1 != lastBtn1State) {\n    lastDebounceBtn1 = currentMillis;\n  }\n  if ((currentMillis - lastDebounceBtn1) > debounceDelay) {\n    if (readingBtn1 == LOW && lastBtn1State == HIGH) {\n      // Single press increment\n      currentNumber++;\n      if (currentNumber > 99) currentNumber = 0;\n      updateDisplay(currentNumber);\n      lastActionTime = currentMillis;\n      btn1Pressed = true;\n    } else if (readingBtn1 == HIGH) {\n      btn1Pressed = false;\n    }\n  }\n  \n  // If button 1 is held down\n  if (readingBtn1 == LOW && (currentMillis - lastDebounceBtn1) > 200) {\n    if (currentMillis - lastActionTime >= speed1) {\n      currentNumber++;\n      if (currentNumber > 99) currentNumber = 0;\n      updateDisplay(currentNumber);\n      lastActionTime = currentMillis;\n    }\n  }\n\n  // Button 2 logic (Decrement)\n  if (readingBtn2 != lastBtn2State) {\n    lastDebounceBtn2 = currentMillis;\n  }\n  if ((currentMillis - lastDebounceBtn2) > debounceDelay) {\n    if (readingBtn2 == LOW && lastBtn2State == HIGH) {\n      // Single press decrement\n      currentNumber--;\n      if (currentNumber < 0) currentNumber = 99;\n      updateDisplay(currentNumber);\n      lastActionTime = currentMillis;\n      btn2Pressed = true;\n    } else if (readingBtn2 == HIGH) {\n      btn2Pressed = false;\n    }\n  }\n\n  // If button 2 is held down\n  if (readingBtn2 == LOW && (currentMillis - lastDebounceBtn2) > 200) {\n    if (currentMillis - lastActionTime >= speed2) {\n      currentNumber--;\n      if (currentNumber < 0) currentNumber = 99;\n      updateDisplay(currentNumber);\n      lastActionTime = currentMillis;\n    }\n  }\n\n  lastBtn1State = readingBtn1;\n  lastBtn2State = readingBtn2;\n}\n\nvoid updateDisplay(int num) {\n  int tens = num / 10;\n  int units = num % 10;\n\n  byte byteTens = digitTable[tens];\n  byte byteUnits = digitTable[units];\n\n  // Chained shift registers: sr1 is tens (last in chain or first depending on shift order), \n  // Q7S of sr1 connects to DS of sr2.\n  // With MSBFIRST, shift out the most distant register data first (sr1/tens), then sr2/units.\n  digitalWrite(latchPin, LOW);\n  shiftOut(dataPin, clockPin, MSBFIRST, byteTens);\n  shiftOut(dataPin, clockPin, MSBFIRST, byteUnits);\n  digitalWrite(latchPin, HIGH);\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 2528,
+ "output_tokens": 1628,
+ "thought_tokens": 0,
+ "llm_latency_s": 4.263,
+ "wall_s": 5.57,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true,
+ "hidden": {
+  "status": "fail",
+  "msg": [
+   1,
+   0,
+   1,
+   0,
+   1
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": true,
+    "checks": [
+     {
+      "t": 1.0,
+      "expect": {
+       "sevseg1": "0",
+       "sevseg2": "0"
+      },
+      "observed": {
+       "t": 1.0,
+       "sevseg1": "0",
+       "sevseg2": "0"
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": false,
+    "checks": [
+     {
+      "t": 4.153,
+      "expect": {
+       "sevseg1": "2",
+       "sevseg2": "1"
+      },
+      "observed": {
+       "t": 4.153,
+       "sevseg1": "9",
+       "sevseg2": "1"
+      },
+      "passed": false,
+      "failed": [
+       "sevseg1"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": true,
+    "checks": [
+     {
+      "t": 9.756,
+      "expect": {
+       "sevseg1": "0",
+       "sevseg2": "0"
+      },
+      "observed": {
+       "t": 9.756,
+       "sevseg1": "0",
+       "sevseg2": "0"
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 4,
+    "passed": false,
+    "checks": [
+     {
+      "t": 15.309,
+      "expect": {
+       "sevseg1": "9",
+       "sevseg2": "7"
+      },
+      "observed": {
+       "t": 15.309,
+       "sevseg1": "8",
+       "sevseg2": "9"
+      },
+      "passed": false,
+      "failed": [
+       "sevseg1",
+       "sevseg2"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 5,
+    "passed": true,
+    "checks": [
+     {
+      "t": 21.012,
+      "expect": {
+       "sevseg1": "0",
+       "sevseg2": "0"
+      },
+      "observed": {
+       "t": 21.012,
+       "sevseg1": "0",
+       "sevseg2": "0"
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,111 @@
+{
+ "task_id": 71,
+ "status": "done",
+ "config": "full",
+ "final_code": "#include <Servo.h>\n\n// Pin Definitions based on Connections\nconst int BTN1_PIN = 2;\nconst int BTN2_PIN = 3;\nconst int POT1_PIN = A3;\nconst int POT2_PIN = A4;\nconst int SERVO1_PIN = 4;\nconst int SERVO2_PIN = 5;\n\n// Servo objects\nServo servo1;\nServo servo2;\n\n// Debounce settings\nunsigned long lastDebounceTime1 = 0;\nunsigned long lastDebounceTime2 = 0;\nconst unsigned long debounceDelay = 50; // 50 ms debounce time\n\n// Previous button states for edge detection (INPUT_PULLUP: HIGH = released, LOW = pressed)\nint lastButtonState1 = HIGH;\nint buttonState1 = HIGH;\nint lastButtonState2 = HIGH;\nint buttonState2 = HIGH;\n\nvoid setup() {\n  // Initialize buttons with internal pullup resistors\n  pinMode(BTN1_PIN, INPUT_PULLUP);\n  pinMode(BTN2_PIN, INPUT_PULLUP);\n\n  // Attach servos and set initial position to 0 degrees\n  servo1.attach(SERVO1_PIN);\n  servo1.write(0);\n\n  servo2.attach(SERVO2_PIN);\n  servo2.write(0);\n}\n\nvoid loop() {\n  unsigned long currentMillis = millis();\n\n  // --- Button 1 & Servo 1 Logic ---\n  int reading1 = digitalRead(BTN1_PIN);\n  if (reading1 != lastButtonState1) {\n    lastDebounceTime1 = currentMillis;\n  }\n\n  if ((currentMillis - lastDebounceTime1) > debounceDelay) {\n    if (reading1 != buttonState1) {\n      buttonState1 = reading1;\n      // Trigger on HIGH to LOW transition (button press)\n      if (buttonState1 == LOW) {\n        int potValue1 = analogRead(POT1_PIN);\n        int angle1 = map(potValue1, 0, 1023, 0, 180);\n        servo1.write(angle1);\n      }\n    }\n  }\n  lastButtonState1 = reading1;\n\n  // --- Button 2 & Servo 2 Logic ---\n  int reading2 = digitalRead(BTN2_PIN);\n  if (reading2 != lastButtonState2) {\n    lastDebounceTime2 = currentMillis;\n  }\n\n  if ((currentMillis - lastDebounceTime2) > debounceDelay) {\n    if (reading2 != buttonState2) {\n      buttonState2 = reading2;\n      // Trigger on HIGH to LOW transition (button press)\n      if (buttonState2 == LOW) {\n        int potValue2 = analogRead(POT2_PIN);\n        int angle2 = map(potValue2, 0, 1023, 0, 180);\n        servo2.write(angle2);\n      }\n    }\n  }\n  lastButtonState2 = reading2;\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 2,
+ "prompt_tokens": 3442,
+ "output_tokens": 1281,
+ "thought_tokens": 0,
+ "llm_latency_s": 4.451,
+ "wall_s": 5.97,
+ "intention_tests": 4,
+ "verifications": 1,
+ "final_compiled": true,
+ "hidden": {
+  "status": "pass",
+  "msg": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": true,
+    "checks": [
+     {
+      "t": 0.503,
+      "expect": {
+       "servo1": 180.0,
+       "servo2": 0.0
+      },
+      "observed": {
+       "t": 0.503,
+       "servo1": 180.0,
+       "servo2": 0.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": true,
+    "checks": [
+     {
+      "t": 1.653,
+      "expect": {
+       "servo1": 180.0,
+       "servo2": 0.0
+      },
+      "observed": {
+       "t": 1.653,
+       "servo1": 180.0,
+       "servo2": 0.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": true,
+    "checks": [
+     {
+      "t": 3.306,
+      "expect": {
+       "servo1": 180.0,
+       "servo2": 180.0
+      },
+      "observed": {
+       "t": 3.306,
+       "servo1": 180.0,
+       "servo2": 180.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 4,
+    "passed": true,
+    "checks": [
+     {
+      "t": 4.959,
+      "expect": {
+       "servo1": 0.0,
+       "servo2": 180.0
+      },
+      "observed": {
+       "t": 4.959,
+       "servo1": 0.0,
+       "servo2": 180.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,160 @@
+{
+ "task_id": 83,
+ "status": "done",
+ "config": "no_intention",
+ "final_code": "#include <Servo.h>\n\n// Pin definitions based on Connections specification\nconst int PIN_BTN1 = 2;\nconst int PIN_BTN2 = 3;\nconst int PIN_RGB_R = 4;\nconst int PIN_RGB_G = 5;\nconst int PIN_RGB_B = 6;\nconst int PIN_SERVO1 = 7;\nconst int PIN_SERVO2 = 8;\n\nServo servo1;\nServo servo2;\n\n// Variables for button debounce and state tracking\nunsigned long lastDebounceTime1 = 0;\nunsigned long lastDebounceTime2 = 0;\nconst unsigned long debounceDelay = 30; // 30ms debounce\n\nint lastButtonState1 = HIGH;\nint lastButtonState2 = HIGH;\nint buttonState1 = HIGH;\nint buttonState2 = HIGH;\n\n// Timing for the required 2-second minimum state holding\nunsigned long stateStartTime = 0;\nconst unsigned long holdDuration = 2000; // 2 seconds\n\n// System states\n// 0: Off / Idle\n// 1: Servo1 90 deg, Red\n// 2: Servo2 180 deg, Blue\n// 3: Both servos 0 deg, Green\nint currentSystemState = 0;\n\nvoid setRgbColor(bool r, bool g, bool b) {\n  digitalWrite(PIN_RGB_R, r ? HIGH : LOW);\n  digitalWrite(PIN_RGB_G, g ? HIGH : LOW);\n  digitalWrite(PIN_RGB_B, b ? HIGH : LOW);\n}\n\nvoid setup() {\n  // Configure pins\n  pinMode(PIN_BTN1, INPUT_PULLUP);\n  pinMode(PIN_BTN2, INPUT_PULLUP);\n  \n  pinMode(PIN_RGB_R, OUTPUT);\n  pinMode(PIN_RGB_G, OUTPUT);\n  pinMode(PIN_RGB_B, OUTPUT);\n  \n  // Initialize RGB LED to off\n  setRgbColor(false, false, false);\n  \n  // Initialize Servos\n  servo1.attach(PIN_SERVO1);\n  servo2.attach(PIN_SERVO2);\n  \n  // Set initial positions to 0 degrees\n  servo1.write(0);\n  servo2.write(0);\n  \n  currentSystemState = 0;\n}\n\nvoid loop() {\n  unsigned long currentMillis = millis();\n\n  // Read pushbutton 1 with debouncing\n  int reading1 = digitalRead(PIN_BTN1);\n  if (reading1 != lastButtonState1) {\n    lastDebounceTime1 = currentMillis;\n  }\n  if ((currentMillis - lastDebounceTime1) > debounceDelay) {\n    if (reading1 != buttonState1) {\n      buttonState1 = reading1;\n    }\n  }\n  lastButtonState1 = reading1;\n\n  // Read pushbutton 2 with debouncing\n  int reading2 = digitalRead(PIN_BTN2);\n  if (reading2 != lastButtonState2) {\n    lastDebounceTime2 = currentMillis;\n  }\n  if ((currentMillis - lastDebounceTime2) > debounceDelay) {\n    if (reading2 != buttonState2) {\n      buttonState2 = reading2;\n    }\n  }\n  lastButtonState2 = reading2;\n\n  // Check button press events (active LOW)\n  bool btn1Pressed = (buttonState1 == LOW);\n  bool btn2Pressed = (buttonState2 == LOW);\n\n  // Check if minimum hold time has passed for current action state\n  bool canChangeState = (currentMillis - stateStartTime >= holdDuration);\n\n  // If both buttons are pressed simultaneously (or one pressed while another is active)\n  if (btn1Pressed && btn2Pressed) {\n    servo1.write(0);\n    servo2.write(0);\n    setRgbColor(false, true, false); // Green\n    currentSystemState = 3;\n    stateStartTime = currentMillis;\n  } \n  else if (btn1Pressed && canChangeState && currentSystemState != 1) {\n    servo1.write(90);\n    setRgbColor(true, false, false); // Red\n    currentSystemState = 1;\n    stateStartTime = currentMillis;\n  } \n  else if (btn2Pressed && canChangeState && currentSystemState != 2) {\n    servo2.write(180);\n    setRgbColor(false, false, true); // Blue\n    currentSystemState = 2;\n    stateStartTime = currentMillis;\n  }\n\n  // If no buttons are pressed and the hold duration has expired, turn off the RGB LED\n  // (servos stay in their current positions as per rule 4)\n  if (!btn1Pressed && !btn2Pressed) {\n    if (currentSystemState != 0 && (currentMillis - stateStartTime >= holdDuration)) {\n      setRgbColor(false, false, false); // Off\n      // Do not reset servos, they stay in current positions per instructions\n      currentSystemState = 0;\n    }\n  }\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 1673,
+ "output_tokens": 1183,
+ "thought_tokens": 0,
+ "llm_latency_s": 3.516,
+ "wall_s": 4.95,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true,
+ "hidden": {
+  "status": "fail",
+  "msg": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": true,
+    "checks": [
+     {
+      "t": 1.0,
+      "expect": {
+       "servo1": 0.0,
+       "servo2": 0.0,
+       "rgb1": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "observed": {
+       "t": 1.0,
+       "rgb1": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "servo1": 0.0,
+       "servo2": 0.0
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": false,
+    "checks": [
+     {
+      "t": 4.153,
+      "expect": {
+       "servo1": 90.0,
+       "servo2": 0.0,
+       "rgb1": [
+        1.0,
+        0.0,
+        0.0
+       ]
+      },
+      "observed": {
+       "t": 4.153,
+       "rgb1": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "servo1": 90.0,
+       "servo2": 0.0
+      },
+      "passed": false,
+      "failed": [
+       "rgb1"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": false,
+    "checks": [
+     {
+      "t": 7.156,
+      "expect": {
+       "servo1": 0.0,
+       "servo2": 0.0,
+       "rgb1": [
+        0.0,
+        1.0,
+        0.0
+       ]
+      },
+      "observed": {
+       "t": 7.156,
+       "rgb1": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "servo1": 90.0,
+       "servo2": 180.0
+      },
+      "passed": false,
+      "failed": [
+       "servo1",
+       "servo2",
+       "rgb1"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 4,
+    "passed": false,
+    "checks": [
+     {
+      "t": 10.459,
+      "expect": {
+       "servo1": 0.0,
+       "servo2": 180.0,
+       "rgb1": [
+        0.0,
+        0.0,
+        1.0
+       ]
+      },
+      "observed": {
+       "t": 10.459,
+       "rgb1": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "servo1": 90.0,
+       "servo2": 180.0
+      },
+      "passed": false,
+      "failed": [
+       "servo1",
+       "rgb1"
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

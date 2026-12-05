@@ -1,0 +1,99 @@
+{
+ "task_id": 15,
+ "status": "done",
+ "config": "no_intention",
+ "final_code": "const int dataPin = A0;   // DS\nconst int latchPin = A1;  // STCP\nconst int clockPin = A2;  // SHCP\n\n// Segment bitmasks for common anode (0 = ON, 1 = OFF)\n// Bits: [7:DP, 6:G, 5:F, 4:E, 3:D, 2:C, 1:B, 0:A]\nconst uint8_t digitTable[10] = {\n  0xC0, // 0: A,B,C,D,E,F\n  0xF9, // 1: B,C\n  0xA4, // 2: A,B,D,E,G\n  0xB0, // 3: A,B,C,D,G\n  0x99, // 4: B,C,F,G\n  0x92, // 5: A,C,D,F,G\n  0x82, // 6: A,C,D,E,F,G\n  0xF8, // 7: A,B,C\n  0x80, // 8: A,B,C,D,E,F,G\n  0x90  // 9: A,B,C,D,F,G\n};\n\nconst uint8_t EXTINQUISHED = 0xFF;\n\nunsigned long timerValue = 0;\nunsigned long lastMillis = 0;\n\nvoid setup() {\n  pinMode(dataPin, OUTPUT);\n  pinMode(latchPin, OUTPUT);\n  pinMode(clockPin, OUTPUT);\n\n  // Initial state: sevseg1 extinguished, sevseg2 shows '0'\n  updateDisplays(EXTINQUISHED, digitTable[0]);\n  \n  lastMillis = millis();\n}\n\nvoid loop() {\n  unsigned long currentMillis = millis();\n  \n  // Every 1 real-world second (1000 ms)\n  if (currentMillis - lastMillis >= 1000) {\n    lastMillis += 1000;\n    timerValue += 6;\n\n    // Get the value to display (last two digits if > 99)\n    unsigned long displayValue = timerValue % 100;\n\n    int tens = displayValue / 10;\n    int units = displayValue % 10;\n\n    uint8_t byte1, byte2;\n\n    // If timer is < 10, sevseg1 is extinguished, sevseg2 shows units\n    if (timerValue < 10) {\n      byte1 = EXTINQUISHED;\n      byte2 = digitTable[units];\n    } else {\n      byte1 = digitTable[tens];\n      byte2 = digitTable[units];\n    }\n\n    updateDisplays(byte1, byte2);\n  }\n}\n\nvoid updateDisplays(uint8_t seg1, uint8_t seg2) {\n  digitalWrite(latchPin, LOW);\n  // Since sr1 is connected to Q7S -> sr2:DS, we shift sr1's byte first, then sr2's byte.\n  shiftOut(dataPin, clockPin, MSBFIRST, seg1);\n  shiftOut(dataPin, clockPin, MSBFIRST, seg2);\n  digitalWrite(latchPin, HIGH);\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 1745,
+ "output_tokens": 1809,
+ "thought_tokens": 0,
+ "llm_latency_s": 31.115,
+ "wall_s": 32.29,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true,
+ "hidden": {
+  "status": "fail",
+  "msg": [
+   0,
+   0,
+   0
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": false,
+    "checks": [
+     {
+      "t": 2.25,
+      "expect": {
+       "sevseg1": "1",
+       "sevseg2": "2"
+      },
+      "observed": {
+       "t": 2.25,
+       "sevseg1": "2",
+       "sevseg2": "1"
+      },
+      "passed": false,
+      "failed": [
+       "sevseg1",
+       "sevseg2"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": false,
+    "checks": [
+     {
+      "t": 8.4,
+      "expect": {
+       "sevseg1": "4",
+       "sevseg2": "8"
+      },
+      "observed": {
+       "t": 8.4,
+       "sevseg1": "8",
+       "sevseg2": "4"
+      },
+      "passed": false,
+      "failed": [
+       "sevseg1",
+       "sevseg2"
+      ]
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": false,
+    "checks": [
+     {
+      "t": 18.6,
+      "expect": {
+       "sevseg1": "",
+       "sevseg2": "8"
+      },
+      "observed": {
+       "t": 18.6,
+       "sevseg1": "8",
+       "sevseg2": "0"
+      },
+      "passed": false,
+      "failed": [
+       "sevseg1",
+       "sevseg2"
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

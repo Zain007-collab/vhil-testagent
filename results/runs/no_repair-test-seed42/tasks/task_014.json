@@ -1,0 +1,84 @@
+{
+ "task_id": 14,
+ "status": "done",
+ "config": "no_repair",
+ "final_code": "// Pin definitions based on connections\nconst int dataPin = A0;   // mega:A0 to sr1:DS\nconst int latchPin = A1;  // mega:A1 to sr1:STCP\nconst int clockPin = A2;  // mega:A2 to sr1:SHCP\n\n// 74HC595 outputs to 7-segment display (Common Anode, connected via VCC/MR)\n// sr1:Q0 -> A, Q1 -> B, Q2 -> C, Q3 -> D, Q4 -> E, Q5 -> F, Q6 -> G\n// For Common Anode, a segment lights up when the output is LOW (0).\n// Therefore, the bit pattern for a segment should be 0 to turn it ON, and 1 to turn it OFF.\n\n// Segment mapping for digits 0-9 (Active LOW):\n// Bits: [Q7(not used), Q6(G), Q5(F), Q4(E), Q3(D), Q2(C), Q1(B), Q0(A)]\nconst byte digitSegments[10] = {\n  0b11000000, // 0: A, B, C, D, E, F ON (LOW), G OFF (HIGH) -> 0xC0\n  0b11111001, // 1: B, C ON -> 0xF9\n  0b10100100, // 2: A, B, D, E, G ON -> 0xA4\n  0b10110000, // 3: A, B, C, D, G ON -> 0xB0\n  0b10011001, // 4: B, C, F, G ON -> 0x99\n  0b10010010, // 5: A, C, D, F, G ON -> 0x92\n  0b10000010, // 6: A, C, D, E, F, G ON -> 0x82\n  0b11111000, // 7: A, B, C ON -> 0xF8\n  0b10000000, // 8: All segments ON -> 0x80\n  0b10010000  // 9: A, B, C, D, F, G ON -> 0x90\n};\n\n// Off pattern for Common Anode (all segments HIGH)\nconst byte displayOff = 0xFF;\n\nunsigned long previousMillis = 0;\nconst long interval = 1000; // 1 real-time second\nint timerValue = 0;\n\nvoid setup() {\n  // Initialize control pins\n  pinMode(dataPin, OUTPUT);\n  pinMode(latchPin, OUTPUT);\n  pinMode(clockPin, OUTPUT);\n\n  // Upon powering on or resetting, the 7-segment display should be off.\n  updateDisplay(displayOff);\n}\n\nvoid loop() {\n  unsigned long currentMillis = millis();\n\n  // Every real-time second, increment the timer by 2 seconds\n  if (currentMillis - previousMillis >= interval) {\n    previousMillis = currentMillis;\n    timerValue += 2;\n\n    // Determine value to display based on rules:\n    // \"If the timer value exceeds 10 seconds, only the last digit of the timer value should be displayed\"\n    int valueToDisplay = timerValue;\n    if (timerValue > 10) {\n      valueToDisplay = timerValue % 10;\n    }\n\n    // Update 7-segment display\n    if (valueToDisplay >= 0 && valueToDisplay <= 9) {\n      updateDisplay(digitSegments[valueToDisplay]);\n    } else {\n      // Fallback if needed, though with % 10 it will always be 0-9 for > 10\n      updateDisplay(digitSegments[valueToDisplay % 10]);\n    }\n  }\n}\n\nvoid updateDisplay(byte pattern) {\n  digitalWrite(latchPin, LOW);\n  shiftOut(dataPin, clockPin, MSBFIRST, pattern);\n  digitalWrite(latchPin, HIGH);\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 1476,
+ "output_tokens": 988,
+ "thought_tokens": 0,
+ "llm_latency_s": 12.37,
+ "wall_s": 13.71,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true,
+ "hidden": {
+  "status": "pass",
+  "msg": [
+   1,
+   1,
+   1
+  ],
+  "error": null,
+  "frozen": null,
+  "cases": [
+   {
+    "case": 1,
+    "passed": true,
+    "checks": [
+     {
+      "t": 1.25,
+      "expect": {
+       "sevseg1": "2"
+      },
+      "observed": {
+       "t": 1.25,
+       "sevseg1": "2"
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 2,
+    "passed": true,
+    "checks": [
+     {
+      "t": 3.25,
+      "expect": {
+       "sevseg1": "6"
+      },
+      "observed": {
+       "t": 3.25,
+       "sevseg1": "6"
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   },
+   {
+    "case": 3,
+    "passed": true,
+    "checks": [
+     {
+      "t": 6.25,
+      "expect": {
+       "sevseg1": "2"
+      },
+      "observed": {
+       "t": 6.25,
+       "sevseg1": "2"
+      },
+      "passed": true,
+      "failed": []
+     }
+    ]
+   }
+  ]
+ }
+}
