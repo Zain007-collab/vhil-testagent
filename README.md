@@ -127,6 +127,12 @@ every run's `run.json` (model, temperature 0, seed, output limit).
 
 ## Running the system
 
+Live demo (prints the agent's own tests, each attempt and the hidden-test verdict):
+
+```bash
+python experiments/demo.py --task 7
+```
+
 ```bash
 # Run the full agent on one task and score it with the hidden tests
 python experiments/run_agent.py --config full --tasks 7 --run-name demo
