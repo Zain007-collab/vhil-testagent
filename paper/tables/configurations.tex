@@ -1,0 +1,18 @@
+\begin{table}[t]
+\centering
+\footnotesize
+\caption{pass@1 and related measures on the 100 hidden test tasks (Gemini 3.5 Flash-Lite, temperature 0). Mean $\pm$ s.d. over seeds where repeated.}
+\label{tab:configs}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lrrrrr}
+\toprule
+Configuration & Runs & pass@1 & Test cases & Compile & False green \\
+\midrule
+Baseline B0 (E1) & 1 & 48.0 & 56.9 & 94 & 48.9 \\
+SimLoop full (E3) & 1 & 62.0 & 73.4 & 100 & 19.1 \\
+w/o repair & 1 & 53.0 & 62.5 & 94 & 43.6 \\
+w/o test intention & 1 & 54.0 & 64.6 & 100 & 46.0 \\
+w/o knowledge & 1 & 27.0 & 78.6 & 100 & 21.1 \\
+\bottomrule
+\end{tabular}}
+\end{table}

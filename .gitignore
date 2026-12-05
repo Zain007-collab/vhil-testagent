@@ -61,3 +61,11 @@ Thumbs.db
 
 # Base-paper outputs fetched by experiments/calibrate_evaluator.py (pinned commit, hashed)
 /data/base_paper/
+
+# LaTeX build outputs
+/paper/*.aux
+/paper/*.bbl
+/paper/*.blg
+/paper/*.log
+/paper/*.out
+/paper/main.pdf

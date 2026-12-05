@@ -72,7 +72,7 @@ def main() -> None:
             log("run ended with unfinished tasks (transient errors); retrying in 5 minutes")
             time.sleep(300)
     log("all runs complete; scoring and analysing")
-    for script in ("score_runs.py", "analyze.py", "make_tables.py", "make_figures.py"):
+    for script in ("score_runs.py", "analyze.py", "make_tables.py", "make_figures.py", "make_latex_tables.py"):
         subprocess.run([PY, str(ROOT / "experiments" / script)], cwd=ROOT, check=False)
     summary = {f"{c}-seed{s}": json.loads((run_dir(c, s) / "summary.json").read_text()).get("pass_at_1")
                for c, s in PLAN if (run_dir(c, s) / "summary.json").exists()}

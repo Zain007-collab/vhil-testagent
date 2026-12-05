@@ -1,0 +1,18 @@
+\begin{table*}[t]
+\centering
+\footnotesize
+\caption{E6: mean cost per task (LLM latency includes API retries).}
+\label{tab:efficiency}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lrrrrrr}
+\toprule
+Configuration & Seed & Calls & Prompt tok. & Output tok. & LLM s & Wall s \\
+\midrule
+SimLoop full (E3) & 42 & 3.23 & 8112.09 & 3230.35 & 44.18 & 47.4 \\
+w/o test intention & 42 & 1.06 & 1907.93 & 1188.18 & 9.93 & 11.43 \\
+w/o knowledge & 42 & 3.14 & 6047.14 & 2705.7 & 92.45 & 95.8 \\
+w/o repair & 42 & 1 & 1694.17 & 1132.73 & 7.93 & 9.36 \\
+Baseline B0 (E1) & 42 & 1 & 1379.01 & 1138.44 & 33.26 & 34.65 \\
+\bottomrule
+\end{tabular}}
+\end{table*}

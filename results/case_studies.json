@@ -1,0 +1,18 @@
+{
+ "success_repaired": [
+  2,
+  10
+ ],
+ "success_first_try": [
+  1,
+  4
+ ],
+ "failure_false_green": [
+  3,
+  55
+ ],
+ "failure_exhausted": [
+  0,
+  9
+ ]
+}

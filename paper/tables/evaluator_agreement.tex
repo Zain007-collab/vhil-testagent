@@ -1,0 +1,25 @@
+\begin{table}[t]
+\centering
+\footnotesize
+\caption{Leave-one-model-out agreement of the reconstructed tests with the base paper's Wokwi verdicts (\%).}
+\label{tab:agreement}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lrrrr}
+\toprule
+Model & Tests & Test agr. & Tasks & Task agr. \\
+\midrule
+DeepSeek-R1-Distill-Llama-70B & 452 & 93.8 & 118 & 93.2 \\
+DeepSeek-R1-Distill-Qwen-32B & 380 & 92.4 & 100 & 92.0 \\
+Llama-3.3-70B-Instruct & 464 & 92.9 & 121 & 90.9 \\
+QwQ-32B & 440 & 90.0 & 116 & 90.5 \\
+Qwen2.5-32B-Instruct & 385 & 91.4 & 102 & 90.2 \\
+R1-retrieval & 485 & 87.4 & 126 & 85.7 \\
+claude-3.7-sonnet & 464 & 85.8 & 121 & 86.0 \\
+deepseek-chat & 464 & 92.0 & 121 & 90.9 \\
+deepseek-reasoner & 455 & 84.0 & 119 & 83.2 \\
+o3-mini & 471 & 86.8 & 123 & 83.7 \\
+starcoder2-15b & 251 & 87.6 & 67 & 94.0 \\
+All & 4711 & 89.5 & 1234 & 88.8 \\
+\bottomrule
+\end{tabular}}
+\end{table}
