@@ -1,0 +1,18 @@
+{
+ "task_id": 70,
+ "status": "done",
+ "config": "single_shot",
+ "final_code": "#include <Servo.h>\n\n// Define pins based on the connection specifications\nconst int btn1Pin = 2;\nconst int btn2Pin = 3;\nconst int btn3Pin = 4;\nconst int servoPin = 5;\n\nconst int pot1Pin = A3;\nconst int pot2Pin = A4;\nconst int pot3Pin = A5;\n\n// Create a servo object\nServo servo1;\n\n// State variable to track the active potentiometer (1, 2, or 3)\n// Default to 1 as per initialization requirements\nint activePot = 1;\n\n// Variables for button debouncing\nunsigned long lastDebounceTime1 = 0;\nunsigned long lastDebounceTime2 = 0;\nunsigned long lastDebounceTime3 = 0;\nconst unsigned long debounceDelay = 150; // 0.15 seconds debounce duration\n\nint lastBtn1State = HIGH;\nint lastBtn2State = HIGH;\nint lastBtn3State = HIGH;\n\nvoid setup() {\n  // Initialize button pins as inputs with internal pull-up resistors\n  pinMode(btn1Pin, INPUT_PULLUP);\n  pinMode(btn2Pin, INPUT_PULLUP);\n  pinMode(btn3Pin, INPUT_PULLUP);\n\n  // Attach the servo to its control pin\n  servo1.attach(servoPin);\n\n  // Initialization: Upon powering on or resetting, servo1 should be at 0 degrees\n  servo1.write(0);\n}\n\nvoid loop() {\n  unsigned long currentTime = millis();\n\n  // Read button states (LOW when pressed due to INPUT_PULLUP)\n  int reading1 = digitalRead(btn1Pin);\n  int reading2 = digitalRead(btn2Pin);\n  int reading3 = digitalRead(btn3Pin);\n\n  // Check btn1\n  if (reading1 != lastBtn1State) {\n    lastDebounceTime1 = currentTime;\n  }\n  if ((currentTime - lastDebounceTime1) > debounceDelay) {\n    if (reading1 == LOW && lastBtn1State == HIGH) {\n      activePot = 1;\n    }\n  }\n  lastBtn1State = reading1;\n\n  // Check btn2\n  if (reading2 != lastBtn2State) {\n    lastDebounceTime2 = currentTime;\n  }\n  if ((currentTime - lastDebounceTime2) > debounceDelay) {\n    if (reading2 == LOW && lastBtn2State == HIGH) {\n      activePot = 2;\n    }\n  }\n  lastBtn2State = reading2;\n\n  // Check btn3\n  if (reading3 != lastBtn3State) {\n    lastDebounceTime3 = currentTime;\n  }\n  if ((currentTime - lastDebounceTime3) > debounceDelay) {\n    if (reading3 == LOW && lastBtn3State == HIGH) {\n      activePot = 3;\n    }\n  }\n  lastBtn3State = reading3;\n\n  // Control the servo based on the active potentiometer\n  int potValue = 0;\n  int servoAngle = 0;\n\n  switch (activePot) {\n    case 1:\n      potValue = analogRead(pot1Pin);\n      break;\n    case 2:\n      potValue = analogRead(pot2Pin);\n      break;\n    case 3:\n      potValue = analogRead(pot3Pin);\n      break;\n  }\n\n  // Map the potentiometer value (0-1023) to servo angle (0-180 degrees)\n  servoAngle = map(potValue, 0, 1023, 0, 180);\n  \n  // Set the servo position\n  servo1.write(servoAngle);\n\n  // Small delay for stability\n  delay(15);\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 1378,
+ "output_tokens": 965,
+ "thought_tokens": 0,
+ "llm_latency_s": 15.474,
+ "wall_s": 16.54,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true
+}

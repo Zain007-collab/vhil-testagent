@@ -1,0 +1,18 @@
+{
+ "task_id": 72,
+ "status": "done",
+ "config": "single_shot",
+ "final_code": "// Define pin numbers based on the connection scheme\nconst int btnPin = 2;\nconst int numLeds = 10;\nconst int ledPins[numLeds] = {3, 4, 5, 6, 7, 8, 9, 10, 11, 12};\n\n// State variables\nint ledLevel = 0;             // Tracks how many LEDs should be lit (0 to 10)\nint lastButtonState = HIGH;   // Previous reading from the input pin\nunsigned long lastDebounceTime = 0;  // Last time the output pin was toggled\nconst unsigned long debounceDelay = 150; // 0.15 seconds debounce period\n\nvoid setup() {\n  // Configure button pin with internal pull-up resistor\n  pinMode(btnPin, INPUT_PULLUP);\n\n  // Configure all LED bar graph pins as outputs and ensure they start LOW (off)\n  for (int i = 0; i < numLeds; i++) {\n    pinMode(ledPins[i], OUTPUT);\n    digitalWrite(ledPins[i], LOW);\n  }\n}\n\nvoid loop() {\n  // Read the state of the switch/button\n  int reading = digitalRead(btnPin);\n\n  // If the button state changed, due to noise or pressing:\n  if (reading != lastButtonState) {\n    // Reset the debouncing timer\n    lastDebounceTime = millis();\n  }\n\n  // Check if the elapsed time is greater than the debounce delay\n  if ((millis() - lastDebounceTime) > debounceDelay) {\n    \n    // If the button state has changed and it's now stably LOW (pressed):\n    static int steadyButtonState = HIGH;\n    if (reading != steadyButtonState) {\n      steadyButtonState = reading;\n\n      // Only trigger action on the falling edge (press event)\n      if (steadyButtonState == LOW) {\n        // Increment LED level, cycling from 0 to 10\n        ledLevel++;\n        if (ledLevel > numLeds) {\n          ledLevel = 0;\n        }\n\n        // Update the bar graph display\n        updateBarGraph(ledLevel);\n      }\n    }\n  }\n\n  // Save the reading. Next time through the loop, it'll be the lastButtonState\n  lastButtonState = reading;\n}\n\n// Helper function to light up LEDs up to the specified level\nvoid updateBarGraph(int level) {\n  for (int i = 0; i < numLeds; i++) {\n    if (i < level) {\n      digitalWrite(ledPins[i], HIGH); // Turn on LED\n    } else {\n      digitalWrite(ledPins[i], LOW);  // Turn off LED\n    }\n  }\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 1196,
+ "output_tokens": 815,
+ "thought_tokens": 0,
+ "llm_latency_s": 3.106,
+ "wall_s": 4.52,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true
+}

@@ -25,6 +25,8 @@ def compile_sketch(
     platform: Platform = Platform.AVR_ATMEGA328P,
     mock_mode: bool = True,
     work_dir: Path | None = None,
+    *,
+    board: str = "uno",
 ) -> BuildResult:
     """Compile `source_code` for `platform` and return a BuildResult.
 
@@ -39,7 +41,12 @@ def compile_sketch(
     work_dir:
         Existing directory in which to create a persistent, unique build
         directory. Required for real builds; ignored in mock mode.
+    board:
+        Arduino AVR board, either ``uno`` (default) or ``mega``. Selecting
+        Mega changes compilation only; the local simulator supports Uno.
     """
+    if board not in ("uno", "mega"):
+        return BuildResult(status=BuildStatus.COMPILE_ERROR, stderr=f"Unsupported Arduino AVR board: {board}")
     if mock_mode:
         return _mock_compile(source_code)
     if platform != Platform.AVR_ATMEGA328P:
@@ -57,7 +64,7 @@ def compile_sketch(
             status=BuildStatus.COMPILE_ERROR,
             stderr="Compiler not found: arduino-cli (install Arduino AVR core 1.8.6)",
         )
-    return _real_compile(source_code, work_dir)
+    return _real_compile(source_code, work_dir, board)
 
 
 # ---------------------------------------------------------------------------
@@ -121,6 +128,7 @@ def _toolchain_available(platform: Platform) -> bool:
 def _real_compile(
     source_code: str,
     work_dir: Path,
+    board: str,
 ) -> BuildResult:
     with tempfile.TemporaryDirectory() as tmp:
         sketch_dir = Path(tmp) / "sketch"
@@ -128,7 +136,7 @@ def _real_compile(
         (sketch_dir / "sketch.ino").write_text(source_code, encoding="utf-8")
         artifact_dir = Path(tempfile.mkdtemp(prefix="simloop-build-", dir=work_dir)).resolve()
         cmd = [
-            "arduino-cli", "compile", "--fqbn", "arduino:avr:uno",
+            "arduino-cli", "compile", "--fqbn", f"arduino:avr:{board}",
             "--output-dir", str(artifact_dir), str(sketch_dir),
         ]
         start = time.monotonic()

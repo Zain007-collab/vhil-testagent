@@ -1,0 +1,18 @@
+{
+ "task_id": 53,
+ "status": "done",
+ "config": "single_shot",
+ "final_code": "#include <Servo.h>\n\n// Servo objects\nServo servo1;\nServo servo2;\nServo servo3;\n\n// Pin definitions based on connections\nconst int pinServo1 = 5;\nconst int pinServo2 = 6;\nconst int pinServo3 = 7;\n\nconst int pinRed = 2;\nconst int pinGreen = 3;\nconst int pinBlue = 4;\n\n// LED Bar Graph pins (A1 to A8 connected to digital pins 8-13, 44, 45)\nconst int barGraphPins[] = {8, 9, 10, 11, 12, 13, 44, 45};\nconst int numBars = 8;\n\n// Servo angles (0 or 180)\nint angle1 = 0;\nint angle2 = 0;\nint angle3 = 0;\n\n// State tracking for movement sequence: 0 -> servo1, 1 -> servo2, 2 -> servo3\nint activeServo = 0; \n\n// Timing\nunsigned long previousMillis = 0;\nconst long interval = 2000; // 2 seconds\n\nvoid setup() {\n  // Attach servos\n  servo1.attach(pinServo1);\n  servo2.attach(pinServo2);\n  servo3.attach(pinServo3);\n\n  // Initialization: All servos start at 0\u00b0\n  servo1.write(angle1);\n  servo2.write(angle2);\n  servo3.write(angle3);\n\n  // Initialize RGB LED pins as outputs\n  pinMode(pinRed, OUTPUT);\n  pinMode(pinGreen, OUTPUT);\n  pinMode(pinBlue, OUTPUT);\n\n  // Initialize Bar Graph pins as outputs\n  for (int i = 0; i < numBars; i++) {\n    pinMode(barGraphPins[i], OUTPUT);\n    digitalWrite(barGraphPins[i], LOW);\n  }\n\n  // Initially off\n  analogWrite(pinRed, 0);\n  analogWrite(pinGreen, 0);\n  analogWrite(pinBlue, 0);\n}\n\nvoid loop() {\n  unsigned long currentMillis = millis();\n\n  // Every 2 seconds, toggle one servo's position\n  if (currentMillis - previousMillis >= interval) {\n    previousMillis = currentMillis;\n\n    if (activeServo == 0) {\n      angle1 = (angle1 == 0) ? 180 : 0;\n      servo1.write(angle1);\n      activeServo = 1;\n    } else if (activeServo == 1) {\n      angle2 = (angle2 == 0) ? 180 : 0;\n      servo2.write(angle2);\n      activeServo = 2;\n    } else if (activeServo == 2) {\n      angle3 = (angle3 == 0) ? 180 : 0;\n      servo3.write(angle3);\n      activeServo = 0;\n    }\n  }\n\n  // Map servo angles (0-180) linearly to RGB brightness (0-255)\n  int redVal = map(angle1, 0, 180, 0, 255);\n  int greenVal = map(angle2, 0, 180, 0, 255);\n  int blueVal = map(angle3, 0, 180, 0, 255);\n\n  // Update RGB LED brightness\n  analogWrite(pinRed, redVal);\n  analogWrite(pinGreen, greenVal);\n  analogWrite(pinBlue, blueVal);\n\n  // Calculate average brightness\n  int avgBrightness = (redVal + greenVal + blueVal) / 3;\n\n  // Map average brightness (0-255) to bar graph level (0-8 LEDs)\n  int ledsToLight = map(avgBrightness, 0, 255, 0, numBars);\n\n  // Update LED bar graph\n  for (int i = 0; i < numBars; i++) {\n    if (i < ledsToLight) {\n      digitalWrite(barGraphPins[i], HIGH);\n    } else {\n      digitalWrite(barGraphPins[i], LOW);\n    }\n  }\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 1408,
+ "output_tokens": 995,
+ "thought_tokens": 0,
+ "llm_latency_s": 6.655,
+ "wall_s": 7.43,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true
+}

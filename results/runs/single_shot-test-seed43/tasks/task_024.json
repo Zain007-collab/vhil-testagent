@@ -1,0 +1,18 @@
+{
+ "task_id": 24,
+ "status": "done",
+ "config": "single_shot",
+ "final_code": "#include <Servo.h>\n\n// Define component pins according to the connection specifications\nconst int pinPot1 = A3;  // pot1 for minimum angle\nconst int pinPot2 = A4;  // pot2 for maximum angle\nconst int pinPot3 = A5;  // pot3 for current position\nconst int pinServo = 2;  // servo1 PWM pin\n\nServo servo1;\n\nvoid setup() {\n  // Attach the servo motor to its control pin\n  servo1.attach(pinServo);\n  \n  // Initialization: Upon powering on or resetting, \n  // the servo motor should be set to its default position (0 degrees).\n  servo1.write(0);\n}\n\nvoid loop() {\n  // Read analog values from the three potentiometers (0 to 1023)\n  int valPot1 = analogRead(pinPot1);\n  int valPot2 = analogRead(pinPot2);\n  int valPot3 = analogRead(pinPot3);\n\n  // 1. pot1 determines the minimum angle, mapped to 0 to 90 degrees.\n  int minAngle = map(valPot1, 0, 1023, 0, 90);\n\n  // 2. pot2 determines the maximum angle, mapped to 90 to 180 degrees.\n  int maxAngle = map(valPot2, 0, 1023, 90, 180);\n\n  // Ensure minAngle does not exceed maxAngle to avoid invalid ranges\n  if (minAngle > maxAngle) {\n    minAngle = maxAngle;\n  }\n\n  // 3. pot3 controls the current position, mapped to the range defined by minAngle and maxAngle.\n  int currentPos = map(valPot3, 0, 1023, minAngle, maxAngle);\n\n  // 4. Update the servo motor's position continuously\n  servo1.write(currentPos);\n\n  // Small delay for stability\n  delay(15);\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 1003,
+ "output_tokens": 463,
+ "thought_tokens": 0,
+ "llm_latency_s": 11.689,
+ "wall_s": 12.46,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true
+}

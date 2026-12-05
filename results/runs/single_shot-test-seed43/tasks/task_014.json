@@ -1,0 +1,18 @@
+{
+ "task_id": 14,
+ "status": "done",
+ "config": "single_shot",
+ "final_code": "// Pin definitions based on the connections\nconst int dataPin = A0;   // DS\nconst int latchPin = A1;  // STCP\nconst int clockPin = A2;  // SHCP\n\n// Segment encoding for numbers 0-9 for a 7-segment display\n// Q0=A, Q1=B, Q2=C, Q3=D, Q4=E, Q5=F, Q6=G\n// Assuming Common Anode or Common Cathode mapped directly:\n// Let's define standard bit patterns for 0-9 (Assuming HIGH lights up the segment)\nconst byte digitPatterns[10] = {\n  0b00111111, // 0: A, B, C, D, E, F\n  0b00000110, // 1: B, C\n  0b01011011, // 2: A, B, D, E, G\n  0b01001111, // 3: A, B, C, D, G\n  0b01100110, // 4: B, C, F, G\n  0b01101101, // 5: A, C, D, F, G\n  0b01111101, // 6: A, C, D, E, F, G\n  0b00000111, // 7: A, B, C\n  0b01111111, // 8: All segments\n  0b01101111  // 9: A, B, C, D, F, G\n};\n\nunsigned long timerValue = 0;\nunsigned long previousMillis = 0;\nconst interval = 1000; // 1 real-time second\n\nvoid setup() {\n  // Initialize shift register pins as outputs\n  pinMode(dataPin, OUTPUT);\n  pinMode(latchPin, OUTPUT);\n  pinMode(clockPin, OUTPUT);\n\n  // Turn off the display initially (all bits LOW)\n  updateDisplay(0x00);\n}\n\nvoid loop() {\n  unsigned long currentMillis = millis();\n\n  // Every real-time second (1000 ms)\n  if (currentMillis - previousMillis >= interval) {\n    previousMillis = currentMillis;\n\n    // Increment timer by 2 seconds\n    timerValue += 2;\n\n    // Determine what to display based on the rules\n    int valueToDisplay = timerValue;\n    if (timerValue > 10) {\n      valueToDisplay = timerValue % 10; // Get the last digit\n    }\n\n    // Update the 7-segment display\n    displayDigit(valueToDisplay);\n  }\n}\n\nvoid displayDigit(int digit) {\n  if (digit >= 0 && digit <= 9) {\n    byte pattern = digitPatterns[digit];\n    updateDisplay(pattern);\n  } else {\n    updateDisplay(0x00); // Off for invalid values\n  }\n}\n\nvoid updateDisplay(byte pattern) {\n  digitalWrite(latchPin, LOW);\n  shiftOut(dataPin, clockPin, LSBFIRST, pattern);\n  digitalWrite(latchPin, HIGH);\n}\n",
+ "self_verified": false,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 1125,
+ "output_tokens": 1215,
+ "thought_tokens": 0,
+ "llm_latency_s": 7.713,
+ "wall_s": 7.91,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": false
+}

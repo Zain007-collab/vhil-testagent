@@ -1,0 +1,18 @@
+{
+ "task_id": 90,
+ "status": "done",
+ "config": "single_shot",
+ "final_code": "#include <Servo.h>\n\n// Define pins based on connections\nconst int led1Pin = 2;\nconst int led2Pin = 3;\nconst int led3Pin = 4;\n\nconst int servo1Pin = 5;\nconst int servo2Pin = 6;\n\nServo servo1;\nServo servo2;\n\nvoid setup() {\n  // Initialize LED pins as outputs\n  pinMode(led1Pin, OUTPUT);\n  pinMode(led2Pin, OUTPUT);\n  pinMode(led3Pin, OUTPUT);\n\n  // Ensure all LEDs are off initially\n  digitalWrite(led1Pin, LOW);\n  digitalWrite(led2Pin, LOW);\n  digitalWrite(led3Pin, LOW);\n\n  // Attach servos to their respective pins\n  servo1.attach(servo1Pin);\n  servo2.attach(servo2Pin);\n\n  // Set initial positions: Servo1 at 0 degrees, Servo2 at 180 degrees\n  servo1.write(0);\n  servo2.write(180);\n}\n\nvoid loop() {\n  // --- Phase 1: Servo1 moves from 0 to 180 degrees in 30-degree increments ---\n  digitalWrite(led1Pin, HIGH); // LED1 lights up when Servo1 is moving\n  digitalWrite(led2Pin, LOW);\n  digitalWrite(led3Pin, LOW);\n\n  // Note: Servo1 starts at 0. We increment from 30 up to 180.\n  for (int angle = 30; angle <= 180; angle += 30) {\n    servo1.write(angle);\n    delay(2000); // Stay for 2 seconds at each step\n  }\n  digitalWrite(led1Pin, LOW); // Turn off LED1 after Servo1 finishes\n\n  // --- Phase 2: Servo2 moves from 180 to 0 degrees in 30-degree decrements ---\n  digitalWrite(led1Pin, LOW);\n  digitalWrite(led2Pin, HIGH); // LED2 lights up when Servo2 is moving\n  digitalWrite(led3Pin, LOW);\n\n  // Note: Servo2 starts at 180. We decrement from 150 down to 0.\n  for (int angle = 150; angle >= 0; angle -= 30) {\n    servo2.write(angle);\n    delay(2000); // Stay for 2 seconds at each step\n  }\n  digitalWrite(led2Pin, LOW); // Turn off LED2 after Servo2 finishes\n\n  // --- Phase 3: Both servos have reached target positions ---\n  // LED3 lights up for 2 seconds\n  digitalWrite(led3Pin, HIGH);\n  delay(2000);\n  digitalWrite(led3Pin, LOW);\n\n  // --- Reset: Return servos to initial positions for the next cycle ---\n  servo1.write(0);\n  servo2.write(180);\n  delay(500); // Small delay to allow servos to reset physically before repeating\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 1065,
+ "output_tokens": 704,
+ "thought_tokens": 0,
+ "llm_latency_s": 6.41,
+ "wall_s": 7.18,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true
+}

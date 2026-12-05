@@ -1,0 +1,18 @@
+{
+ "task_id": 15,
+ "status": "done",
+ "config": "single_shot",
+ "final_code": "// Pin definitions based on the circuit connections\nconst int latchPin = A1; // STCP\nconst int clockPin = A2; // SHCP\nconst int dataPin = A0;  // DS\n\n// Segment encoding for common anode 7-segment display (0 = Segment ON, 1 = Segment OFF)\n// Order of bits mapped to Q0-Q6: A, B, C, D, E, F, G\nconst byte digitTable[10] = {\n  B0000001, // 0\n  B1001111, // 1\n  B0010010, // 2\n  B0000110, // 3\n  B1001100, // 4\n  B0100100, // 5\n  B0100000, // 6\n  B0001111, // 7\n  B0000000, // 8\n  B0000100  // 9\n};\n\n// Special pattern to completely extinguish the common anode display (all segments OFF)\nconst byte extTable = B1111111;\n\nunsigned long timer = 0;\nunsigned long previousMillis = 0;\nconst long interval = 1000; // 1 real-world second\n\nvoid setup() {\n  pinMode(latchPin, OUTPUT);\n  pinMode(clockPin, OUTPUT);\n  pinMode(dataPin, OUTPUT);\n  \n  // Initial state: sevseg1 extinguished, sevseg2 shows \"0\"\n  updateDisplays(extTable, digitTable[0]);\n}\n\nvoid loop() {\n  unsigned long currentMillis = millis();\n\n  // Every 1 real-world second\n  if (currentMillis - previousMillis >= interval) {\n    previousMillis = currentMillis;\n\n    // Increment timer by 6 seconds\n    timer += 6;\n\n    // Get the value to display (last two digits if > 99)\n    unsigned long displayValue = timer % 100;\n\n    int tens = displayValue / 10;\n    int units = displayValue % 10;\n\n    byte patternTens;\n    byte patternUnits;\n\n    // Rule: sevseg1 is in the extinguished state when tens is 0 (or leading zero of < 10)\n    // Wait, let's check: \"The sevseg1 is in the extinguished state and sevseg2 show '0'.\" at start (0).\n    // For 0 to 9, tens is 0, so sevseg1 should be extinguished.\n    if (displayValue < 10) {\n      patternTens = extTable; // Extinguished\n    } else {\n      patternTens = digitTable[tens];\n    }\n\n    patternUnits = digitTable[units];\n\n    // Update the shift registers\n    updateDisplays(patternTens, patternUnits);\n  }\n}\n\nvoid updateDisplays(byte tensByte, byte unitsByte) {\n  digitalWrite(latchPin, LOW);\n  \n  // Since sr1 is chained to sr2 (sr1.Q7S -> sr2.DS), \n  // we shift out the data for sr1 first, then sr2.\n  shiftOut(dataPin, clockPin, MSBFIRST, tensByte);\n  shiftOut(dataPin, clockPin, MSBFIRST, unitsByte);\n  \n  digitalWrite(latchPin, HIGH);\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 1394,
+ "output_tokens": 1058,
+ "thought_tokens": 0,
+ "llm_latency_s": 7.303,
+ "wall_s": 8.08,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true
+}

@@ -1,0 +1,18 @@
+{
+ "task_id": 84,
+ "status": "done",
+ "config": "single_shot",
+ "final_code": "// Pin definitions based on the schematic connections\nconst int pinPotRed = A3;\nconst int pinPotGreen = A4;\nconst int pinPotBlue = A5;\n\nconst int pinBtn1 = 2; // Cycles modes\nconst int pinBtn2 = 3; // Resets LED to off and mode to 1\n\nconst int pinRgbRed = 4;\nconst int pinRgbGreen = 5;\nconst int pinRgbBlue = 6;\n\n// State variables\nint currentMode = 1; // Start at Mode 1\nbool ledOn = false;  // Initialization: RGB LED should be off\n\n// Debounce variables\nunsigned long lastDebounceTimeBtn1 = 0;\nunsigned long lastDebounceTimeBtn2 = 0;\nconst unsigned long debounceDelay = 50; // 50 ms debounce time\n\nbyte lastBtn1State = HIGH;\nbyte lastBtn2State = HIGH;\nbyte btn1State = HIGH;\nbyte btn2State = HIGH;\n\nvoid setup() {\n  // Initialize pins\n  pinMode(pinBtn1, INPUT_PULLUP);\n  pinMode(pinBtn2, INPUT_PULLUP);\n\n  pinMode(pinRgbRed, OUTPUT);\n  pinMode(pinRgbGreen, OUTPUT);\n  pinMode(pinRgbBlue, OUTPUT);\n\n  // Initialization: RGB LED off\n  updateLED(0, 0, 0);\n}\n\nvoid loop() {\n  // Read buttons with debouncing\n  handleButtons();\n\n  // Read potentiometers and update LED if active\n  if (ledOn) {\n    updateColorFromPotentiometers();\n  }\n}\n\nvoid handleButtons() {\n  int readingBtn1 = digitalRead(pinBtn1);\n  int readingBtn2 = digitalRead(pinBtn2);\n\n  // Button 1 (Cycle modes)\n  if (readingBtn1 != lastBtn1State) {\n    lastDebounceTimeBtn1 = millis();\n  }\n  if ((millis() - lastDebounceTimeBtn1) > debounceDelay) {\n    if (readingBtn1 != btn1State) {\n      btn1State = readingBtn1;\n      // Trigger on press (LOW)\n      if (btn1State == LOW) {\n        ledOn = true; // Turn on / keep on when changing modes\n        currentMode++;\n        if (currentMode > 4) {\n          currentMode = 1; // Cycle back to Mode 1\n        }\n        updateColorFromPotentiometers();\n      }\n    }\n  }\n  lastBtn1State = readingBtn1;\n\n  // Button 2 (Reset to off and set mode to Mode 1)\n  if (readingBtn2 != lastBtn2State) {\n    lastDebounceTimeBtn2 = millis();\n  }\n  if ((millis() - lastDebounceTimeBtn2) > debounceDelay) {\n    if (readingBtn2 != btn2State) {\n      btn2State = readingBtn2;\n      // Trigger on press (LOW)\n      if (btn2State == LOW) {\n        ledOn = false;\n        currentMode = 1;\n        updateLED(0, 0, 0); // Turn off immediately\n      }\n    }\n  }\n  lastBtn2State = readingBtn2;\n}\n\nvoid updateColorFromPotentiometers() {\n  if (!ledOn) return;\n\n  // Read potentiometer values (0 to 1023) and map to PWM (0 to 255)\n  int valRed = map(analogRead(pinPotRed), 0, 1023, 0, 255);\n  int valGreen = map(analogRead(pinPotGreen), 0, 1023, 0, 255);\n  int valBlue = map(analogRead(pinPotBlue), 0, 1023, 0, 255);\n\n  // Apply mode restrictions\n  int r = 0, g = 0, b = 0;\n  switch (currentMode) {\n    case 1: // Only red component is active\n      r = valRed;\n      break;\n    case 2: // Only green component is active\n      g = valGreen;\n      break;\n    case 3: // Only blue component is active\n      b = valBlue;\n      break;\n    case 4: // All three components active\n      r = valRed;\n      g = valGreen;\n      b = valBlue;\n      break;\n  }\n\n  updateLED(r, g, b);\n}\n\nvoid updateLED(int r, int g, int b) {\n  analogWrite(pinRgbRed, r);\n  analogWrite(pinRgbGreen, g);\n  analogWrite(pinRgbBlue, b);\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 1364,
+ "output_tokens": 1464,
+ "thought_tokens": 0,
+ "llm_latency_s": 7.026,
+ "wall_s": 8.21,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true
+}

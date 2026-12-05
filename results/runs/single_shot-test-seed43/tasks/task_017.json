@@ -1,0 +1,18 @@
+{
+ "task_id": 17,
+ "status": "done",
+ "config": "single_shot",
+ "final_code": "// Define pin constants based on the connections\nconst int led1Pin = 2;   // Red LED\nconst int led2Pin = 6;   // Blue LED\n\nconst int rgbRedPin = 3;   // RGB LED - Red channel\nconst int rgbGreenPin = 4; // RGB LED - Green channel\nconst int rgbBluePin = 5;  // RGB LED - Blue channel\n\nvoid setup() {\n  // Configure LED pins as outputs\n  pinMode(led1Pin, OUTPUT);\n  pinMode(led2Pin, OUTPUT);\n  \n  pinMode(rgbRedPin, OUTPUT);\n  pinMode(rgbGreenPin, OUTPUT);\n  pinMode(rgbBluePin, OUTPUT);\n}\n\nvoid loop() {\n  // --- First State ---\n  // Red LED (led1) is ON, Blue LED (led2) is OFF\n  digitalWrite(led1Pin, HIGH);\n  digitalWrite(led2Pin, LOW);\n  \n  // RGB LED displays RED (Red ON, Green OFF, Blue OFF)\n  digitalWrite(rgbRedPin, HIGH);\n  digitalWrite(rgbGreenPin, LOW);\n  digitalWrite(rgbBluePin, LOW);\n  \n  // Lasts for 2 seconds\n  delay(2000);\n\n  // --- Second State ---\n  // Red LED (led1) is OFF, Blue LED (led2) is ON\n  digitalWrite(led1Pin, LOW);\n  digitalWrite(led2Pin, HIGH);\n  \n  // RGB LED displays BLUE (Red OFF, Green OFF, Blue ON)\n  digitalWrite(rgbRedPin, LOW);\n  digitalWrite(rgbGreenPin, LOW);\n  digitalWrite(rgbBluePin, HIGH);\n  \n  // Lasts for 2 seconds\n  delay(2000);\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 877,
+ "output_tokens": 581,
+ "thought_tokens": 0,
+ "llm_latency_s": 3.186,
+ "wall_s": 6.46,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true
+}

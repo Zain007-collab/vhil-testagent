@@ -1,0 +1,18 @@
+{
+ "task_id": 31,
+ "status": "done",
+ "config": "single_shot",
+ "final_code": "#include <Servo.h>\n\n// Define Servo objects\nServo servo1;\nServo servo2;\nServo servo3;\n\n// Define pins according to the connection specifications\nconst int pot1Pin = A3;\nconst int pot2Pin = A4;\n\nconst int servo1Pin = 2;\nconst int servo2Pin = 3;\nconst int servo3Pin = 4;\n\n// LED Bar Graph anode pins (A1 to A10) connected to digital/PWM pins\nconst int ledPins[10] = {5, 6, 7, 8, 9, 10, 11, 12, 13, 44};\n\nvoid setup() {\n  // Attach servos to their respective pins\n  servo1.attach(servo1Pin);\n  servo2.attach(servo2Pin);\n  servo3.attach(servo3Pin);\n\n  // Initialize all servos to 0 degrees\n  servo1.write(0);\n  servo2.write(0);\n  servo3.write(0);\n\n  // Configure LED bar graph pins as outputs and set them LOW (off)\n  for (int i = 0; i < 10; i++) {\n    pinMode(ledPins[i], OUTPUT);\n    digitalWrite(ledPins[i], LOW);\n  }\n}\n\nvoid loop() {\n  // Read raw potentiometer values (0 to 1023)\n  int val1 = analogRead(pot1Pin);\n  int val2 = analogRead(pot2Pin);\n\n  // Map potentiometer readings directly to servo angles (0 to 180 degrees)\n  int angle1 = map(val1, 0, 1023, 0, 180);\n  int angle2 = map(val2, 0, 1023, 0, 180);\n\n  // Calculate the average angle for servo3 (rounded to the nearest integer)\n  int angle3 = (angle1 + angle2 + 1) / 2; // integer arithmetic equivalent to round((angle1 + angle2) / 2.0)\n\n  // Control the servos\n  servo1.write(angle1);\n  servo2.write(angle2);\n  servo3.write(angle3);\n\n  // Determine how many LEDs should be lit (scaled from 0 to 10 segments)\n  // Using the average of the two potentiometer raw inputs (0 to 1023) mapped to 0 to 10\n  int avgPot = (val1 + val2) / 2;\n  int litCount = map(avgPot, 0, 1023, 0, 10);\n\n  // Update the LED bar graph display\n  for (int i = 0; i < 10; i++) {\n    if (i < litCount) {\n      digitalWrite(ledPins[i], HIGH);\n    } else {\n      digitalWrite(ledPins[i], LOW);\n    }\n  }\n\n  // Small delay for stability\n  delay(15);\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 1446,
+ "output_tokens": 703,
+ "thought_tokens": 0,
+ "llm_latency_s": 7.993,
+ "wall_s": 8.9,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true
+}

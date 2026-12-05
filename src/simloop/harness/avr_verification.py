@@ -43,7 +43,7 @@ def verify_avr(
     build = compile_sketch(source, mock_mode=False, work_dir=output_dir)
     if build.status != BuildStatus.SUCCESS:
         if build.status == BuildStatus.COMPILE_ERROR and re.search(
-            r"(?m)^.*\bsketch\.ino:\d+(?::\d+)?: (?:fatal )?error:", build.stderr
+            r"(?m)^.*\bsketch\.ino:\d+(?::\d+)?: error:", build.stderr
         ):
             raise SourceCompilationError(build)
         raise RuntimeError(f"Compilation failed ({build.status.value}): {build.stderr}")

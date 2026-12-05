@@ -1,0 +1,18 @@
+{
+ "task_id": 51,
+ "status": "done",
+ "config": "single_shot",
+ "final_code": "// Pin definitions for RGB1\nconst int rgb1_R = 2;\nconst int rgb1_G = 3;\nconst int rgb1_B = 4;\n\n// Pin definitions for RGB2\nconst int rgb2_R = 5;\nconst int rgb2_G = 6;\nconst int rgb2_B = 7;\n\n// Pin definitions for RGB3\nconst int rgb3_R = 8;\nconst int rgb3_G = 9;\nconst int rgb3_B = 10;\n\n// Pin definitions for LED Bar Graph (A1 to A5 connected to pins 11, 12, 13, 44, 45)\nconst int barPins[5] = {11, 12, 13, 44, 45};\n\nvoid setup() {\n  // Set all RGB LED pins as outputs\n  pinMode(rgb1_R, OUTPUT);\n  pinMode(rgb1_G, OUTPUT);\n  pinMode(rgb1_B, OUTPUT);\n  \n  pinMode(rgb2_R, OUTPUT);\n  pinMode(rgb2_G, OUTPUT);\n  pinMode(rgb2_B, OUTPUT);\n  \n  pinMode(rgb3_R, OUTPUT);\n  pinMode(rgb3_G, OUTPUT);\n  pinMode(rgb3_B, OUTPUT);\n\n  // Set all LED bar graph pins as outputs\n  for (int i = 0; i < 5; i++) {\n    pinMode(barPins[i], OUTPUT);\n  }\n}\n\n// Helper function to turn off all LEDs\nvoid clearAll() {\n  // Turn off RGB1\n  digitalWrite(rgb1_R, LOW);\n  digitalWrite(rgb1_G, LOW);\n  digitalWrite(rgb1_B, LOW);\n  \n  // Turn off RGB2\n  digitalWrite(rgb2_R, LOW);\n  digitalWrite(rgb2_G, LOW);\n  digitalWrite(rgb2_B, LOW);\n  \n  // Turn off RGB3\n  digitalWrite(rgb3_R, LOW);\n  digitalWrite(rgb3_G, LOW);\n  digitalWrite(rgb3_B, LOW);\n\n  // Turn off Bar Graph\n  for (int i = 0; i < 5; i++) {\n    digitalWrite(barPins[i], LOW);\n  }\n}\n\n// Helper function to light up a specific number of bar graph segments (1 to 5)\nvoid setBarGraph(int count) {\n  for (int i = 0; i < 5; i++) {\n    if (i < count) {\n      digitalWrite(barPins[i], HIGH);\n    } else {\n      digitalWrite(barPins[i], LOW);\n    }\n  }\n}\n\nvoid loop() {\n  // ----------------------------------------------------\n  // Phase 1 (2 seconds): RGB1 red, Bar graph 1 segment\n  // ----------------------------------------------------\n  clearAll();\n  digitalWrite(rgb1_R, HIGH);\n  setBarGraph(1);\n  delay(2000);\n\n  // ----------------------------------------------------\n  // Phase 2 (2 seconds): RGB2 green, Bar graph 2 segments\n  // ----------------------------------------------------\n  clearAll();\n  digitalWrite(rgb2_G, HIGH);\n  setBarGraph(2);\n  delay(2000);\n\n  // ----------------------------------------------------\n  // Phase 3 (2 seconds): RGB3 blue, Bar graph 3 segments\n  // ----------------------------------------------------\n  clearAll();\n  digitalWrite(rgb3_B, HIGH);\n  setBarGraph(3);\n  delay(2000);\n\n  // ----------------------------------------------------\n  // Phase 4 (2 seconds): RGB1 red & RGB2 green, Bar graph 4 segments\n  // ----------------------------------------------------\n  clearAll();\n  digitalWrite(rgb1_R, HIGH);\n  digitalWrite(rgb2_G, HIGH);\n  setBarGraph(4);\n  delay(2000);\n\n  // ----------------------------------------------------\n  // Phase 5 (2 seconds): All RGB white, Bar graph 5 segments\n  // ----------------------------------------------------\n  clearAll();\n  // RGB1 White\n  digitalWrite(rgb1_R, HIGH);\n  digitalWrite(rgb1_G, HIGH);\n  digitalWrite(rgb1_B, HIGH);\n  // RGB2 White\n  digitalWrite(rgb2_R, HIGH);\n  digitalWrite(rgb2_G, HIGH);\n  digitalWrite(rgb2_B, HIGH);\n  // RGB3 White\n  digitalWrite(rgb3_R, HIGH);\n  digitalWrite(rgb3_G, HIGH);\n  digitalWrite(rgb3_B, HIGH);\n  \n  setBarGraph(5);\n  delay(2000);\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 1193,
+ "output_tokens": 1132,
+ "thought_tokens": 0,
+ "llm_latency_s": 5.362,
+ "wall_s": 6.28,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true
+}

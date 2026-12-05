@@ -19,7 +19,7 @@ from typing import Any
 
 import httpx
 
-API_URL = "https://generativelanguage.googleapis.com/v1/models/{model}:generateContent"
+API_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 DEFAULT_MODEL = "gemini-3.5-flash-lite"
 RETRY_STATUS = {429, 500, 502, 503, 504}
 log = logging.getLogger("simloop.llm")

@@ -1,0 +1,18 @@
+{
+ "task_id": 9,
+ "status": "done",
+ "config": "single_shot",
+ "final_code": "const int buttonPin = 12; // Push button pin\nconst int numLEDs = 10;\n// LED Anodes are connected to pins 2 through 11\nconst int ledPins[numLEDs] = {2, 3, 4, 5, 6, 7, 8, 9, 10, 11};\n\nint ledStateCount = 0; // Tracks the current state (0 to 6)\nbool lastButtonState = HIGH;\nunsigned long lastDebounceTime = 0;\nunsigned long debounceDelay = 50; // 50ms debounce time\n\nvoid setup() {\n  // Initialize LED pins as outputs and turn them off\n  for (int i = 0; i < numLEDs; i++) {\n    pinMode(ledPins[i], OUTPUT);\n    digitalWrite(ledPins[i], LOW);\n  }\n\n  // Initialize button pin with internal pull-up resistor\n  pinMode(buttonPin, INPUT_PULLUP);\n}\n\nvoid loop() {\n  int reading = digitalRead(buttonPin);\n\n  // Check if the button state has changed (due to pressing or noise)\n  if (reading != lastButtonState) {\n    lastDebounceTime = millis();\n  }\n\n  // If enough time has passed, consider the reading stable\n  if ((millis() - lastDebounceTime) > debounceDelay) {\n    // If the button state has changed to LOW (pressed)\n    static bool buttonWasPressed = false;\n    \n    if (reading == LOW && !buttonWasPressed) {\n      buttonWasPressed = true;\n      \n      // Increment state: 0 -> 1 -> 2 -> 3 -> 4 -> 5 -> 6 -> 0\n      ledStateCount = (ledStateCount + 1) % 7;\n      \n      updateBarGraph();\n    } \n    else if (reading == HIGH) {\n      buttonWasPressed = false;\n    }\n  }\n\n  lastButtonState = reading;\n}\n\nvoid updateBarGraph() {\n  // Determine how many LEDs should be lit based on ledStateCount\n  // State 0: 0 LEDs\n  // State 1: 2 LEDs\n  // State 2: 4 LEDs\n  // State 3: 6 LEDs\n  // State 4: 8 LEDs\n  // State 5: 10 LEDs\n  // State 6: 0 LEDs (and resets)\n  \n  int ledsToLight = ledStateCount * 2;\n  if (ledStateCount == 6) {\n    ledsToLight = 0;\n  }\n\n  for (int i = 0; i < numLEDs; i++) {\n    if (i < ledsToLight) {\n      digitalWrite(ledPins[i], HIGH);\n    } else {\n      digitalWrite(ledPins[i], LOW);\n    }\n  }\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 1514,
+ "output_tokens": 836,
+ "thought_tokens": 0,
+ "llm_latency_s": 17.973,
+ "wall_s": 18.77,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true
+}

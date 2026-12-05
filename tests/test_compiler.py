@@ -23,6 +23,21 @@ def test_real_build_rejects_unsupported_platform(tmp_path):
     assert "not supported" in result.stderr
 
 
+def test_unsupported_board_is_not_silently_substituted(tmp_path):
+    result = compile_sketch(SOURCE, mock_mode=False, work_dir=tmp_path, board="other")
+    assert result.status == BuildStatus.COMPILE_ERROR
+    assert "Unsupported Arduino AVR board" in result.stderr
+
+
+def test_selects_mega_board(monkeypatch, tmp_path):
+    monkeypatch.setattr("simloop.harness.compiler._toolchain_available", lambda _: True)
+    def fake_run(cmd, **kwargs):
+        assert cmd[:4] == ["arduino-cli", "compile", "--fqbn", "arduino:avr:mega"]
+        return subprocess.CompletedProcess(cmd, 1, stdout="", stderr="compilation failed")
+    monkeypatch.setattr("simloop.harness.compiler.subprocess.run", fake_run)
+    assert compile_sketch(SOURCE, mock_mode=False, work_dir=tmp_path, board="mega").status == BuildStatus.COMPILE_ERROR
+
+
 def test_real_build_returns_persistent_artifact_paths(monkeypatch, tmp_path):
     monkeypatch.setattr("simloop.harness.compiler._toolchain_available", lambda _: True)
 
@@ -68,6 +83,17 @@ def test_arduino_cli_compiles_golden_sketches(case, tmp_path):
     root = Path(__file__).resolve().parents[1]
     source = (root / "data" / "embedbench_samples" / case / "golden_sketch.ino").read_text()
     result = compile_sketch(source, mock_mode=False, work_dir=tmp_path)
+    assert result.status == BuildStatus.SUCCESS, result.stderr
+    assert Path(result.hex_path).read_text().startswith(":")
+    assert Path(result.elf_path).read_bytes().startswith(b"\x7fELF")
+
+
+@pytest.mark.skipif(
+    os.environ.get("SIMLOOP_TEST_ARDUINO") != "1",
+    reason="set SIMLOOP_TEST_ARDUINO=1 with Arduino CLI and AVR core installed",
+)
+def test_arduino_cli_compiles_mega_sketch(tmp_path):
+    result = compile_sketch(SOURCE, mock_mode=False, work_dir=tmp_path, board="mega")
     assert result.status == BuildStatus.SUCCESS, result.stderr
     assert Path(result.hex_path).read_text().startswith(":")
     assert Path(result.elf_path).read_bytes().startswith(b"\x7fELF")

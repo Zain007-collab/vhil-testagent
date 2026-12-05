@@ -1,0 +1,18 @@
+{
+ "task_id": 25,
+ "status": "done",
+ "config": "single_shot",
+ "final_code": "#include <Servo.h>\n\n// Define the pin connections based on the wiring configuration\nconst int pot1Pin = A3;\nconst int pot2Pin = A4;\n\nconst int servo1Pin = 2;\nconst int servo2Pin = 3;\nconst int servo3Pin = 4;\n\n// Create servo objects\nServo servo1;\nServo servo2;\nServo servo3;\n\nvoid setup() {\n  // Attach the servos to their respective digital PWM pins on the Arduino Mega\n  servo1.attach(servo1Pin);\n  servo2.attach(servo2Pin);\n  servo3.attach(servo3Pin);\n}\n\nvoid loop() {\n  // Read the analog values from the slide potentiometers (0 to 1023)\n  int pot1Value = analogRead(pot1Pin);\n  int pot2Value = analogRead(pot2Pin);\n\n  // Map the potentiometer values to servo angles (0 to 180 degrees)\n  int angle1 = map(pot1Value, 0, 1023, 0, 180);\n  int angle2 = map(pot2Value, 0, 1023, 0, 180);\n\n  // Write the calculated angles to the servos\n  servo1.write(angle1);\n  servo2.write(angle2);\n  servo3.write(angle2);\n\n  // Small delay to allow smooth movement and stable readings\n  delay(15);\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 1011,
+ "output_tokens": 455,
+ "thought_tokens": 0,
+ "llm_latency_s": 11.765,
+ "wall_s": 13.21,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true
+}

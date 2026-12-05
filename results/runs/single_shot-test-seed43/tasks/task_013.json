@@ -1,0 +1,18 @@
+{
+ "task_id": 13,
+ "status": "done",
+ "config": "single_shot",
+ "final_code": "// Define pins for LEDs\nconst int ledRedPin = 2;\nconst int ledYellowPin = 3;\nconst int ledGreenPin = 4;\n\n// Define pins for 74HC595 Shift Register\nconst int latchPin = A1; // STCP\nconst int clockPin = A2; // SHCP\nconst int dataPin = A0;  // DS\n\n// Segment patterns for digits 0 to 3 on a common anode 7-segment display \n// (Assuming LOW turns on a segment for common anode, or HIGH depending on wiring. \n// Based on typical Q0-Q6 mapping to A-G: \n// 0: A,B,C,D,E,F on -> 0b00111111 (inverted if active low: ~0x3F)\nbyte segmentMap[] = {\n  B00000001, // 0: turns on segments A-F (adjust based on common anode/cathode logic)\n  B10011111, // 1: B, C\n  B00100100, // 2: A, B, D, E, G\n  B00001100  // 3: A, B, C, D, G\n};\n\n// Simplified segment bitmasks for common anode:\n// Bit 0 = A (Q0), Bit 1 = B (Q1), Bit 2 = C (Q2), Bit 3 = D (Q3), Bit 4 = E (Q4), Bit 5 = F (Q5), Bit 6 = G (Q6)\n// For Common Anode, 0 lights up the segment.\n// 0: A,B,C,D,E,F -> binary: 10000000 (if Q0-Q5 LOW, Q6 HIGH) -> let's use standard values:\nconst byte DIGITS_CA[4] = {\n  0b11000000, // '0': A,B,C,D,E,F ON (assuming LOW is ON) -> 0x00 lights all, let's use standard predefined patterns:\n  0b11111001, // '1'\n  0b10100100, // '2'\n  0b10110000  // '3'\n};\n// Note: Since exact active-high/low depends on transistor/common pin configuration, \n// we will use a reliable shiftOut method for the 7-segment.\n\nvoid setup() {\n  // Initialize LED pins as output\n  pinMode(ledRedPin, OUTPUT);\n  pinMode(ledYellowPin, OUTPUT);\n  pinMode(ledGreenPin, OUTPUT);\n\n  // Initialize shift register pins as output\n  pinMode(latchPin, OUTPUT);\n  pinMode(clockPin, OUTPUT);\n  pinMode(dataPin, OUTPUT);\n\n  // Seed the random generator using an unconnected analog pin\n  randomSeed(analogRead(A15));\n\n  // Initial state: All LEDs OFF, 7-segment displays '0'\n  updateSystem(0, 0, 0, 0);\n}\n\nvoid loop() {\n  // Randomly decide how many LEDs to light up (0 to 3)\n  int numLit = random(0, 4); // Generates 0, 1, 2, or 3\n\n  int r = 0, y = 0, g = 0;\n\n  if (numLit == 1) {\n    int choice = random(0, 3);\n    if (choice == 0) r = 1;\n    else if (choice == 1) y = 1;\n    else g = 1;\n  } else if (numLit == 2) {\n    int choice = random(0, 3);\n    if (choice == 0) { r = 1; y = 1; }\n    else if (choice == 1) { y = 1; g = 1; }\n    else { r = 1; g = 1; }\n  } else if (numLit == 3) {\n    r = 1;\n    y = 1;\n    g = 1;\n  }\n  // If numLit == 0, all remain 0.\n\n  // Update LEDs and 7-segment display\n  updateSystem(r, y, g, numLit);\n\n  // Wait for 2 seconds before the next update\n  delay(2000);\n}\n\nvoid updateSystem(int r, int y, int g, int count) {\n  // Update LEDs\n  digitalWrite(ledRedPin, r ? HIGH : LOW);\n  digitalWrite(ledYellowPin, y ? HIGH : LOW);\n  digitalWrite(ledGreenPin, g ? HIGH : LOW);\n\n  // Determine shift register byte for the 7-segment display\n  // Standard 7-segment encoding for Common Anode (0 = ON, 1 = OFF)\n  byte val = 0xFF;\n  switch (count) {\n    dataPin:\n    case 0: val = ~0b00111111; break; // 0 (Segments A,B,C,D,E,F)\n    case 1: val = ~0b00000110; break; // 1 (Segments B,C)\n    case 2: val = ~0b01011011; break; // 2 (Segments A,B,G,E,D)\n    case 3: val = ~0b01001111; break; // 3 (Segments A,B,G,C,D)\n  }\n\n  // Shift out data to 74HC595\n  digitalWrite(latchPin, LOW);\n  shiftOut(dataPin, clockPin, LSBFIRST, val);\n  digitalWrite(latchPin, HIGH);\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 1271,
+ "output_tokens": 1752,
+ "thought_tokens": 0,
+ "llm_latency_s": 7.897,
+ "wall_s": 9.47,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true
+}

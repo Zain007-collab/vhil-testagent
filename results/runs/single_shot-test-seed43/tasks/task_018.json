@@ -1,0 +1,18 @@
+{
+ "task_id": 18,
+ "status": "done",
+ "config": "single_shot",
+ "final_code": "// Define pins for RGB LED 1\nconst int rgb1_R = 2;\nconst int rgb1_G = 3;\nconst int rgb1_B = 4;\n\n// Define pins for RGB LED 2\nconst int rgb2_R = 5;\nconst int rgb2_G = 6;\nconst int rgb2_B = 7;\n\n// Define pins for RGB LED 3\nconst int rgb3_R = 8;\nconst int rgb3_G = 9;\nconst int rgb3_B = 10;\n\nvoid setup() {\n  // Initialize all RGB LED pins as outputs\n  pinMode(rgb1_R, OUTPUT);\n  pinMode(rgb1_G, OUTPUT);\n  pinMode(rgb1_B, OUTPUT);\n  \n  pinMode(rgb2_R, OUTPUT);\n  pinMode(rgb2_G, OUTPUT);\n  pinMode(rgb2_B, OUTPUT);\n  \n  pinMode(rgb3_R, OUTPUT);\n  pinMode(rgb3_G, OUTPUT);\n  pinMode(rgb3_B, OUTPUT);\n\n  // Initialization: Turn off all RGB LEDs upon powering on or resetting\n  turnOffAll();\n}\n\nvoid loop() {\n  // Pattern 1: \n  // LED1 = Red, LED2 = Blue, LED3 = Green\n  setColor(rgb1_R, rgb1_G, rgb1_B, HIGH, LOW, LOW);\n  setColor(rgb2_R, rgb2_G, rgb2_B, LOW, LOW, HIGH);\n  setColor(rgb3_R, rgb3_G, rgb3_B, LOW, HIGH, LOW);\n  delay(2000); // Display for 2 seconds\n\n  // Pattern 2: \n  // LED1 = Green, LED2 = Red, LED3 = Blue\n  setColor(rgb1_R, rgb1_G, rgb1_B, LOW, HIGH, LOW);\n  setColor(rgb2_R, rgb2_G, rgb2_B, HIGH, LOW, LOW);\n  setColor(rgb3_R, rgb3_G, rgb3_B, LOW, LOW, HIGH);\n  delay(2000); // Display for 2 seconds\n\n  // Pattern 3: \n  // LED1 = Blue, LED2 = Green, LED3 = Red\n  setColor(rgb1_R, rgb1_G, rgb1_B, LOW, LOW, HIGH);\n  setColor(rgb2_R, rgb2_G, rgb2_B, LOW, HIGH, LOW);\n  setColor(rgb3_R, rgb3_G, rgb3_B, HIGH, LOW, LOW);\n  delay(2000); // Display for 2 seconds\n}\n\n// Helper function to set individual RGB LED colors\nvoid setColor(int rPin, int gPin, int bPin, int redVal, int greenVal, int blueVal) {\n  digitalWrite(rPin, redVal);\n  digitalWrite(gPin, greenVal);\n  digitalWrite(bPin, blueVal);\n}\n\n// Helper function to turn off all LEDs\nvoid turnOffAll() {\n  digitalWrite(rgb1_R, LOW);\n  digitalWrite(rgb1_G, LOW);\n  digitalWrite(rgb1_B, LOW);\n  \n  digitalWrite(rgb2_R, LOW);\n  digitalWrite(rgb2_G, LOW);\n  digitalWrite(rgb2_B, LOW);\n  \n  digitalWrite(rgb3_R, LOW);\n  digitalWrite(rgb3_G, LOW);\n  digitalWrite(rgb3_B, LOW);\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 904,
+ "output_tokens": 961,
+ "thought_tokens": 0,
+ "llm_latency_s": 29.274,
+ "wall_s": 31.4,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true
+}

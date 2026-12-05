@@ -1,0 +1,18 @@
+{
+ "task_id": 83,
+ "status": "done",
+ "config": "single_shot",
+ "final_code": "#include <Servo.h>\n\n// Component pin definitions based on the connection schema\nconst int PIN_BTN1 = 2;\nconst int PIN_BTN2 = 3;\n\nconst int PIN_RGB_R = 4;\nconst int PIN_RGB_G = 5;\nconst int PIN_RGB_B = 6;\n\nconst int PIN_SERVO1 = 7;\nconst int PIN_SERVO2 = 8;\n\nServo servo1;\nServo servo2;\n\n// State tracking variables\nint servo1Pos = 0;\nint servo2Pos = 0;\n\n// Debounce timing\nunsigned long lastDebounceTime1 = 0;\nunsigned long lastDebounceTime2 = 0;\nconst unsigned long debounceDelay = 50; // 50ms debounce\n\nint lastButton1State = HIGH;\nint lastButton2State = HIGH;\nint button1State = HIGH;\nint button2State = HIGH;\n\nvoid setup() {\n  // Initialize servos\n  servo1.attach(PIN_SERVO1);\n  servo2.attach(PIN_SERVO2);\n  \n  // Initialization: Both servos at 0 degrees, RGB LED off\n  servo1.write(0);\n  servo2.write(0);\n  \n  pinMode(PIN_RGB_R, OUTPUT);\n  pinMode(PIN_RGB_G, OUTPUT);\n  pinMode(PIN_RGB_B, OUTPUT);\n  setRGB(false, false, false); // Off\n\n  // Initialize buttons with internal pull-up\n  pinMode(PIN_BTN1, INPUT_PULLUP);\n  pinMode(PIN_BTN2, INPUT_PULLUP);\n}\n\nvoid loop() {\n  int reading1 = digitalRead(PIN_BTN1);\n  int reading2 = digitalRead(PIN_BTN2);\n\n  // Read button 1 with debounce\n  if (reading1 != lastButton1State) {\n    lastDebounceTime1 = millis();\n  }\n  if ((millis() - lastDebounceTime1) > debounceDelay) {\n    button1State = reading1;\n  }\n  lastButton1State = reading1;\n\n  // Read button 2 with debounce\n  if (reading2 != lastButton2State) {\n    lastDebounceTime2 = millis();\n  }\n  if ((millis() - lastDebounceTime2) > debounceDelay) {\n    button2State = reading2;\n  }\n  lastButton2State = reading2;\n\n  // Check button states (LOW means pressed because of INPUT_PULLUP)\n  bool btn1Pressed = (button1State == LOW);\n  bool btn2Pressed = (button2State == LOW);\n\n  if (btn1Pressed && btn2Pressed) {\n    // Rule 3: Both buttons pressed simultaneously\n    servo1Pos = 0;\n    servo2Pos = 0;\n    servo1.write(servo1Pos);\n    servo2.write(servo2Pos);\n    \n    setRGB(false, true, false); // Green\n    delay(2000); // Maintain for at least 2 seconds\n    \n    // Turn off LED after state duration\n    setRGB(false, false, false);\n    \n  } else if (btn1Pressed) {\n    // Rule 1: Btn1 pressed\n    servo1Pos = 90;\n    servo1.write(servo1Pos);\n    \n    setRGB(true, false, false); // Red\n    delay(2000); // Maintain for at least 2 seconds\n    \n    setRGB(false, false, false);\n    \n  } else if (btn2Pressed) {\n    // Rule 2: Btn2 pressed\n    servo2Pos = 180;\n    servo2.write(servo2Pos);\n    \n    setRGB(false, false, true); // Blue\n    delay(2000); // Maintain for at least 2 seconds\n    \n    setRGB(false, false, false);\n    \n  } else {\n    // Rule 4: No buttons pressed, keep current positions, LED off\n    servo1.write(servo1Pos);\n    servo2.write(servo2Pos);\n    setRGB(false, false, false);\n  }\n}\n\n// Helper function to control RGB LED (Assuming Common Cathode, HIGH = ON)\nvoid setRGB(bool red, bool green, bool blue) {\n  digitalWrite(PIN_RGB_R, red ? HIGH : LOW);\n  digitalWrite(PIN_RGB_G, green ? HIGH : LOW);\n  digitalWrite(PIN_RGB_B, blue ? HIGH : LOW);\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 1353,
+ "output_tokens": 1060,
+ "thought_tokens": 0,
+ "llm_latency_s": 2.766,
+ "wall_s": 3.53,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true
+}

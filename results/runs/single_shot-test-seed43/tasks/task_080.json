@@ -1,0 +1,18 @@
+{
+ "task_id": 80,
+ "status": "done",
+ "config": "single_shot",
+ "final_code": "#include <Arduino.h>\n\n// Pin definitions based on connections\nconst int btnPin = 2;\n\n// Shift register pins for 7-segment display\nconst int dsPin = A0;   // DS\nconst int stcpPin = A1; // STCP (Latch)\nconst int shcpPin = A2; // SHCP (Clock)\n\n// LED Bar Graph pins (A1 to A10 connected to digital pins 3 to 12)\nconst int barGraphPins[] = {3, 4, 5, 6, 7, 8, 9, 10, 11, 12};\n\n// Digit patterns for common anode 7-segment display via 74HC595 \n// (Assuming Q0=A, Q1=B, Q2=C, Q3=D, Q4=E, Q5=F, Q6=G)\n// For Common Anode, a LOW bit (0) turns on the segment.\n// Let's define the byte values for 0-9:\nconst byte digitPatterns[10] = {\n  0b11000000, // 0: A, B, C, D, E, F ON (LOW)\n  0b11111001, // 1: B, C ON\n  0b10100100, // 2: A, B, D, E, G ON\n  0b10110000, // 3: A, B, C, D, G ON\n  0b10011001, // 4: B, C, F, G ON\n  0b10010010, // 5: A, C, D, F, G ON\n  0b10000010, // 6: A, C, D, E, F, G ON\n  0b11111000, // 7: A, B, C ON\n  0b10000000, // 8: All segments ON\n  0b10010000  // 9: A, B, C, D, F, G ON\n};\n\nint currentNumber = 0;\n\n// Debounce variables\nunsigned long lastDebounceTime = 0;\nunsigned long debounceDelay = 50; // 50 ms debounce time\nint lastButtonState = HIGH;\nint buttonState = HIGH;\n\nvoid setup() {\n  // Initialize button pin\n  pinMode(btnPin, INPUT_PULLUP);\n\n  // Initialize shift register pins\n  pinMode(dsPin, OUTPUT);\n  pinMode(stcpPin, OUTPUT);\n  pinMode(shcpPin, OUTPUT);\n\n  // Initialize LED bar graph pins\n  for (int i = 0; i < 10; i++) {\n    pinMode(barGraphPins[i], OUTPUT);\n    digitalWrite(barGraphPins[i], LOW);\n  }\n\n  // Initial display update\n  updateDisplay(currentNumber);\n}\n\nvoid loop() {\n  int reading = digitalRead(btnPin);\n\n  // Check if the button state has changed (debouncing)\n  if (reading != lastButtonState) {\n    lastDebounceTime = millis();\n  }\n\n  if ((millis() - lastDebounceTime) > debounceDelay) {\n    if (reading != buttonState) {\n      buttonState = reading;\n\n      // If button is pressed (LOW due to INPUT_PULLUP)\n      if (buttonState == LOW) {\n        currentNumber++;\n        if (currentNumber > 9) {\n          currentNumber = 0;\n        }\n        updateDisplay(currentNumber);\n      }\n    }\n  }\n\n  lastButtonState = reading;\n}\n\nvoid updateDisplay(int num) {\n  // 1. Update 7-segment display via 74HC595\n  digitalWrite(stcpPin, LOW);\n  shiftOut(dsPin, shcpPin, LSBFIRST, digitPatterns[num]);\n  digitalWrite(stcpPin, HIGH);\n\n  // 2. Update LED bar graph\n  // Light up 'num' LEDs. If num is 0, light up 0 LEDs.\n  for (int i = 0; i < 10; i++) {\n    if (i < num) {\n      digitalWrite(barGraphPins[i], HIGH); // Turn LED ON\n    } else {\n      digitalWrite(barGraphPins[i], LOW);  // Turn LED OFF\n    }\n  }\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 1792,
+ "output_tokens": 1274,
+ "thought_tokens": 0,
+ "llm_latency_s": 10.562,
+ "wall_s": 11.37,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true
+}

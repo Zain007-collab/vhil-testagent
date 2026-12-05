@@ -1,0 +1,18 @@
+{
+ "task_id": 34,
+ "status": "done",
+ "config": "single_shot",
+ "final_code": "#include <Servo.h>\n\n// Define pins based on the connection schema\nconst int latchPin = A1; // STCP of 74HC595\nconst int clockPin = A2; // SHCP of 74HC595\nconst int dataPin = A0;  // DS of 74HC595\n\n// Servo objects\nServo servo1;\nServo servo2;\nServo servo3;\n\n// Segment encoding for numbers 0-9 using 74HC595 outputs Q0-Q6 (A-G)\n// Assuming common anode display (based on connection to VCC via SR1)\n// LOW turns the segment ON, HIGH turns it OFF.\nconst byte digitSegments[10] = {\n  0b00111111, // 0: A, B, C, D, E, F ON (G OFF)\n  0b00000110, // 1: B, C ON\n  0b01011011, // 2: A, B, D, E, G ON\n  0b01001111, // 3: A, B, C, D, G ON\n  0b01100110, // 4: B, C, F, G ON\n  0b01101101, // 5: A, C, D, F, G ON\n  0b01111101, // 6: A, C, D, E, F, G ON\n  0b00000111, // 7: A, B, C ON\n  0b01111111, // 8: All segments ON\n  0b01101111  // 9: A, B, C, D, F, G ON\n};\n\nvoid setup() {\n  // Setup 74HC595 pins\n  pinMode(latchPin, OUTPUT);\n  pinMode(clockPin, OUTPUT);\n  pinMode(dataPin, OUTPUT);\n\n  // Attach servos to their respective PWM pins\n  servo1.attach(2);\n  servo2.attach(3);\n  servo3.attach(4);\n\n  // Initialization: Display \"0\", all servos at 0 degrees\n  displayNumber(0);\n  moveServosSequentially(0, 45, 90); // Default for 0-2 range or startup\n  // Actually, rule states: \"all servos (servo1, servo2, servo3) should be at their initial position (0 degrees).\"\n  moveServosSequentially(0, 0, 0);\n}\n\nvoid loop() {\n  for (int i = 0; i <= 9; i++) {\n    // Display the current number\n    displayNumber(i);\n\n    // Determine target angles based on rules\n    int angle1, angle2, angle3;\n    if (i >= 0 && i <= 2) {\n      angle1 = 0;\n      angle2 = 45;\n      angle3 = 90;\n    } else if (i >= 3 && i <= 5) {\n      angle1 = 45;\n      angle2 = 90;\n      angle3 = 135;\n    } else if (i >= 6 && i <= 8) {\n      angle1 = 90;\n      angle2 = 135;\n      angle3 = 180;\n    } else { // i == 9\n      angle1 = 0;\n      angle2 = 0;\n      angle3 = 0;\n    }\n\n    // Move servos sequentially (each completes before the next starts)\n    moveServosSequentially(angle1, angle2, angle3);\n\n    // Wait for 2 seconds per number display\n    delay(2000);\n  }\n}\n\nvoid displayNumber(int num) {\n  byte segments = ~digitSegments[num]; // Invert if common anode (LOW = ON)\n  digitalWrite(latchPin, LOW);\n  shiftOut(dataPin, clockPin, MSBFIRST, segments);\n  digitalWrite(latchPin, HIGH);\n}\n\nvoid moveServosSequentially(int target1, int target2, int target3) {\n  // Move servo 1 and wait until it reaches position\n  servo1.write(target1);\n  delay(300); // Allow sufficient time for the servo to reach the angle\n\n  // Move servo 2 and wait\n  servo2.write(target2);\n  delay(300);\n\n  // Move servo 3 and wait\n  servo3.write(target3);\n  delay(300);\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 1476,
+ "output_tokens": 1090,
+ "thought_tokens": 0,
+ "llm_latency_s": 23.256,
+ "wall_s": 26.55,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true
+}

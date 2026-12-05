@@ -1,0 +1,18 @@
+{
+ "task_id": 49,
+ "status": "done",
+ "config": "single_shot",
+ "final_code": "#include <Servo.h>\n\n// Define pin mappings based on connections\nconst int potPin = A3;\n\n// RGB 1 pins (PWM)\nconst int rgb1R = 2;\nconst int rgb1G = 3;\nconst int rgb1B = 4;\n\n// RGB 2 pins (PWM)\nconst int rgb2R = 5;\nconst int rgb2G = 6;\nconst int rgb2B = 7;\n\n// Servo pins\nconst int servo1Pin = 8;\nconst int servo2Pin = 9;\nconst int servo3Pin = 10;\n\n// Create Servo objects\nServo servo1;\nServo servo2;\nServo servo3;\n\n// Timing variables for servos (2-second interval)\nunsigned long lastServoUpdateTime = 0;\nconst unsigned long servoUpdateInterval = 2000; // 2000 milliseconds = 2 seconds\n\nvoid setup() {\n  // Initialize RGB LED pins as outputs\n  pinMode(rgb1R, OUTPUT);\n  pinMode(rgb1G, OUTPUT);\n  pinMode(rgb1B, OUTPUT);\n  pinMode(rgb2R, OUTPUT);\n  pinMode(rgb2G, OUTPUT);\n  pinMode(rgb2B, OUTPUT);\n\n  // Attach servos to their respective pins\n  servo1.attach(servo1Pin);\n  servo2.attach(servo2Pin);\n  servo3.attach(servo3Pin);\n\n  // Initial read and update\n  int initialPotValue = analogRead(potPin);\n  updateRGBColors(initialPotValue);\n  updateServos(initialPotValue);\n  \n  // Initialize the timer\n  lastServoUpdateTime = millis();\n}\n\nvoid loop() {\n  // Read potentiometer value continuously\n  int potValue = analogRead(potPin);\n\n  // 1. RGB LEDs update immediately based on potentiometer value\n  updateRGBColors(potValue);\n\n  // 2. Servos update only if 2 seconds have passed since the last update\n  unsigned long currentTime = millis();\n  if (currentTime - lastServoUpdateTime >= servoUpdateInterval) {\n    updateServos(potValue);\n    lastServoUpdateTime = currentTime;\n  }\n}\n\n// Function to calculate and set RGB LED colors\nvoid updateRGBColors(int val) {\n  int redVal = 0;\n  int greenVal = 0;\n  int blueVal = 0;\n\n  if (val <= 341) {\n    // Red increases from 0 to 255 as pot goes from 0 to 341\n    redVal = map(val, 0, 341, 0, 255);\n  } else if (val <= 682) {\n    // Green increases from 0 to 255 as pot goes from 342 to 682\n    greenVal = map(val, 342, 682, 0, 255);\n  } else {\n    // Blue increases from 0 to 255 as pot goes from 683 to 1023\n    blueVal = map(val, 683, 1023, 0, 255);\n  }\n\n  // Apply colors to rgb1\n  analogWrite(rgb1R, redVal);\n  analogWrite(rgb1G, greenVal);\n  analogWrite(rgb1B, blueVal);\n\n  // Apply colors to rgb2 (same color as rgb1)\n  analogWrite(rgb2R, redVal);\n  analogWrite(rgb2G, greenVal);\n  analogWrite(rgb2B, blueVal);\n}\n\n// Function to update servo angles\nvoid updateServos(int val) {\n  // Map potentiometer value (0-1023) to servo angle (0-180 degrees)\n  int servoAngle = map(val, 0, 1023, 0, 180);\n\n  // Move all servos to the mapped angle\n  servo1.write(servoAngle);\n  servo2.write(servoAngle);\n  servo3.write(servoAngle);\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 1382,
+ "output_tokens": 1239,
+ "thought_tokens": 0,
+ "llm_latency_s": 6.917,
+ "wall_s": 7.69,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true
+}

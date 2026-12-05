@@ -1,0 +1,18 @@
+{
+ "task_id": 38,
+ "status": "done",
+ "config": "single_shot",
+ "final_code": "#include <Servo.h>\n\n// Define pins based on the connection schema\nconst int DS_pin = A0;   // mega:A0 to sr1:DS\nconst int STCP_pin = A1; // mega:A1 to sr1:STCP\nconst int SHCP_pin = A2; // mega:A2 to sr1:SHCP\n\nconst int pot1_pin = A3; // mega:A3 to pot1:SIG\nconst int pot2_pin = A4; // mega:A4 to pot2:SIG\n\nconst int servo1_pin = 2; // mega:2 to servo1:PWM\nconst int servo2_pin = 3; // mega:3 to servo2:PWM\n\nServo servo1;\nServo servo2;\n\n// Segment encoding for common anode 7-segment display (0 = Segment ON, 1 = Segment OFF)\n// Segments order: A, B, C, D, E, F, G corresponding to Q0 to Q6\nconst byte digitTable[10] = {\n  0b00000011, // 0: A,B,C,D,E,F ON, G OFF -> 0x03\n  0b10011111, // 1: B,C ON, others OFF -> 0x9F\n  0b00100101, // 2: A,B,D,E,G ON -> 0x25\n  0b00001101, // 3: A,B,C,D,G ON -> 0x0D\n  0b10011001, // 4: B,C,F,G ON -> 0x99\n  0b01001001, // 5: A,C,D,F,G ON -> 0x49\n  0b01000001, // 6: A,C,D,E,F,G ON -> 0x41\n  0b00011111, // 7: A,B,C ON -> 0x1F\n  0b00000001, // 8: All segments ON except G? Wait: A,B,C,D,E,F,G all ON -> 0x01\n  0b00001001  // 9: A,B,C,D,F,G ON -> 0x09\n};\n\nvoid setup() {\n  // Initialize control pins for shift registers\n  pinMode(DS_pin, OUTPUT);\n  pinMode(STCP_pin, OUTPUT);\n  pinMode(SHCP_pin, OUTPUT);\n\n  // Initialize servos\n  servo1.attach(servo1_pin);\n  servo2.attach(servo2_pin);\n\n  // Initial state: 00 degrees, servos at 0\n  servo1.write(0);\n  servo2.write(0);\n  updateDisplay(0, 0);\n}\n\nvoid loop() {\n  // Read potentiometer values (0 to 1023)\n  int val1 = analogRead(pot1_pin);\n  int val2 = analogRead(pot2_pin);\n\n  // Map potentiometer values to 0 - 99 degrees\n  int angle1 = map(val1, 0, 1023, 0, 99);\n  int angle2 = map(val2, 0, 1023, 0, 99);\n\n  // Move servos smoothly to the mapped angles\n  servo1.write(angle1);\n  servo2.write(angle2);\n\n  // Extract tens and units digits based on servo1 angle\n  int tens = angle1 / 10;\n  int units = angle1 % 10;\n\n  // Update the 7-segment displays\n  updateDisplay(tens, units);\n\n  // Small delay for stability and smooth updates\n  delay(15);\n}\n\n// Function to shift out data to both 74HC595 shift registers\n// sr2 is cascaded from sr1, so we shift sr2's data first, then sr1's data.\nvoid updateDisplay(int tens, int units) {\n  byte data1 = digitTable[tens];\n  byte data2 = digitTable[units];\n\n  digitalWrite(STCP_pin, LOW);\n\n  // Shift out to sr2 (units) first since it's at the end of the chain\n  shiftOut(DS_pin, SHCP_pin, LSBFIRST, data2);\n  \n  // Shift out to sr1 (tens) second\n  shiftOut(DS_pin, SHCP_pin, LSBFIRST, data1);\n\n  // Latch the data to output pins\n  digitalWrite(STCP_pin, HIGH);\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 1882,
+ "output_tokens": 1122,
+ "thought_tokens": 0,
+ "llm_latency_s": 11.878,
+ "wall_s": 15.15,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true
+}

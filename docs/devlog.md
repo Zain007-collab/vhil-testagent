@@ -468,3 +468,95 @@
   results and resumes.
 - **Measured effect:** Rescoring completed; a regression test covers
   firmware that loops inside a static initializer before `setup()`.
+## First 20 development-case audit and compilation
+
+- **Observed limitation:** The local behavioral verifier supports only two
+  Uno sample tasks. All first 20 selected upstream development descriptions
+  say Uno, but their circuit diagrams specify Mega.
+- **Change:** Added checksum-verified development-only loading and metadata
+  auditing, explicit Mega compilation, and an exploratory local-model
+  compile-feedback command. The held-out task contents are not selected.
+  Missing-library diagnostics are not treated as ordinary source errors.
+- **Measured effect:** With AVR core 1.8.6 and Servo 1.2.2 installed, all
+  20 reference sketches compiled for their diagram-specified Mega. The
+  initial audit compiled 11/20 before Servo was installed; nine stopped on
+  the missing header. A model-generated sketch for development case 7
+  compiled on its first attempt, but inspection showed it incorrectly used
+  the Servo library to drive the LED, so it is not a correct solution.
+  Case 16 failed to compile in three attempts. Case 101 stopped because the
+  model generated an unavailable `SevenSegmentDisplay.h` dependency.
+  A broader compile-only batch was stopped after starting case 22, because
+  compilation alone was not a useful proxy for the required behavior.
+  The full test suite passed 127 tests with the real Arduino toolchain,
+  AVR8js and the pinned dataset enabled; warnings remain.
+- **Remaining limitation:** Compilation does not establish correctness.
+  Zero of these 20 cases has a validated Mega simulator, circuit adapter, and
+  benchmark-test adapter. The generated examples are exploratory, not a
+  behavioral benchmark or E1–E6, and the description/diagram mismatch
+  remains unresolved.
+- **Simulation option:** [Wokwi CI documentation](https://raw.githubusercontent.com/wokwi/wokwi-docs/main/docs/wokwi-ci/getting-started.md)
+  says its standard simulator runs in the cloud and receives firmware
+  binaries. It was not used for this local-only work. On-premise availability
+  is unverified.
+
+## 2026-11-11: Bounded Mega case 7 endpoint checks
+
+- **Observed limitation:** Compile success was not a useful proxy for
+  behavioral correctness; the case 7 generated sketch used Servo for an LED.
+- **Change:** Added a narrowly configured local AVR8js ATmega2560 runner
+  with Mega flash/SRAM, ADC channels 3–5, pin 2 and selected timers. Added a
+  strict adapter for case 7's diagram and its five static endpoint tests.
+  Each scenario starts from reset and measures output over 50–100 ms.
+- **Measured effect:** The reference passed all five endpoint checks; the
+  previously generated Servo-based sketch failed all five in the experimental
+  simulator. Controlled firmware exercises approximately 50% PWM, timer-5
+  Servo pulses, reversed bounds, wrong pin, always-on, always-off and an
+  unconfigured output. Uno simulation regression tests remain in the suite.
+- **Validation:** The full suite passed 134 tests before the final
+  threshold-check refactoring; afterward, 28 focused tests passed including
+  exact 1% and 99% boundaries, Mega integration and Uno regression tests.
+  Existing test warnings remain.
+- **Remaining limitation:** This is not a complete Mega or electrical circuit
+  model. It does not cover every peripheral or verify startup, dynamic inputs,
+  or general brightness behavior. The five tests and tolerances cannot
+  establish task correctness, and unsupported firmware may behave differently
+  on hardware. Nineteen other development cases lack behavioral adapters.
+
+## 2026-11-11: Expanded bounded development adapters
+
+- **Change:** Added limited Mega checks for cases 16, 22, 29, 35, 36 and 44;
+  shared the Mega hardware and 74HC595 model and added stricter case 7 static
+  brightness and dynamic input checks. Case 16 uses chosen 60 ms button
+  pulses. Cases 35/36 use specified states and a chosen intermediate check.
+  Case 44 interprets its repeated 0.5 times as a wait per state and adds an
+  optional asymmetric intermediate display check. These choices are bounded
+  adapter behavior, not an assertion that every upstream test specifies
+  executable stimulus timing.
+- **Model experiment:** Two repair runs starting from the earlier Servo-based
+  case 7 sketch exhausted three attempts. A separate run from scratch passed
+  eleven static checks on its first attempt; its candidate also passed the
+  later four transition windows. This is a development example, not a
+  general pass rate. Trajectories are retained locally under ignored `output/`.
+- **Feedback detail:** Failed transition feedback now includes the applied
+  input sequence and observation windows, distinguishing a failure after
+  changing inputs from a failure in a fresh static run.
+- **Reference audit:** Of seven reference sketches, six passed their chosen
+  bounded checks and case 44 failed. Its maximum-value test expects nine
+  bar LEDs on, but the supplied reference maps 99 to ten LEDs. A corrected
+  `value / 10` control passed the same checks. This is an observed discrepancy,
+  not a claim that the benchmark reference is universally wrong.
+- **Validation:** Added wrong-pin, always-on/off, binary-brightness,
+  setup-only, swapped-display and unconfigured-output controls. The intermediate
+  Mega pin-4 PWM test exposed an incorrect timer-0 channel mapping; checking
+  the Arduino Mega board definition showed pin 4 uses timer 0B, and the
+  configuration was corrected. Shift register bits start unknown until
+  clocked in, and unclocked and seven-bit latches are negative controls. Timer
+  1, 2 and 4 output/interrupt use now
+  stops explicitly instead of silently simulating those unmodeled features;
+  other unsupported features are not exhaustively detected. The full
+  real-toolchain suite passed 162 tests (19 warnings).
+- **Limitations:** Only seven of the first twenty have these partial adapters;
+  all lack full hardware/circuit or comprehensive behavioral verification.
+  Case 101 remains unsupported: its listed times, LED states and countdown
+  states are inconsistent with the stated 2-second alternation and 4-second
+  countdown. No held-out cases were used, and this work is not E1–E6.

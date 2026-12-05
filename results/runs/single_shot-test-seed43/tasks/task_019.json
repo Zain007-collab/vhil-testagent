@@ -1,0 +1,18 @@
+{
+ "task_id": 19,
+ "status": "done",
+ "config": "single_shot",
+ "final_code": "// Define the pin connected to the LED\nconst int ledPin = 2;\n\nvoid setup() {\n  // Initialize the LED pin as an output\n  pinMode(ledPin, OUTPUT);\n  \n  // Ensure the LED is off upon powering on or resetting\n  digitalWrite(ledPin, LOW);\n}\n\nvoid loop() {\n  // 1. Turn on for 1 second\n  digitalWrite(ledPin, HIGH);\n  delay(1000);\n\n  // 2. Turn off for 2 seconds\n  digitalWrite(ledPin, LOW);\n  delay(2000);\n\n  // 3. Turn on for 3 seconds\n  digitalWrite(ledPin, HIGH);\n  delay(3000);\n\n  // 4. Turn off for 3 seconds\n  digitalWrite(ledPin, LOW);\n  delay(3000);\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 631,
+ "output_tokens": 363,
+ "thought_tokens": 0,
+ "llm_latency_s": 6.544,
+ "wall_s": 6.8,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true
+}

@@ -1,0 +1,18 @@
+{
+ "task_id": 67,
+ "status": "done",
+ "config": "single_shot",
+ "final_code": "#include <Servo.h>\n\n// Define the pin mappings based on the connection specifications\nconst int buttonPin = 2;\nconst int servo1Pin = 3;\nconst int servo2Pin = 4;\n\n// Create Servo objects\nServo servo1;\nServo servo2;\n\n// State tracking variables\nbool servoState = false; // false: servo1 = 0\u00b0, servo2 = 180\u00b0 | true: servo1 = 180\u00b0, servo2 = 0\u00b0\n\n// Debounce variables\nint lastButtonState = HIGH;\nint currentButtonState = HIGH;\nunsigned long lastDebounceTime = 0;\nconst unsigned long debounceDelay = 50; // 50 ms debounce time\n\nvoid setup() {\n  // Initialize the pushbutton pin with an internal pull-up resistor\n  pinMode(buttonPin, INPUT_PULLUP);\n\n  // Attach the servos to their respective digital pins\n  servo1.attach(servo1Pin);\n  servo2.attach(servo2Pin);\n\n  // Initialization requirement: both servos set to 0\u00b0 upon startup/reset\n  // Wait, the prompt says: \"Upon powering on or resetting, both servos (servo1, servo2) should be set to 0\u00b0.\"\n  // Wait, let's re-read carefully: \"Upon powering on or resetting, both servos (servo1, servo2) should be set to 0\u00b0.\"\n  // And then: \"If servo1 is at 0\u00b0 and servo2 is at 180\u00b0, pressing the button should move servo1 to 180\u00b0 and servo2 to 0\u00b0.\"\n  // Let's initialize both to 0\u00b0 as explicitly stated for startup:\n  servo1.write(0);\n  servo2.write(0);\n  \n  // Set initial state tracking variable to match the initial startup condition if needed,\n  // but the first press will toggle it. Let's start with servoState = false corresponding to 0\u00b0 and 0\u00b0 initially, \n  // or set them directly and define the first toggle appropriately.\n  // Actually, if both are 0\u00b0 at start, the first press can transition servo1 to 180\u00b0 and servo2 to 0\u00b0.\n}\n\nvoid loop() {\n  // Read the state of the switch/button:\n  int reading = digitalRead(buttonPin);\n\n  // Check if the button state has changed (due to noise or pressing)\n  if (reading != lastButtonState) {\n    // Reset the debouncing timer\n    lastDebounceTime = millis();\n  }\n\n  if ((millis() - lastDebounceTime) > debounceDelay) {\n    // Whatever the reading is at, it's been there longer than the debounce\n    // delay, so take it as the actual current state:\n\n    // If the button state has changed:\n    if (reading != currentButtonState) {\n      currentButtonState = reading;\n\n      // Trigger action only when the button is pressed (transition from HIGH to LOW)\n      if (currentButtonState == LOW) {\n        // Toggle the state\n        servoState = !servoState;\n\n        // Move servos based on the toggled state\n        if (servoState) {\n          servo1.write(180);\n          servo2.write(0);\n        } else {\n          servo1.write(0);\n          servo2.write(180);\n        }\n      }\n    }\n  }\n\n  // Save the reading. Next time through the loop, it'll be the lastButtonState:\n  lastButtonState = reading;\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 994,
+ "output_tokens": 1006,
+ "thought_tokens": 0,
+ "llm_latency_s": 2.849,
+ "wall_s": 3.65,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true
+}

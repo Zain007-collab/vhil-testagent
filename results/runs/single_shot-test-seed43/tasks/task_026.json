@@ -1,0 +1,18 @@
+{
+ "task_id": 26,
+ "status": "done",
+ "config": "single_shot",
+ "final_code": "// Define pin arrays for both bar graphs based on the connection mapping\nconst int bargraph1_pins[10] = {2, 3, 4, 5, 6, 7, 8, 9, 10, 11};\nconst int bargraph2_pins[10] = {3, 4, 5, 6, 7, 8, 9, 10, 11, 12};\n\nvoid setup() {\n  // Initialize all connected pins as OUTPUT and set them LOW (off)\n  for (int i = 0; i < 10; i++) {\n    pinMode(bargraph1_pins[i], OUTPUT);\n    digitalWrite(bargraph1_pins[i], LOW);\n  }\n  \n  // Note: Pin 3, 4, 5, 6, 7, 8, 9, 10, 11 are shared between bargraph1 and bargraph2.\n  // We explicitly initialize the unique pin for bargraph2 as well (pin 12).\n  pinMode(12, OUTPUT);\n  digitalWrite(12, LOW);\n}\n\nvoid loop() {\n  // 1. Left to Right (bargraph1: LED 1 to 10, bargraph2: LED 0 to 9)\n  for (int i = 0; i < 10; i++) {\n    // Turn off all LEDs first to maintain single active-LED sequence per bar graph\n    clearAll();\n\n    // Turn on bargraph1 LED at index i (1 to 10)\n    digitalWrite(bargraph1_pins[i], HIGH);\n\n    // When bargraph1 is at LED i, bargraph2 should be at LED i-1\n    // If i == 0 (LED 1 for bargraph1), i-1 is out of bounds / turn off bargraph2\n    if (i > 0) {\n      digitalWrite(bargraph2_pins[i - 1], HIGH);\n    }\n\n    delay(2000); // 2 seconds delay as requested\n  }\n\n  // 2. Right to Left (bargraph1: LED 10 to 1, bargraph2: LED 9 to 0)\n  for (int i = 9; i >= 0; i--) {\n    // Turn off all LEDs first\n    clearAll();\n\n    // Turn on bargraph1 LED at index i\n    digitalWrite(bargraph1_pins[i], HIGH);\n\n    // When bargraph1 is at LED i, bargraph2 should be at LED i-1\n    if (i > 0) {\n      digitalWrite(bargraph2_pins[i - 1], HIGH);\n    }\n\n    delay(2000); // 2 seconds delay as requested\n  }\n}\n\n// Helper function to turn off all utilized LED pins safely\nvoid clearAll() {\n  for (int pin = 2; pin <= 12; pin++) {\n    digitalWrite(pin, LOW);\n  }\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 1460,
+ "output_tokens": 949,
+ "thought_tokens": 0,
+ "llm_latency_s": 9.467,
+ "wall_s": 10.24,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true
+}

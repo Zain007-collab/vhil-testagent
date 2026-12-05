@@ -1,0 +1,18 @@
+{
+ "task_id": 37,
+ "status": "done",
+ "config": "single_shot",
+ "final_code": "#include <Servo.h>\n\n// Define pins based on the connection schema\nconst int pot1Pin = A3; // pot1 SIG to Mega A3\nconst int pot2Pin = A4; // pot2 SIG to Mega A4\n\nconst int dsPin = A0;   // 74HC595 DS\nconst int stcpPin = A1; // 74HC595 STCP (Latch)\nconst int shcpPin = A2; // 74HC595 SHCP (Clock)\n\nconst int servo1Pin = 2;\nconst int servo2Pin = 3;\nconst int servo3Pin = 4;\n\nServo servo1;\nServo servo2;\nServo servo3;\n\n// Bit patterns for numbers 0-9 on a common anode 7-segment display connected to Q0-Q6 (A-G)\n// Since it's common anode via the shift register, a LOW (0) turns the segment ON, and HIGH (1) turns it OFF.\nconst byte numPatterns[10] = {\n  0b00000011, // 0: A, B, C, D, E, F ON (Q6-Q0: 00000011 -> G and DP off, A-F on)\n  0b10011111, // 1: B, C ON\n  0b00100101, // 2: A, B, D, E, G ON\n  0b00001101, // 3: A, B, C, D, G ON\n  0b10011001, // 4: B, C, F, G ON\n  0b01001001, // 5: A, C, D, F, G ON\n  0b01000001, // 6: A, C, D, E, F, G ON\n  0b00011111, // 7: A, B, C ON\n  0b00000001, // 8: All segments A-G ON\n  0b00001001  // 9: A, B, C, D, F, G ON\n};\n\nunsigned long previousMillis = 0;\nconst long interval = 2000; // 2 seconds state maintenance interval\n\nint currentDigit = 0;\nint angleServo1 = 0;\nint angleServo2 = 90;\nint angleServo3 = 180;\n\nvoid setup() {\n  // Setup shift register pins\n  pinMode(dsPin, OUTPUT);\n  pinMode(stcpPin, OUTPUT);\n  pinMode(shcpPin, OUTPUT);\n\n  // Setup servos\n  servo1.attach(servo1Pin);\n  servo2.attach(servo2Pin);\n  servo3.attach(servo3Pin);\n\n  // Initialize display to 0\n  updateShiftRegister(numPatterns[0]);\n}\n\nvoid loop() {\n  unsigned long currentMillis = millis();\n\n  // Read potentiometers continuously\n  int pot1Value = analogRead(pot1Pin);\n  int pot2Value = analogRead(pot2Pin);\n\n  // Map pot1 (0-1023) to digit (0-9)\n  int targetDigit = map(pot1Value, 0, 1023, 0, 9);\n\n  // Map pot2 (0-1023) to servo angles\n  // Servo1: 0\u00b0 to 90\u00b0\n  // Servo2: 90\u00b0 to 180\u00b0\n  // Servo3: 180\u00b0 to 270\u00b0 (Clamped to 180\u00b0 since standard servos max out at 180\u00b0)\n  int targetAngle1 = map(pot2Value, 0, 1023, 0, 90);\n  int targetAngle2 = map(pot2Value, 0, 1023, 90, 180);\n  int targetAngle3 = map(pot2Value, 0, 1023, 180, 270);\n  if (targetAngle3 > 180) {\n    targetAngle3 = 180; // Clamp to 180 for standard servos\n  }\n\n  // Update hardware state at least every 2 seconds or when values change significantly\n  if (currentMillis - previousMillis >= interval) {\n    previousMillis = currentMillis;\n\n    currentDigit = targetDigit;\n    updateShiftRegister(numPatterns[currentDigit]);\n\n    angleServo1 = targetAngle1;\n    angleServo2 = targetAngle2;\n    angleServo3 = targetAngle3;\n\n    servo1.write(angleServo1);\n    servo2.write(angleServo2);\n    servo3.write(angleServo3);\n  }\n}\n\nvoid updateShiftRegister(byte data) {\n  digitalWrite(stcpPin, LOW);\n  shiftOut(dsPin, shcpPin, MSBFIRST, data);\n  digitalWrite(stcpPin, HIGH);\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 1727,
+ "output_tokens": 1187,
+ "thought_tokens": 0,
+ "llm_latency_s": 8.766,
+ "wall_s": 10.47,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true
+}

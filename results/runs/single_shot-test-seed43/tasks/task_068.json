@@ -1,0 +1,18 @@
+{
+ "task_id": 68,
+ "status": "done",
+ "config": "single_shot",
+ "final_code": "// Pin definitions based on Connections\nconst int btnRedPin = 2;     // btn1 connected to digital pin 2\nconst int btnGreenPin = 3;   // btn2 connected to digital pin 3\nconst int btnBluePin = 4;    // btn3 connected to digital pin 4\n\nconst int potRedPin = A3;    // pot1 connected to analog pin A3\nconst int potGreenPin = A4;  // pot2 connected to analog pin A4\nconst int potBluePin = A5;   // pot3 connected to analog pin A5\n\nconst int rgbRedPin = 5;     // rgb1 R connected to digital pin 5 (PWM)\nconst int rgbGreenPin = 6;   // rgb1 G connected to digital pin 6 (PWM)\nconst int rgbBluePin = 7;    // rgb1 B connected to digital pin 7 (PWM)\n\n// Color intensity variables (0 - 255)\nint redIntensity = 0;\nint greenIntensity = 0;\nint blueIntensity = 0;\n\n// Debounce parameters\nconst unsigned long debounceDelay = 150; // 0.15 seconds press duration\n\n// Button state tracking structures\nstruct Button {\n  int pin;\n  bool lastReading;\n  bool stableState;\n  unsigned long lastDebounceTime;\n};\n\nButton btnRed = {btnRedPin, HIGH, HIGH, 0};\nButton btnGreen = {btnGreenPin, HIGH, HIGH, 0};\nButton btnBlue = {btnBluePin, HIGH, HIGH, 0};\n\nvoid setup() {\n  // Configure button pins with internal pull-up resistors\n  pinMode(btnRedPin, INPUT_PULLUP);\n  pinMode(btnGreenPin, INPUT_PULLUP);\n  pinMode(btnBluePin, INPUT_PULLUP);\n\n  // Configure RGB LED pins as outputs\n  pinMode(rgbRedPin, OUTPUT);\n  pinMode(rgbGreenPin, OUTPUT);\n  pinMode(rgbBluePin, OUTPUT);\n\n  // Initialize RGB LED to off state\n  updateLED();\n}\n\nvoid loop() {\n  // Update button states with debouncing\n  updateButtonState(btnRed);\n  updateButtonState(btnGreen);\n  updateButtonState(btnBlue);\n\n  // Rule 2 & 3: If button is held (LOW since INPUT_PULLUP is used), update intensity\n  if (btnRed.stableState == LOW) {\n    int potValue = analogRead(potRedPin);\n    redIntensity = map(potValue, 0, 1023, 0, 255);\n  }\n\n  if (btnGreen.stableState == LOW) {\n    int potValue = analogRead(potGreenPin);\n    greenIntensity = map(potValue, 0, 1023, 0, 255);\n  }\n\n  if (btnBlue.stableState == LOW) {\n    int potValue = analogRead(potBluePin);\n    blueIntensity = map(potValue, 0, 1023, 0, 255);\n  }\n\n  // Update the RGB LED with current intensities\n  updateLED();\n}\n\n// Function to handle button debouncing (0.15-second requirement)\nvoid updateButtonState(Button &btn) {\n  int reading = digitalRead(btn.pin);\n\n  // If the switch changed, due to noise or pressing\n  if (reading != btn.lastReading) {\n    btn.lastDebounceTime = millis();\n  }\n\n  if ((millis() - btn.lastDebounceTime) > debounceDelay) {\n    // Whatever the reading is at, it's been there longer than the debounce delay\n    btn.stableState = reading;\n  }\n\n  btn.lastReading = reading;\n}\n\n// Function to apply color values to the RGB LED\nvoid updateLED() {\n  analogWrite(rgbRedPin, redIntensity);\n  analogWrite(rgbGreenPin, greenIntensity);\n  analogWrite(rgbBluePin, blueIntensity);\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 1423,
+ "output_tokens": 1235,
+ "thought_tokens": 0,
+ "llm_latency_s": 5.359,
+ "wall_s": 6.16,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true
+}

@@ -1,0 +1,18 @@
+{
+ "task_id": 45,
+ "status": "done",
+ "config": "single_shot",
+ "final_code": "#include <Servo.h>\n\n// Define RGB LED pins for rgb1\nconst int rgb1_R = 2;\nconst int rgb1_G = 3;\nconst int rgb1_B = 4;\n\n// Define RGB LED pins for rgb2\nconst int rgb2_R = 5;\nconst int rgb2_G = 6;\nconst int rgb2_B = 7;\n\n// Define RGB LED pins for rgb3\nconst int rgb3_R = 8;\nconst int rgb3_G = 9;\nconst int rgb3_B = 10;\n\n// Define Servo objects\nServo servo1;\nServo servo2;\nServo servo3;\n\n// Helper function to set color for an RGB LED (assuming common cathode, HIGH = ON)\nvoid setColor(int rPin, int gPin, int bPin, boolean red, boolean green, boolean blue) {\n  digitalWrite(rPin, red ? HIGH : LOW);\n  digitalWrite(gPin, green ? HIGH : LOW);\n  digitalWrite(bPin, blue ? HIGH : LOW);\n}\n\n// Helper function to set all three RGB LEDs to a specific color state\nvoid setAllRGB(boolean red, boolean green, boolean blue) {\n  setColor(rgb1_R, rgb1_G, rgb1_B, red, green, blue);\n  setColor(rgb2_R, rgb2_G, rgb2_B, red, green, blue);\n  setColor(rgb3_R, rgb3_G, rgb3_B, red, green, blue);\n}\n\nvoid setup() {\n  // Initialize RGB LED pins as outputs\n  pinMode(rgb1_R, OUTPUT);\n  pinMode(rgb1_G, OUTPUT);\n  pinMode(rgb1_B, OUTPUT);\n  \n  pinMode(rgb2_R, OUTPUT);\n  pinMode(rgb2_G, OUTPUT);\n  pinMode(rgb2_B, OUTPUT);\n  \n  pinMode(rgb3_R, OUTPUT);\n  pinMode(rgb3_G, OUTPUT);\n  pinMode(rgb3_B, OUTPUT);\n\n  // Attach Servos to their respective pins\n  servo1.attach(11);\n  servo2.attach(12);\n  servo3.attach(13);\n\n  // Initialization requirement: all RGB LEDs off, all servos at 0 degrees\n  setAllRGB(false, false, false);\n  servo1.write(0);\n  servo2.write(0);\n  servo3.write(0);\n}\n\nvoid loop() {\n  // 1. Red: Servo1 at 0\u00b0, Servo2 at 45\u00b0, Servo3 at 90\u00b0\n  setAllRGB(true, false, false);\n  servo1.write(0);\n  servo2.write(45);\n  servo3.write(90);\n  delay(2000);\n\n  // 2. Green: Servo1 at 45\u00b0, Servo2 at 90\u00b0, Servo3 at 135\u00b0\n  setAllRGB(false, true, false);\n  servo1.write(45);\n  servo2.write(90);\n  servo3.write(135);\n  delay(2000);\n\n  // 3. Blue: Servo1 at 90\u00b0, Servo2 at 135\u00b0, Servo3 at 180\u00b0\n  setAllRGB(false, false, true);\n  servo1.write(90);\n  servo2.write(135);\n  servo3.write(180);\n  delay(2000);\n\n  // 4. Yellow (Red + Green): Servo1 at 135\u00b0, Servo2 at 180\u00b0, Servo3 at 0\u00b0\n  setAllRGB(true, true, false);\n  servo1.write(135);\n  servo2.write(180);\n  servo3.write(0);\n  delay(2000);\n\n  // 5. Cyan (Green + Blue): Servo1 at 180\u00b0, Servo2 at 0\u00b0, Servo3 at 45\u00b0\n  setAllRGB(false, true, true);\n  servo1.write(180);\n  servo2.write(0);\n  servo3.write(45);\n  delay(2000);\n\n  // 6. Magenta (Red + Blue): Servo1 at 0\u00b0, Servo2 at 45\u00b0, Servo3 at 90\u00b0\n  setAllRGB(true, false, true);\n  servo1.write(0);\n  servo2.write(45);\n  servo3.write(90);\n  delay(2000);\n\n  // 7. White (Red + Green + Blue): Servo1 at 90\u00b0, Servo2 at 135\u00b0, Servo3 at 180\u00b0\n  setAllRGB(true, true, true);\n  servo1.write(90);\n  servo2.write(135);\n  servo3.write(180);\n  delay(2000);\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 1272,
+ "output_tokens": 1174,
+ "thought_tokens": 0,
+ "llm_latency_s": 10.334,
+ "wall_s": 10.61,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true
+}

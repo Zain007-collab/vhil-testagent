@@ -1,0 +1,18 @@
+{
+ "task_id": 8,
+ "status": "done",
+ "config": "single_shot",
+ "final_code": "// Define the pins for the LED bar graph\nconst int oddPins[] = {2, 4, 6, 8, 10};   // Corresponding to A1, A3, A5, A7, A9\nconst int evenPins[] = {3, 5, 7, 9, 11};  // Corresponding to A2, A4, A6, A8, A10\nconst int numPins = 5;\n\nvoid setup() {\n  // Set all LED control pins as outputs\n  for (int i = 0; i < numPins; i++) {\n    pinMode(oddPins[i], OUTPUT);\n    pinMode(evenPins[i], OUTPUT);\n  }\n\n  // Initialization: Even positions lit, odd positions off\n  setEvenState(HIGH);\n  setOddState(LOW);\n}\n\nvoid loop() {\n  // Wait for 2 seconds\n  delay(2000);\n\n  // Switch states: Turn off even, turn on odd\n  setEvenState(LOW);\n  setOddState(HIGH);\n\n  // Wait for 2 seconds\n  delay(2000);\n\n  // Switch states: Turn off odd, turn on even\n  setEvenState(HIGH);\n  setOddState(LOW);\n}\n\n// Helper function to set the state of all even-positioned LEDs\nvoid setEvenState(int state) {\n  for (int i = 0; i < numPins; i++) {\n    digitalWrite(evenPins[i], state);\n  }\n}\n\n// Helper function to set the state of all odd-positioned LEDs\nvoid setOddState(int state) {\n  for (int i = 0; i < numPins; i++) {\n    digitalWrite(oddPins[i], state);\n  }\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 1152,
+ "output_tokens": 799,
+ "thought_tokens": 0,
+ "llm_latency_s": 8.265,
+ "wall_s": 9.12,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true
+}

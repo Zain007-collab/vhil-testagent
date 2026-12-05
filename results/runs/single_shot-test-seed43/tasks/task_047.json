@@ -1,0 +1,18 @@
+{
+ "task_id": 47,
+ "status": "done",
+ "config": "single_shot",
+ "final_code": "// Define pin connections based on the wiring description\nconst int rgb1_R = 2; // PWM pin for rgb1 Red\nconst int rgb1_G = 3; // PWM pin for rgb1 Green\nconst int rgb1_B = 4; // PWM pin for rgb1 Blue\n\nconst int rgb2_R = 5; // PWM pin for rgb2 Red\nconst int rgb2_G = 6; // PWM pin for rgb2 Green\nconst int rgb2_B = 7; // PWM pin for rgb2 Blue\n\nconst int pot1_pin = A3; // Analog pin for pot1\nconst int pot2_pin = A4; // Analog pin for pot2\n\nvoid setup() {\n  // Initialize RGB LED pins as outputs\n  pinMode(rgb1_R, OUTPUT);\n  pinMode(rgb1_G, OUTPUT);\n  pinMode(rgb1_B, OUTPUT);\n  \n  pinMode(rgb2_R, OUTPUT);\n  pinMode(rgb2_G, OUTPUT);\n  pinMode(rgb2_B, OUTPUT);\n\n  // Set initial state to off (assuming common cathode, LOW is off)\n  analogWrite(rgb1_R, 0);\n  analogWrite(rgb1_G, 0);\n  analogWrite(rgb1_B, 0);\n  \n  analogWrite(rgb2_R, 0);\n  analogWrite(rgb2_G, 0);\n  analogWrite(rgb2_B, 0);\n}\n\nvoid loop() {\n  // Read potentiometer values (0 to 1023)\n  int pot1_val = analogRead(pot1_pin);\n  int pot2_val = analogRead(pot2_pin);\n\n  // Map potentiometer values to hue (0 to 360 degrees)\n  float hue1 = map(pot1_val, 0, 1023, 0, 360);\n  float hue2 = map(pot2_val, 0, 1023, 0, 360);\n\n  // Variables to hold RGB values (0 to 255)\n  int r1, g1, b1;\n  int r2, g2, b2;\n\n  // Convert HSV to RGB for both LEDs (Saturation = 1.0, Value = 1.0)\n  hsvToRgb(hue1, 1.0, 1.0, r1, g1, b1);\n  hsvToRgb(hue2, 1.0, 1.0, r2, g2, b2);\n\n  // Output RGB values to the first RGB LED\n  analogWrite(rgb1_R, r1);\n  analogWrite(rgb1_G, g1);\n  analogWrite(rgb1_B, b1);\n\n  // Output RGB values to the second RGB LED\n  analogWrite(rgb2_R, r2);\n  analogWrite(rgb2_G, g2);\n  analogWrite(rgb2_B, b2);\n\n  // Small delay for smooth and stable readings\n  delay(10);\n}\n\n// Helper function to convert HSV to RGB\n// hue: 0 to 360, saturation: 0.0 to 1.0, value: 0.0 to 1.0\nvoid hsvToRgb(float h, float s, float v, int &r, int &g, int &b) {\n  float c = v * s; // Chroma\n  float x = c * (1 - abs(fmod(h / 60.0, 2) - 1));\n  float m = v - c;\n  \n  float r_prime, g_prime, b_prime;\n\n  if (h >= 0 && h < 60) {\n    r_prime = c; g_prime = x; b_prime = 0;\n  } else if (h >= 60 && h < 120) {\n    r_prime = x; g_prime = c; b_prime = 0;\n  } else if (h >= 120 && h < 180) {\n    r_prime = 0; g_prime = c; b_prime = x;\n  } else if (h >= 180 && h < 240) {\n    r_prime = 0; g_prime = x; b_prime = c;\n  } else if (h >= 240 && h < 300) {\n    r_prime = x; g_prime = 0; b_prime = c;\n  } else {\n    r_prime = c; g_prime = 0; b_prime = x;\n  }\n\n  // Convert to 0-255 range\n  r = (r_prime + m) * 255;\n  g = (g_prime + m) * 255;\n  b = (b_prime + m) * 255;\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 1162,
+ "output_tokens": 1257,
+ "thought_tokens": 0,
+ "llm_latency_s": 18.858,
+ "wall_s": 20.09,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true
+}

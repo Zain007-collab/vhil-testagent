@@ -1,0 +1,18 @@
+{
+ "task_id": 65,
+ "status": "done",
+ "config": "single_shot",
+ "final_code": "// Pin definitions based on connections\nconst int PIN_BTN = 2;\nconst int PIN_RED = 3;\nconst int PIN_GRN = 4;\nconst int PIN_BLU = 5;\n\n// Color states sequence:\n// 0: Off\n// 1: Red\n// 2: Green\n// 3: Blue\n// 4: Yellow (Red + Green)\n// 5: Cyan (Green + Blue)\n// 6: Magenta (Red + Blue)\n// 7: White (Red + Green + Blue)\nint colorState = 0;\nconst int TOTAL_STATES = 8;\n\n// Timing variables\nunsigned long lastStateChangeTime = 0;\nconst unsigned long STATE_COOLDOWN = 2000; // Minimum 2 seconds per color state\n\nunsigned long buttonPressStartTime = 0;\nbool buttonWasPressed = false;\nconst unsigned long HOLD_THRESHOLD = 150; // At least 0.15 seconds (150 ms)\n\nvoid setup() {\n  // Initialize pins\n  pinMode(PIN_BTN, INPUT_PULLUP);\n  pinMode(PIN_RED, OUTPUT);\n  pinMode(PIN_GRN, OUTPUT);\n  pinMode(PIN_BLU, OUTPUT);\n\n  // Start in an off state\n  setColor(0, 0, 0);\n  lastStateChangeTime = millis();\n}\n\nvoid loop() {\n  unsigned long currentMillis = millis();\n  \n  // Read button state (LOW when pressed due to INPUT_PULLUP)\n  bool currentButtonReading = (digitalRead(PIN_BTN) == LOW);\n\n  // Handle button press with duration requirement (>= 0.15s) and state cooldown (>= 2.0s)\n  if (currentButtonReading) {\n    if (!buttonWasPressed) {\n      // Button just got pressed down\n      buttonWasPressed = true;\n      buttonPressStartTime = currentMillis;\n    } else {\n      // Check if button has been held long enough and cooldown has passed\n      if ((currentMillis - buttonPressStartTime >= HOLD_THRESHOLD) && \n          (currentMillis - lastStateChangeTime >= STATE_COOLDOWN)) {\n        \n        // Advance to next color state\n        colorState = (colorState + 1) % TOTAL_STATES;\n        applyColorState(colorState);\n        \n        // Reset timers and wait for button release to prevent multiple triggers\n        lastStateChangeTime = currentMillis;\n        buttonPressStartTime = currentMillis; // Prevent repeat until released and held again\n      }\n    }\n  } else {\n    // Button is released\n    buttonWasPressed = false;\n  }\n}\n\n// Helper function to set individual RGB channels (PWM values: 0 - 255)\nvoid setColor(byte redVal, byte grnVal, byte bluVal) {\n  analogWrite(PIN_RED, redVal);\n  analogWrite(PIN_GRN, grnVal);\n  analogWrite(PIN_BLU, bluVal);\n}\n\n// Apply colors according to the state machine sequence\nvoid applyColorState(int state) {\n  switch (state) {\n    case 0: // Off\n      setColor(0, 0, 0);\n      break;\n    case 1: // Red\n      setColor(255, 0, 0);\n      break;\n    case 2: // Green\n      setColor(0, 255, 0);\n      break;\n    case 3: // Blue\n      setColor(0, 0, 255);\n      break;\n    case 4: // Yellow (Red + Green)\n      setColor(255, 255, 0);\n      break;\n    case 5: // Cyan (Green + Blue)\n      setColor(0, 255, 255);\n      break;\n    case 6: // Magenta (Red + Blue)\n      setColor(255, 0, 255);\n      break;\n    case 7: // White (Red + Green + Blue)\n      setColor(255, 255, 255);\n      break;\n  }\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 973,
+ "output_tokens": 1279,
+ "thought_tokens": 0,
+ "llm_latency_s": 3.896,
+ "wall_s": 4.76,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true
+}

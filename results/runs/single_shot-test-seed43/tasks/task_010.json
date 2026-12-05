@@ -1,0 +1,18 @@
+{
+ "task_id": 10,
+ "status": "done",
+ "config": "single_shot",
+ "final_code": "const int ledPins[10] = {2, 3, 4, 5, 6, 7, 8, 9, 10, 11}; // A1 through A10\nconst int potPin = A3;\nconst int btnPin = 12;\n\nbool reverseOrder = false;\nbool lastBtnState = HIGH;\nunsigned long lastDebounceTime = 0;\nconst unsigned long debounceDelay = 50; // 50ms debounce time\n\nvoid setup() {\n  // Initialize LED pins as outputs and set LOW (off)\n  for (int i = 0; i < 10; i++) {\n    pinMode(ledPins[i], OUTPUT);\n    digitalWrite(ledPins[i], LOW);\n  }\n\n  // Initialize potentiometer and button pins\n  pinMode(potPin, INPUT);\n  pinMode(btnPin, INPUT_PULLUP);\n}\n\nvoid loop() {\n  // Read the pushbutton state with debouncing\n  int reading = digitalRead(btnPin);\n\n  if (reading != lastBtnState) {\n    lastDebounceTime = millis();\n  }\n\n  if ((millis() - lastDebounceTime) > debounceDelay) {\n    // If the button state has changed and is LOW (pressed)\n    static bool buttonWasPressed = false;\n    if (reading == LOW && !buttonWasPressed) {\n      reverseOrder = !reverseOrder; // Toggle direction\n      buttonWasPressed = true;\n    } else if (reading == HIGH) {\n      buttonWasPressed = false;\n    }\n  }\n\n  lastBtnState = reading;\n\n  // Read potentiometer value (0 to 1023)\n  int potValue = analogRead(potPin);\n\n  // Map potentiometer value to number of LEDs to light up (0 to 10)\n  int numLedsLit = map(potValue, 0, 1023, 0, 10);\n\n  // Update LED bar graph based on the number of LEDs and direction\n  for (int i = 0; i < 10; i++) {\n    if (!reverseOrder) {\n      // Normal order: light up from index 0 (pin 2, corresponding to A1) upwards\n      if (i < numLedsLit) {\n        digitalWrite(ledPins[i], HIGH);\n      } else {\n        digitalWrite(ledPins[i], LOW);\n      }\n    } else {\n      // Reverse order: light up from index 9 (pin 11, corresponding to A10) downwards\n      if (i >= (10 - numLedsLit)) {\n        digitalWrite(ledPins[i], HIGH);\n      } else {\n        digitalWrite(ledPins[i], LOW);\n      }\n    }\n  }\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 1644,
+ "output_tokens": 863,
+ "thought_tokens": 0,
+ "llm_latency_s": 7.282,
+ "wall_s": 9.95,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true
+}

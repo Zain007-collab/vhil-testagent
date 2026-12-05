@@ -1,0 +1,18 @@
+{
+ "task_id": 11,
+ "status": "done",
+ "config": "single_shot",
+ "final_code": "// Pin definitions based on the connection mapping\nconst int latchPin = A1; // STCP\nconst int clockPin = A2; // SHCP\nconst int dataPin = A0;  // DS\n\n// Bit patterns for the 7-segment display (Q0=A, Q1=B, Q2=C, Q3=D, Q4=E, Q5=F, Q6=G)\n// Assuming HIGH turns on the segment (Standard for 74HC595 driving a common cathode, \n// or if common anode via transistor/direct, invert accordingly. Here we assume standard positive logic).\nconst byte CHAR_OFF = 0b00000000;\nconst byte CHAR_0   = 0b00111111; // A, B, C, D, E, F on (bits 0-5)\nconst byte CHAR_A   = 0b01110111; // A, B, C, E, F, G on (bits 0,1,2,4,5,6)\nconst byte CHAR_P   = 0b01110011; // A, B, E, f, G on (bits 0,1,4,5,6)\n\nvoid shiftWrite(byte data) {\n  digitalWrite(latchPin, LOW);\n  shiftOut(dataPin, clockPin, MSBFIRST, data);\n  digitalWrite(latchPin, HIGH);\n}\n\nvoid setup() {\n  // Initialize the pins as outputs\n  pinMode(latchPin, OUTPUT);\n  pinMode(clockPin, OUTPUT);\n  pinMode(dataPin, OUTPUT);\n\n  // Initialization: Upon powering on or resetting, the 7-segment display should be off.\n  shiftWrite(CHAR_OFF);\n}\n\nvoid loop() {\n  // First 2 Seconds: Display the character '0'.\n  shiftWrite(CHAR_0);\n  delay(2000);\n\n  // Next 2 Seconds: Display the character 'A'.\n  shiftWrite(CHAR_A);\n  delay(2000);\n\n  // Final 2 Seconds: Display the character 'P'.\n  shiftWrite(CHAR_P);\n  delay(2000);\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 1062,
+ "output_tokens": 883,
+ "thought_tokens": 0,
+ "llm_latency_s": 4.73,
+ "wall_s": 5.49,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true
+}

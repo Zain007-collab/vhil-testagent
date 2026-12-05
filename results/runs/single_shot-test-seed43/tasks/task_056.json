@@ -1,0 +1,18 @@
+{
+ "task_id": 56,
+ "status": "done",
+ "config": "single_shot",
+ "final_code": "// Pin definitions based on the provided connections\nconst int rgb1_R = 2;\nconst int rgb1_G = 3;\nconst int rgb1_B = 4;\n\nconst int rgb2_R = 5;\nconst int rgb2_G = 6;\nconst int rgb2_B = 7;\n\nconst int dsPin = A0;   // Serial Data Input\nconst int stcpPin = A1; // Latch Pin\nconst int shcpPin = A2; // Clock Pin\n\n// Color sequence: Red, Green, Blue, Yellow, Cyan, Magenta, White\n// Assuming Common Cathode RGB LED (HIGH = ON, LOW = OFF)\nconst byte colors[7][3] = {\n  {HIGH, LOW,  LOW},  // Red\n  {LOW,  HIGH, LOW},  // Green\n  {LOW,  LOW,  HIGH}, // Blue\n  {HIGH, HIGH, LOW},  // Yellow\n  {LOW,  HIGH, HIGH}, // Cyan\n  {HIGH, LOW,  HIGH}, // Magenta\n  {HIGH, HIGH, HIGH}   // White\n};\n\n// 7-segment digit encoding for common anode/cathode mapped via shift register outputs Q0-Q6 (A-G)\n// Adjust bit patterns based on whether outputs are active high or active low. \n// Assuming active HIGH to light up segments:\nconst byte digitSegments[10] = {\n  0b00111111, // 0: A, B, C, D, E, F\n  0b00000110, // 1: B, C\n  0b01011011, // 2: A, B, D, E, G\n  0b01001111, // 3: A, B, C, D, G\n  0b01100110, // 4: B, C, F, G\n  0b01101101, // 5: A, C, D, F, G\n  0b01111101, // 6: A, C, D, E, F, G\n  0b00000111, // 7: A, B, C\n  0b01111111, // 8: All segments\n  0b01101111  // 9: A, B, C, D, F, G\n};\n\nint currentColorIndex = 0;\nint currentNumber = 0;\nunsigned long previousMillis = 0;\nconst long interval = 2000; // 2 seconds interval\n\nvoid setup() {\n  // Initialize RGB LED pins as outputs\n  pinMode(rgb1_R, OUTPUT);\n  pinMode(rgb1_G, OUTPUT);\n  pinMode(rgb1_B, OUTPUT);\n  \n  pinMode(rgb2_R, OUTPUT);\n  pinMode(rgb2_G, OUTPUT);\n  pinMode(rgb2_B, OUTPUT);\n\n  // Initialize Shift Register control pins as outputs\n  pinMode(dsPin, OUTPUT);\n  pinMode(stcpPin, OUTPUT);\n  pinMode(shcpPin, OUTPUT);\n\n  // Initial State: RGB LEDs display Red, 7-segment displays show \"00\"\n  setColor(currentColorIndex);\n  displayNumber(currentNumber);\n}\n\nvoid loop() {\n  unsigned long currentMillis = millis();\n\n  // Check if 2 seconds have passed\n  if (currentMillis - previousMillis >= interval) {\n    previousMillis = currentMillis;\n\n    // Update color sequence\n    currentColorIndex = (currentColorIndex + 1) % 7;\n    setColor(currentColorIndex);\n\n    // Update number sequence\n    currentNumber++;\n    if (currentNumber > 99) {\n      currentNumber = 0;\n    }\n    displayNumber(currentNumber);\n  }\n}\n\nvoid setColor(int index) {\n  // Set RGB1\n  digitalWrite(rgb1_R, colors[index][0]);\n  digitalWrite(rgb1_G, colors[index][1]);\n  digitalWrite(rgb1_B, colors[index][2]);\n\n  // Set RGB2\n  digitalWrite(rgb2_R, colors[index][0]);\n  digitalWrite(rgb2_G, colors[index][1]);\n  digitalWrite(rgb2_B, colors[index][2]);\n}\n\nvoid displayNumber(int num) {\n  int tens = num / 10;\n  int units = num % 10;\n\n  byte segTens = digitSegments[tens];\n  byte segUnits = digitSegments[units];\n\n  // Shift out data for both shift registers\n  // sr2 is connected via sr1's Q7S, so data for sr2 is shifted first, then sr1\n  digitalWrite(stcpPin, LOW);\n  \n  shiftOut(dsPin, shcpPin, MSBFIRST, segTens); // sr1 controls tens (or units depending on cascade order)\n  shiftOut(dsPin, shcpPin, MSBFIRST, segUnits); // sr2 controls units\n  \n  digitalWrite(stcpPin, HIGH);\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 1777,
+ "output_tokens": 1192,
+ "thought_tokens": 0,
+ "llm_latency_s": 6.258,
+ "wall_s": 7.72,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true
+}

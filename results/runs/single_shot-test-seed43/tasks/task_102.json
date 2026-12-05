@@ -1,0 +1,18 @@
+{
+ "task_id": 102,
+ "status": "done",
+ "config": "single_shot",
+ "final_code": "#include <Servo.h>\n\n// Define pins for LEDs\nconst int led1Pin = 2;\nconst int led2Pin = 3;\nconst int led3Pin = 4;\n\n// Define pins for 74HC595 shift registers\nconst int dataPin = A0;   // DS\nconst int latchPin = A1;  // STCP\nconst int clockPin = A2;  // SHCP\n\n// Define pins for Servos\nconst int servo1Pin = 5;\nconst int servo2Pin = 6;\nconst int servo3Pin = 7;\n\nServo servo1;\nServo servo2;\nServo servo3;\n\n// Segment encoding for numbers 0-9 (Common Anode: 0 is ON, 1 is OFF)\n// Order of bits connected to Q0-Q6: A, B, C, D, E, F, G\nconst byte digitTable[10] = {\n  0b0000001, // 0: A, B, C, D, E, F ON (G OFF)\n  0b1001111, // 1: B, C ON\n  0b0010010, // 2: A, B, D, E, G ON\n  0b0000110, // 3: A, B, C, D, G ON\n  0b1001100, // 4: B, C, F, G ON\n  0b0100100, // 5: A, C, D, F, G ON\n  0b0100000, // 6: A, C, D, E, F, G ON\n  0b0001111, // 7: A, B, C ON\n  0b0000000, // 8: All ON\n  0b0000100  // 9: A, B, C, D, F, G ON\n};\n\nint currentNumber = 0;\nunsigned long previousMillis = 0;\nconst long interval = 2000; // 2 seconds\n\nvoid setup() {\n  // Initialize LED pins\n  pinMode(led1Pin, OUTPUT);\n  pinMode(led2Pin, OUTPUT);\n  pinMode(led3Pin, OUTPUT);\n\n  // Initialize shift register pins\n  pinMode(dataPin, OUTPUT);\n  pinMode(clockPin, OUTPUT);\n  pinMode(latchPin, OUTPUT);\n\n  // Initialize Servos\n  servo1.attach(servo1Pin);\n  servo2.attach(servo2Pin);\n  servo3.attach(servo3Pin);\n\n  // Initial state setup\n  updateSystem(currentNumber);\n}\n\nvoid loop() {\n  unsigned long currentMillis = millis();\n\n  // Check if 2 seconds have passed\n  if (currentMillis - previousMillis >= interval) {\n    previousMillis = currentMillis;\n\n    // Increment number and reset if > 99\n    currentNumber++;\n    if (currentNumber > 99) {\n      currentNumber = 0;\n    }\n\n    // Update LEDs, Servos, and 7-Segment displays\n    updateSystem(currentNumber);\n  }\n}\n\nvoid updateSystem(int num) {\n  int tens = num / 10;\n  int units = num % 10;\n\n  // 1. Update 7-Segment Displays using Shift Registers (sr1 for tens, sr2 for units)\n  digitalWrite(latchPin, LOW);\n  // Shift out data for units (sr2) first because of daisy-chaining\n  shiftOut(dataPin, clockPin, MSBFIRST, digitTable[units]);\n  // Shift out data for tens (sr1)\n  shiftOut(dataPin, clockPin, MSBFIRST, digitTable[tens]);\n  digitalWrite(latchPin, HIGH);\n\n  // 2. Update LED Behavior based on units digit\n  digitalWrite(led1Pin, LOW);\n  digitalWrite(led2Pin, LOW);\n  digitalWrite(led3Pin, LOW);\n\n  if (units >= 0 && units <= 2) {\n    digitalWrite(led1Pin, HIGH);\n  } else if (units >= 3 && units <= 5) {\n    digitalWrite(led2Pin, HIGH);\n  } else if (units >= 6 && units <= 9) {\n    digitalWrite(led3Pin, HIGH);\n  }\n\n  // 3. Update Servo Behavior based on tens digit\n  if (tens >= 0 && tens <= 2) {\n    servo1.write(30);\n    servo2.write(60);\n    servo3.write(90);\n  } else if (tens >= 3 && tens <= 5) {\n    servo1.write(60);\n    servo2.write(90);\n    servo3.write(120);\n  } else if (tens >= 6 && tens <= 9) {\n    servo1.write(90);\n    servo2.write(120);\n    servo3.write(150);\n  }\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 1952,
+ "output_tokens": 1189,
+ "thought_tokens": 0,
+ "llm_latency_s": 5.279,
+ "wall_s": 6.07,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true
+}

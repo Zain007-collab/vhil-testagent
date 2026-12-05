@@ -1,0 +1,18 @@
+{
+ "task_id": 28,
+ "status": "done",
+ "config": "single_shot",
+ "final_code": "#include <Servo.h>\n\n// Define Servo objects\nServo servo1;\nServo servo2;\nServo servo3;\n\n// Define pins according to the connection specifications\nconst int servo1Pin = 2;\nconst int servo2Pin = 3;\nconst int servo3Pin = 4;\n\n// LED bar graph pins (A1 to A10 connected to digital pins 5 to 13 and 44)\nconst int ledPins[10] = {5, 6, 7, 8, 9, 10, 11, 12, 13, 44};\n\nvoid setup() {\n  // Attach servos to their respective PWM pins\n  servo1.attach(servo1Pin);\n  servo2.attach(servo2Pin);\n  servo3.attach(servo3Pin);\n\n  // Initialize all servos to 0\u00b0\n  servo1.write(0);\n  servo2.write(0);\n  servo3.write(0);\n\n  // Initialize all LED bar graph pins as OUTPUT and set them LOW (off)\n  for (int i = 0; i < 10; i++) {\n    pinMode(ledPins[i], OUTPUT);\n    digitalWrite(ledPins[i], LOW);\n  }\n\n  // Initial pause\n  delay(2000);\n}\n\nvoid loop() {\n  // --- Phase 1 ---\n  // Servo1 rotates to 180\u00b0\n  servo1.write(180);\n  // First 3 segments light up (pins 5, 6, 7 corresponding to A1, A2, A3)\n  for (int i = 0; i < 3; i++) {\n    digitalWrite(ledPins[i], HIGH);\n  }\n  delay(2000);\n\n  // --- Phase 2 ---\n  // Servo2 rotates to 180\u00b0\n  servo2.write(180);\n  // Next 3 segments light up (pins 8, 9, 10 corresponding to A4, A5, A6; total 6 segments)\n  for (int i = 3; i < 6; i++) {\n    digitalWrite(ledPins[i], HIGH);\n  }\n  delay(2000);\n\n  // --- Phase 3 ---\n  // Servo3 rotates to 180\u00b0\n  servo3.write(180);\n  // Final 4 segments light up (pins 11, 12, 13, 44 corresponding to A7, A8, A9, A10; total 10 segments)\n  for (int i = 6; i < 10; i++) {\n    digitalWrite(ledPins[i], HIGH);\n  }\n  delay(2000);\n\n  // --- Reset ---\n  // All servos return to 0\u00b0 simultaneously\n  servo1.write(0);\n  servo2.write(0);\n  servo3.write(0);\n\n  // All LED segments turn off\n  for (int i = 0; i < 10; i++) {\n    digitalWrite(ledPins[i], LOW);\n  }\n\n  // Pause for 2 seconds before restarting the sequence\n  delay(2000);\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 1426,
+ "output_tokens": 756,
+ "thought_tokens": 0,
+ "llm_latency_s": 7.482,
+ "wall_s": 10.69,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true
+}

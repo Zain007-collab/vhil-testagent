@@ -1,0 +1,18 @@
+{
+ "task_id": 46,
+ "status": "done",
+ "config": "single_shot",
+ "final_code": "#include <Servo.h>\n\n// Define pins for RGB LED\nconst int PIN_RED = 2;\nconst int PIN_GREEN = 3;\nconst int PIN_BLUE = 4;\n\n// Define pins for Servo Motors\nconst int PIN_SERVO1 = 5;\nconst int PIN_SERVO2 = 6;\nconst int PIN_SERVO3 = 7;\n\n// Create servo objects\nServo servo1;\nServo servo2;\nServo servo3;\n\n// Helper function to set RGB LED color (assuming common cathode: HIGH = ON, LOW = OFF)\nvoid setColor(bool red, bool green, bool blue) {\n  digitalWrite(PIN_RED, red ? HIGH : LOW);\n  digitalWrite(PIN_GREEN, green ? HIGH : LOW);\n  digitalWrite(PIN_BLUE, blue ? HIGH : LOW);\n}\n\n// Helper function to constrain servo angles to standard 0-180 limits\nint constrainAngle(int angle) {\n  if (angle > 180) return 180;\n  if (angle < 0) return 0;\n  return angle;\n}\n\nvoid setup() {\n  // Initialize RGB LED pins as outputs\n  pinMode(PIN_RED, OUTPUT);\n  pinMode(PIN_GREEN, OUTPUT);\n  pinMode(PIN_BLUE, OUTPUT);\n\n  // Attach servo motors to their respective pins\n  servo1.attach(PIN_SERVO1);\n  servo2.attach(PIN_SERVO2);\n  servo3.attach(PIN_SERVO3);\n}\n\nvoid loop() {\n  // 1. Red: servo1 = 0\u00b0, servo2 = 90\u00b0, servo3 = 180\u00b0\n  setColor(true, false, false);\n  servo1.write(constrainAngle(0));\n  servo2.write(constrainAngle(90));\n  servo3.write(constrainAngle(180));\n  delay(2000);\n\n  // 2. Green: servo1 = 90\u00b0, servo2 = 180\u00b0, servo3 = 0\u00b0\n  setColor(false, true, false);\n  servo1.write(constrainAngle(90));\n  servo2.write(constrainAngle(180));\n  servo3.write(constrainAngle(0));\n  delay(2000);\n\n  // 3. Blue: servo1 = 180\u00b0, servo2 = 0\u00b0, servo3 = 90\u00b0\n  setColor(false, false, true);\n  servo1.write(constrainAngle(180));\n  servo2.write(constrainAngle(0));\n  servo3.write(constrainAngle(90));\n  delay(2000);\n\n  // 4. Yellow (Red + Green): servo1 = 45\u00b0, servo2 = 135\u00b0, servo3 = 225\u00b0 (180\u00b0)\n  setColor(true, true, false);\n  servo1.write(constrainAngle(45));\n  servo2.write(constrainAngle(135));\n  servo3.write(constrainAngle(225));\n  delay(2000);\n\n  // 5. Cyan (Green + Blue): servo1 = 135\u00b0, servo2 = 225\u00b0 (180\u00b0), servo3 = 45\u00b0\n  setColor(false, true, true);\n  servo1.write(constrainAngle(135));\n  servo2.write(constrainAngle(225));\n  servo3.write(constrainAngle(45));\n  delay(2000);\n\n  // 6. Magenta (Red + Blue): servo1 = 225\u00b0 (180\u00b0), servo2 = 45\u00b0, servo3 = 135\u00b0\n  setColor(true, false, true);\n  servo1.write(constrainAngle(225));\n  servo2.write(constrainAngle(45));\n  servo3.write(constrainAngle(135));\n  delay(2000);\n\n  // 7. White (Red + Green + Blue): servo1 = 0\u00b0, servo2 = 90\u00b0, servo3 = 180\u00b0\n  setColor(true, true, true);\n  servo1.write(constrainAngle(0));\n  servo2.write(constrainAngle(90));\n  servo3.write(constrainAngle(180));\n  delay(2000);\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 1249,
+ "output_tokens": 1380,
+ "thought_tokens": 0,
+ "llm_latency_s": 8.0,
+ "wall_s": 8.85,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true
+}

@@ -1,0 +1,18 @@
+{
+ "task_id": 71,
+ "status": "done",
+ "config": "single_shot",
+ "final_code": "#include <Servo.h>\n\n// Define pin mappings based on the connections\nconst int PIN_BTN1 = 2;\nconst int PIN_BTN2 = 3;\nconst int PIN_SERVO1 = 4;\nconst int PIN_SERVO2 = 5;\nconst int PIN_POT1 = A3;\nconst int PIN_POT2 = A4;\n\n// Create Servo objects\nServo servo1;\nServo servo2;\n\n// Debounce parameters\nunsigned long lastDebounceTime1 = 0;\nunsigned long lastDebounceTime2 = 0;\nconst unsigned long debounceDelay = 150; // 0.15 seconds debounce duration\n\n// Button state tracking (using INPUT_PULLUP, so pressed is LOW)\nint lastButtonState1 = HIGH;\nint lastButtonState2 = HIGH;\n\nvoid setup() {\n  // Initialize serial communication for debugging if needed\n  Serial.begin(9600);\n\n  // Configure button pins with internal pull-up resistors\n  pinMode(PIN_BTN1, INPUT_PULLUP);\n  pinMode(PIN_BTN2, INPUT_PULLUP);\n\n  // Attach servos to their respective PWM pins\n  servo1.attach(PIN_SERVO1);\n  servo2.attach(PIN_SERVO2);\n\n  // Initialization: Set both servo motors to their initial position (0 degrees)\n  servo1.write(0);\n  servo2.write(0);\n}\n\nvoid loop() {\n  // Read current states of the buttons\n  int reading1 = digitalRead(PIN_BTN1);\n  int reading2 = digitalRead(PIN_BTN2);\n\n  unsigned long currentMillis = millis();\n\n  // --- Button 1 Handling ---\n  // Check if button 1 state changed (due to press or noise)\n  if (reading1 != lastButtonState1) {\n    lastDebounceTime1 = currentMillis;\n  }\n\n  // If the reading has been stable for longer than the debounce delay\n  if ((currentMillis - lastDebounceTime1) > debounceDelay) {\n    // If the button is currently pressed (LOW state with INPUT_PULLUP)\n    // and it was a new press action, we trigger the servo movement\n    if (reading1 == LOW && lastButtonState1 == HIGH) {\n      int potValue1 = analogRead(PIN_POT1);\n      int angle1 = map(potValue1, 0, 1023, 0, 180);\n      servo1.write(angle1);\n      \n      Serial.print(\"Button 1 pressed. Pot1: \");\n      Serial.print(potValue1);\n      Serial.print(\" -> Servo1 Angle: \");\n      Serial.println(angle1);\n    }\n  }\n  lastButtonState1 = reading1;\n\n  // --- Button 2 Handling ---\n  // Check if button 2 state changed (due to press or noise)\n  if (reading2 != lastButtonState2) {\n    lastDebounceTime2 = currentMillis;\n  }\n\n  // If the reading has been stable for longer than the debounce delay\n  if ((currentMillis - lastDebounceTime2) > debounceDelay) {\n    // If the button is currently pressed (LOW state with INPUT_PULLUP)\n    if (reading2 == LOW && lastButtonState2 == HIGH) {\n      int potValue2 = analogRead(PIN_POT2);\n      int angle2 = map(potValue2, 0, 1023, 0, 180);\n      servo2.write(angle2);\n      \n      Serial.print(\"Button 2 pressed. Pot2: \");\n      Serial.print(potValue2);\n      Serial.print(\" -> Servo2 Angle: \");\n      Serial.println(angle2);\n    }\n  }\n  lastButtonState2 = reading2;\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 1286,
+ "output_tokens": 1111,
+ "thought_tokens": 0,
+ "llm_latency_s": 3.441,
+ "wall_s": 4.23,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true
+}

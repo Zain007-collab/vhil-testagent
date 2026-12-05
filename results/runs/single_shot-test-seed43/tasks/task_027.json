@@ -1,0 +1,18 @@
+{
+ "task_id": 27,
+ "status": "done",
+ "config": "single_shot",
+ "final_code": "#include <Servo.h>\n\n// Create servo objects\nServo servo1;\nServo servo2;\nServo servo3;\n\n// Define servo pins\nconst int servo1Pin = 2;\nconst int servo2Pin = 3;\nconst int servo3Pin = 4;\n\n// Define LED bar graph pins (A1 to A10 connected to Mega pins 5-13, 44)\nconst int ledPins[10] = {5, 6, 7, 8, 9, 10, 11, 12, 13, 44};\n\n// Servo state variables\nint currentAngle = 0;\nint angleStep = 18;\nbool movingUp = true;\n\n// Timing variable\nunsigned long previousMillis = 0;\nconst long interval = 2000; // 2 seconds\n\nvoid setup() {\n  // Attach servos to their respective pins\n  servo1.attach(servo1Pin);\n  servo2.attach(servo2Pin);\n  servo3.attach(servo3Pin);\n\n  // Initialize servos to 0\u00b0\n  servo1.write(0);\n  servo2.write(0);\n  servo3.write(0);\n\n  // Initialize LED pins as outputs and set them LOW (off)\n  for (int i = 0; i < 10; i++) {\n    pinMode(ledPins[i], OUTPUT);\n    digitalWrite(ledPins[i], LOW);\n  }\n}\n\nvoid loop() {\n  unsigned long currentMillis = millis();\n\n  // Check if 2 seconds have passed\n  if (currentMillis - previousMillis >= interval) {\n    previousMillis = currentMillis;\n\n    // Update servo angles based on direction\n    if (movingUp) {\n      currentAngle += angleStep;\n      if (currentAngle >= 180) {\n        currentAngle = 180;\n        movingUp = false; // Reverse direction\n      }\n    } else {\n      currentAngle -= angleStep;\n      if (currentAngle <= 0) {\n        currentAngle = 0;\n        movingUp = true; // Reverse direction\n      }\n    }\n\n    // Apply angles simultaneously to all servos\n    servo1.write(currentAngle);\n    servo2.write(currentAngle);\n    servo3.write(currentAngle);\n\n    // Calculate total angle of the three servos (0 to 540)\n    int totalAngle = currentAngle * 3;\n\n    // Determine how many LEDs should be lit (each LED represents 54 units)\n    int ledsToLight = totalAngle / 54;\n    \n    // Ensure it doesn't exceed 10\n    if (ledsToLight > 10) {\n      ledsToLight = 10;\n    }\n\n    // Update LED bar graph display\n    for (int i = 0; i < 10; i++) {\n      if (i < ledsToLight) {\n        digitalWrite(ledPins[i], HIGH);\n      } else {\n        digitalWrite(ledPins[i], LOW);\n      }\n    }\n  }\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 1228,
+ "output_tokens": 1044,
+ "thought_tokens": 0,
+ "llm_latency_s": 2.751,
+ "wall_s": 3.55,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true
+}

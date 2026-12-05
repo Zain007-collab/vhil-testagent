@@ -48,6 +48,7 @@ def test_button_rejects_blink_intention_before_build(tmp_path, monkeypatch):
     ("stderr", "exception"),
     [
         ("/tmp/sketch/sketch.ino:4:2: error: expected ';'", SourceCompilationError),
+        ("/tmp/sketch/sketch.ino:1:10: fatal error: Servo.h: No such file or directory", RuntimeError),
         ("Compiler not found: arduino-cli", RuntimeError),
         ("Error: platform arduino:avr not installed", RuntimeError),
     ],

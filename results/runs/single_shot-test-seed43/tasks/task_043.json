@@ -1,0 +1,18 @@
+{
+ "task_id": 43,
+ "status": "done",
+ "config": "single_shot",
+ "final_code": "// Pin definitions for 74HC595 Shift Register\nconst int latchPin = A1; // STCP\nconst int clockPin = A2; // SHCP\nconst int dataPin = A0;  // DS\n\n// Pin definitions for LED Bar Graph Anodes (PWM pins 2 to 11)\nconst int barGraphPins[] = {2, 3, 4, 5, 6, 7, 8, 9, 10, 11};\n\n// Potentiometer pins\nconst int potBrightnessPin = A3;\nconst int potSpeed1Pin = A4;\nconst int potSpeed2Pin = A5;\n\n// Segment encoding for numbers 0-9 for a Common Anode 7-segment display via 74HC595\n// Assuming active LOW or HIGH depending on wiring. \n// Based on connections, Q0-Q6 drive segments A-G.\nbyte digitPatterns[10] = {\n  B00111111, // 0: A, B, C, D, E, F\n  B00000110, // 1: B, C\n  B01011011, // 2: A, B, D, E, G\n  B01001111, // 3: A, B, C, D, G\n  B01100110, // 4: B, C, F, G\n  B01101101, // 5: A, C, D, F, G\n  B01111101, // 6: A, C, D, E, F, G\n  B00000111, // 7: A, B, C\n  B01111111, // 8: A, B, C, D, E, F, G\n  B01101111  // 9: A, B, C, D, F, G\n};\n\nint currentDigit = 0;\nunsigned long previousMillis = 0;\n\nvoid setup() {\n  // Initialize shift register pins\n  pinMode(latchPin, OUTPUT);\n  pinMode(clockPin, OUTPUT);\n  pinMode(dataPin, OUTPUT);\n\n  // Initialize LED bar graph pins as outputs\n  for (int i = 0; i < 10; i++) {\n    pinMode(barGraphPins[i], OUTPUT);\n  }\n\n  // Initialize potentiometer pins as inputs\n  pinMode(potBrightnessPin, INPUT);\n  pinMode(potSpeed1Pin, INPUT);\n  pinMode(potSpeed2Pin, INPUT);\n}\n\nvoid loop() {\n  // 1. Read Potentiometers\n  int pot1Val = analogRead(potBrightnessPin); // 0 to 1023\n  int pot2Val = analogRead(potSpeed1Pin);     // 0 to 1023\n  int pot3Val = analogRead(potSpeed2Pin);     // 0 to 1023\n\n  // Map brightness from 0-1023 to 0-255\n  int brightness = map(pot1Val, 0, 1023, 0, 255);\n\n  // Calculate dynamic speed interval: range from 1000ms (1s) to 2000ms (2s)\n  // pot2Val + pot3Val ranges from 0 to 2046\n  long totalPotSpeed = (long)pot2Val + pot3Val;\n  long interval = map(totalPotSpeed, 0, 2046, 1000, 2000);\n\n  // 2. Handle Digit Timing & Incrementing\n  unsigned long currentMillis = millis();\n  if (currentMillis - previousMillis >= interval) {\n    previousMillis = currentMillis;\n    currentDigit = (currentDigit + 1) % 10; // Increment 0-9, loop back\n  }\n\n  // 3. Update 7-Segment Display via 74HC595\n  digitalWrite(latchPin, LOW);\n  shiftOut(dataPin, clockPin, MSBFIRST, digitPatterns[currentDigit]);\n  digitalWrite(latchPin, HIGH);\n\n  // 4. Update LED Bar Graph\n  // Light up 'currentDigit' number of segments with 'brightness'\n  for (int i = 0; i < 10; i++) {\n    if (i < currentDigit) {\n      analogWrite(barGraphPins[i], brightness);\n    } else {\n      analogWrite(barGraphPins[i], 0); // Turn off remaining segments\n    }\n  }\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 1952,
+ "output_tokens": 1503,
+ "thought_tokens": 0,
+ "llm_latency_s": 24.121,
+ "wall_s": 24.98,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true
+}

@@ -1,0 +1,18 @@
+{
+ "task_id": 32,
+ "status": "done",
+ "config": "single_shot",
+ "final_code": "#include <Servo.h>\n\n// Define servo objects\nServo servo1;\nServo servo2;\n\n// Define pins based on the connection schema\nconst int potPin = A3;\nconst int servo1Pin = 2;\nconst int servo2Pin = 3;\n\n// Array for LED bar graph anode pins (A1 to A10 connected to digital pins 4 to 13)\nconst int ledPins[10] = {4, 5, 6, 7, 8, 9, 10, 11, 12, 13};\n\nvoid setup() {\n  // Attach servos to their respective PWM pins\n  servo1.attach(servo1Pin);\n  servo2.attach(servo2Pin);\n\n  // Initialize LED pins as outputs\n  for (int i = 0; i < 10; i++) {\n    pinMode(ledPins[i], OUTPUT);\n    digitalWrite(ledPins[i], LOW); // Ensure all LEDs are off initially\n  }\n\n  // Set initial positions: servo1 at 0\u00b0, servo2 at 180\u00b0\n  servo1.write(0);\n  servo2.write(180);\n}\n\nvoid loop() {\n  // Read the slide potentiometer value (0 to 1023)\n  int potValue = analogRead(potPin);\n\n  // Map potentiometer value to servo angles\n  // servo1: 0\u00b0 to 180\u00b0\n  int angle1 = map(potValue, 0, 1023, 0, 180);\n  // servo2: 180\u00b0 to 0\u00b0 (opposite direction)\n  int angle2 = map(potValue, 0, 1023, 180, 0);\n\n  // Move servos to the calculated angles\n  servo1.write(angle1);\n  servo2.write(angle2);\n\n  // Map potentiometer value to the number of active LEDs (0 to 10)\n  int numActiveLEDs = map(potValue, 0, 1023, 0, 10);\n\n  // Update the LED bar graph sequentially\n  for (int i = 0; i < 10; i++) {\n    if (i < numActiveLEDs) {\n      digitalWrite(ledPins[i], HIGH); // Turn LED on\n    } else {\n      digitalWrite(ledPins[i], LOW);  // Turn LED off\n    }\n  }\n\n  // Small delay for stability and smooth operation\n  delay(15);\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 1454,
+ "output_tokens": 590,
+ "thought_tokens": 0,
+ "llm_latency_s": 22.985,
+ "wall_s": 24.6,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true
+}

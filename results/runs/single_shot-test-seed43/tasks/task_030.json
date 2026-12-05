@@ -1,0 +1,18 @@
+{
+ "task_id": 30,
+ "status": "done",
+ "config": "single_shot",
+ "final_code": "// Define pin mappings based on connections\nconst int pot1Pin = A3; // Lower bound potentiometer\nconst int pot2Pin = A4; // Upper bound potentiometer\nconst int pot3Pin = A5; // Fill percentage potentiometer\n\n// LED bar graph pins (A1-A10 connected to digital pins 2-11)\nconst int ledPins[10] = {2, 3, 4, 5, 6, 7, 8, 9, 10, 11};\n\nvoid setup() {\n  // Initialize all LED pins as outputs and set them LOW (off)\n  for (int i = 0; i < 10; i++) {\n    pinMode(ledPins[i], OUTPUT);\n    digitalWrite(ledPins[i], LOW);\n  }\n}\n\nvoid loop() {\n  // Read potentiometer values (0 to 1023)\n  int val1 = analogRead(pot1Pin);\n  int val2 = analogRead(pot2Pin);\n  int val3 = analogRead(pot3Pin);\n\n  // Map potentiometer readings to index range 0 to 9\n  int lowerBound = map(val1, 0, 1023, 0, 9);\n  int upperBound = map(val2, 0, 1023, 0, 9);\n\n  // Map pot3 to fill percentage (0 to 100)\n  int fillPercent = map(val3, 0, 1023, 0, 100);\n\n  // Determine the active span and direction\n  int startIdx, endIdx;\n  if (lowerBound <= upperBound) {\n    startIdx = lowerBound;\n    endIdx = upperBound;\n  } else {\n    startIdx = upperBound;\n    endIdx = lowerBound;\n  }\n\n  // Calculate total LEDs in the active range\n  int totalActive = (endIdx - startIdx) + 1;\n\n  // Calculate how many LEDs should be lit based on fill percentage\n  // Using round-up logic: at least 1 LED if fillPercent > 0 within a range\n  int ledsToLight = (totalActive * fillPercent + 99) / 100;\n  if (fillPercent == 0) {\n    ledsToLight = 0;\n  }\n\n  // Update LED states\n  for (int i = 0; i < 10; i++) {\n    bool shouldLight = false;\n\n    if (i >= startIdx && i <= endIdx) {\n      // Determine distance from the starting edge of the range\n      int distance = 0;\n      if (lowerBound <= upperBound) {\n        distance = i - startIdx; // fills from lower to upper\n      } else {\n        distance = endIdx - i;   // fills from upper to lower\n      }\n\n      if (distance < ledsToLight) {\n        shouldLight = true;\n      }\n    }\n\n    // Apply state to LED pin\n    digitalWrite(ledPins[i], shouldLight ? HIGH : LOW);\n  }\n\n  // Small delay for stability\n  delay(50);\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 1349,
+ "output_tokens": 900,
+ "thought_tokens": 0,
+ "llm_latency_s": 9.768,
+ "wall_s": 10.53,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true
+}

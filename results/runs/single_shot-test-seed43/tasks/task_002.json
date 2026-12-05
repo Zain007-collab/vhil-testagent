@@ -1,0 +1,18 @@
+{
+ "task_id": 2,
+ "status": "done",
+ "config": "single_shot",
+ "final_code": "// Define pin connections based on the wiring configuration\nconst int pinRed = 2;\nconst int pinGreen = 3;\nconst int pinBlue = 4;\nconst int pinButton = 5;\n\n// Button state and debouncing variables\nint lastButtonState = HIGH;\nint buttonState = HIGH;\nunsigned long lastDebounceTime = 0;\nunsigned long debounceDelay = 50; // 50ms debounce time\n\n// State machine variable to track color sequence\n// 0: Off, 1: Red, 2: Green, 3: Blue\nint colorState = 0;\n\nvoid setup() {\n  // Initialize RGB LED pins as outputs\n  pinMode(pinRed, OUTPUT);\n  pinMode(pinGreen, OUTPUT);\n  pinMode(pinBlue, OUTPUT);\n\n  // Initialize push button pin with internal pull-up resistor\n  pinMode(pinButton, INPUT_PULLUP);\n\n  // Ensure RGB LED is off upon powering on or resetting\n  setColor(0);\n}\n\nvoid loop() {\n  // Read the current state of the button\n  int reading = digitalRead(pinButton);\n\n  // If the button state changed (due to noise or pressing), reset the debounce timer\n  if (reading != lastButtonState) {\n    lastDebounceTime = millis();\n  }\n\n  // After the debounce delay, take the stable reading\n  if ((millis() - lastDebounceTime) > debounceDelay) {\n    // If the button state has actually changed\n    if (reading != buttonState) {\n      buttonState = reading;\n\n      // Trigger action only when the button is pressed (transition from HIGH to LOW)\n      if (buttonState == LOW) {\n        // Cycle through states 0 to 3\n        colorState = (colorState + 1) % 4;\n        setColor(colorState);\n      }\n    }\n  }\n\n  // Save the current reading as the last state for the next loop\n  lastButtonState = reading;\n}\n\n// Helper function to set LED colors based on the state\nvoid setColor(int state) {\n  switch (state) {\n    case 0: // Off\n      digitalWrite(pinRed, LOW);\n      digitalWrite(pinGreen, LOW);\n      digitalWrite(pinBlue, LOW);\n      break;\n    case 1: // Red\n      digitalWrite(pinRed, HIGH);\n      digitalWrite(pinGreen, LOW);\n      digitalWrite(pinBlue, LOW);\n      break;\n    case 2: // Green\n      digitalWrite(pinRed, LOW);\n      digitalWrite(pinGreen, HIGH);\n      digitalWrite(pinBlue, LOW);\n      break;\n    case 3: // Blue\n      digitalWrite(pinRed, LOW);\n      digitalWrite(pinGreen, LOW);\n      digitalWrite(pinBlue, HIGH);\n      break;\n  }\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 872,
+ "output_tokens": 828,
+ "thought_tokens": 0,
+ "llm_latency_s": 6.589,
+ "wall_s": 7.41,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true
+}

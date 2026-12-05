@@ -1,0 +1,18 @@
+{
+ "task_id": 55,
+ "status": "done",
+ "config": "single_shot",
+ "final_code": "// Pin definitions based on the provided connections\nconst int pot1Pin = A3;\nconst int pot2Pin = A4;\n\n// RGB 1 Pins (PWM capable)\nconst int rgb1R = 2;\nconst int rgb1G = 3;\nconst int rgb1B = 4;\n\n// RGB 2 Pins (PWM capable)\nconst int rgb2R = 5;\nconst int rgb2G = 6;\nconst int rgb2B = 7;\n\n// LED Bar Graph Pins (8 LEDs connected based on connections list)\nconst int barPins[] = {8, 9, 10, 11, 12, 13, 44, 45};\nconst int numBars = 8;\n\nvoid setup() {\n  // Initialize RGB LED pins as outputs\n  pinMode(rgb1R, OUTPUT);\n  pinMode(rgb1G, OUTPUT);\n  pinMode(rgb1B, OUTPUT);\n  \n  pinMode(rgb2R, OUTPUT);\n  pinMode(rgb2G, OUTPUT);\n  pinMode(rgb2B, OUTPUT);\n\n  // Initialize Bar Graph pins as outputs\n  for (int i = 0; i < numBars; i++) {\n    pinMode(barPins[i], OUTPUT);\n  }\n\n  // Ensure all components start in an off state\n  allOff();\n}\n\nvoid loop() {\n  // Read potentiometer values (0 to 1023)\n  int val1 = analogRead(pot1Pin);\n  int val2 = analogRead(pot2Pin);\n\n  // Update RGB 1 based on pot1\n  updateRgbColor(rgb1R, rgb1G, rgb1B, val1);\n\n  // Update RGB 2 based on pot2\n  updateRgbColor(rgb2R, rgb2G, rgb2B, val2);\n\n  // Update Bar Graph based on the average of both potentiometers\n  int avgVal = (val1 + val2) / 2;\n  updateBarGraph(avgVal);\n\n  // Real-time update with a small delay for stability, \n  // while satisfying the minimum state maintenance requirement logic contextually.\n  delay(50); \n}\n\n// Function to set RGB color based on potentiometer range rules\n// Lower third (0-340): Red\n// Middle third (341-681): Green\n// Upper third (682-1023): Blue\nvoid updateRgbColor(int rPin, int gPin, int bPin, int val) {\n  // Turn all off first\n  digitalWrite(rPin, LOW);\n  digitalWrite(gPin, LOW);\n  digitalWrite(bPin, LOW);\n\n  if (val <= 340) {\n    digitalWrite(rPin, HIGH);\n  } else if (val <= 681) {\n    digitalWrite(gPin, HIGH);\n  } else {\n    digitalWrite(bPin, HIGH);\n  }\n}\n\n// Function to light up a proportional number of LEDs on the bar graph\nvoid updateBarGraph(int avgVal) {\n  // Map average value (0-1023) to number of active bars (0 to numBars)\n  int barsToLight = map(avgVal, 0, 1023, 0, numBars);\n\n  for (int i = 0; i < numBars; i++) {\n    if (i < barsToLight) {\n      digitalWrite(barPins[i], HIGH);\n    } else {\n      digitalWrite(barPins[i], LOW);\n    }\n  }\n}\n\n// Helper function to turn off all outputs\nvoid allOff() {\n  digitalWrite(rgb1R, LOW);\n  digitalWrite(rgb1G, LOW);\n  digitalWrite(rgb1B, LOW);\n  \n  digitalWrite(rgb2R, LOW);\n  digitalWrite(rgb2G, LOW);\n  digitalWrite(rgb2B, LOW);\n\n  for (int i = 0; i < numBars; i++) {\n    digitalWrite(barPins[i], LOW);\n  }\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 1437,
+ "output_tokens": 948,
+ "thought_tokens": 0,
+ "llm_latency_s": 6.388,
+ "wall_s": 7.19,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true
+}

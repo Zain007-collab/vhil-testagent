@@ -1,0 +1,18 @@
+{
+ "task_id": 12,
+ "status": "done",
+ "config": "single_shot",
+ "final_code": "// Pin definitions based on the specified connections\nconst int dsPin = A0;   // Serial Data Input (DS)\nconst int stcpPin = A1; // Storage Register Clock / Latch (STCP)\nconst int shcpPin = A2; // Shift Register Clock (SHCP)\nconst int btnPin = 2;   // Pushbutton connected to Digital Pin 2\n\n// Counter variable\nint counter = 0;\n\n// Button debouncing variables\nunsigned long lastDebounceTime = 0;\nconst unsigned long debounceDelay = 50; // 50 ms debounce time\nint lastButtonState = HIGH;\nint buttonState = HIGH;\n\n// 7-segment display bit patterns for numbers 0-9 (Common Anode display driven via 74HC595)\n// Assuming standard segment mapping: Q0->A, Q1->B, Q2->C, Q3->D, Q4->E, Q5->F, Q6->G\n// For a Common Anode display, a LOW (0) turns the segment ON and HIGH (1) turns it OFF.\nconst byte digitPatterns[10] = {\n  0b11000000, // 0: A, B, C, D, E, F ON (G, DP OFF)\n  0b11111001, // 1: B, C ON\n  0b10100100, // 2: A, B, D, E, G ON\n  0b10110000, // 3: A, B, C, D, G ON\n  0b10011001, // 4: B, C, F, G ON\n  0b10010010, // 5: A, C, D, F, G ON\n  0b10000010, // 6: A, C, D, E, F, G ON\n  0b11111000, // 7: A, B, C ON\n  0b10000000, // 8: All segments ON\n  0b10010000  // 9: A, B, C, D, F, G ON\n};\n\nvoid setup() {\n  // Initialize shift register control pins as outputs\n  pinMode(dsPin, OUTPUT);\n  pinMode(stcpPin, OUTPUT);\n  pinMode(shcpPin, OUTPUT);\n\n  // Initialize push button pin with internal pull-up resistor\n  pinMode(btnPin, INPUT_PULLUP);\n\n  // Initialize display to 0\n  displayDigit(0);\n}\n\nvoid loop() {\n  // Read the state of the switch/button\n  int reading = digitalRead(btnPin);\n\n  // If the switch changed, due to noise or pressing\n  if (reading != lastButtonState) {\n    lastDebounceTime = millis();\n  }\n\n  if ((millis() - lastDebounceTime) > debounceDelay) {\n    // Whatever the reading is at, it's been there for longer than the debounce\n    // delay, so take it as the actual current state:\n    \n    if (reading != buttonState) {\n      buttonState = reading;\n\n      // Only increment when the button is pressed (transition from HIGH to LOW)\n      if (buttonState == LOW) {\n        // Increment counter by 3\n        counter += 3;\n\n        // Reset to 0 after reaching 9 (or if it exceeds 9)\n        if (counter > 9) {\n          counter = 0;\n        }\n\n        // Update the 7-segment display\n        displayDigit(counter);\n      }\n    }\n  }\n\n  // Save the reading. Next time through the loop, it'll be the lastButtonState:\n  lastButtonState = reading;\n}\n\n// Function to send data to the 74HC595 shift register to display a digit\nvoid displayDigit(int num) {\n  byte pattern = digitPatterns[num];\n\n  // Ground STCP (latch) low before shifting data\n  digitalWrite(stcpPin, LOW);\n\n  // Shift out the 8-bit pattern (MSB first)\n  shiftOut(dsPin, shcpPin, MSBFIRST, pattern);\n\n  // Bring STCP high to copy data to storage register and update outputs\n  digitalWrite(stcpPin, HIGH);\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 1324,
+ "output_tokens": 1013,
+ "thought_tokens": 0,
+ "llm_latency_s": 6.811,
+ "wall_s": 10.11,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true
+}

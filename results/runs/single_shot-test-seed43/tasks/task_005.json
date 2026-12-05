@@ -1,0 +1,18 @@
+{
+ "task_id": 5,
+ "status": "done",
+ "config": "single_shot",
+ "final_code": "// Define pin constants based on connections\nconst int ledPin = 3;\nconst int buttonPin = 2;\n\n// Variables for button state and debouncing\nbool ledState = HIGH;         // Initial state requirement: LED should be ON upon power/reset\nbool lastButtonState = HIGH;  // Assuming pull-up: HIGH when not pressed, LOW when pressed\nbool currentButtonState = HIGH;\n\nunsigned long lastDebounceTime = 0;  \nconst unsigned long debounceDelay = 15; // 15ms debounce time (suitable for 0.15s press duration)\n\nvoid setup() {\n  // Initialize the LED pin as an output\n  pinMode(ledPin, OUTPUT);\n  \n  // Set initial LED state\n  digitalWrite(ledPin, ledState);\n\n  // Initialize the pushbutton pin as an input with internal pull-up resistor\n  pinMode(buttonPin, INPUT_PULLUP);\n}\n\nvoid loop() {\n  // Read the current state of the switch\n  int reading = digitalRead(buttonPin);\n\n  // If the switch changed, due to noise or pressing, reset the debouncing timer\n  if (reading != lastButtonState) {\n    lastDebounceTime = millis();\n  }\n\n  // After the debounce delay, whatever the reading has been at, \n  // is closer to the actual current state\n  if ((millis() - lastDebounceTime) > debounceDelay) {\n    \n    // If the button state has changed:\n    if (reading != currentButtonState) {\n      currentButtonState = reading;\n\n      // Only toggle the LED if the new button state is LOW (button pressed)\n      if (currentButtonState == LOW) {\n        ledState = !ledState;              // Toggle the LED state\n        digitalWrite(ledPin, ledState);    // Apply the new state to the LED\n      }\n    }\n  }\n\n  // Save the reading. Next time through the loop, \n  // it'll be the lastButtonState:\n  lastButtonState = reading;\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 854,
+ "output_tokens": 604,
+ "thought_tokens": 0,
+ "llm_latency_s": 3.124,
+ "wall_s": 4.47,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true
+}

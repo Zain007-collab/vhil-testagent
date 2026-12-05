@@ -1,0 +1,18 @@
+{
+ "task_id": 66,
+ "status": "done",
+ "config": "single_shot",
+ "final_code": "#include <Servo.h>\n\n// Define pins based on the connection mapping\nconst int btnPin = 2;\nconst int servo1Pin = 3;\nconst int servo2Pin = 4;\nconst int servo3Pin = 5;\n\n// Create servo objects\nServo servo1;\nServo servo2;\nServo servo3;\n\n// State tracking variables\nint currentState = 1;\nconst int totalStates = 5;\n\n// Button debouncing variables\nunsigned long lastDebounceTime = 0;\nconst unsigned long debounceDelay = 150; // 0.15 seconds debounce duration\nint lastButtonState = HIGH;\nint buttonState = HIGH;\n\n// Timing requirement: Each state maintained for at least 2 seconds\nunsigned long lastStateChangeTime = 0;\nconst unsigned long minHoldTime = 2000; // 2 seconds\n\n// Angle sequences for the 3 servos across 5 states\nconst int angleSeq[5][3] = {\n  {0, 0, 0},     // State 1\n  {90, 45, 135}, // State 2\n  {180, 90, 0},  // State 3\n  {45, 135, 90}, // State 4\n  {0, 0, 0}      // State 5\n};\n\nvoid applyState(int state) {\n  int idx = state - 1;\n  servo1.write(angleSeq[idx][0]);\n  servo2.write(angleSeq[idx][1]);\n  servo3.write(angleSeq[idx][2]);\n}\n\nvoid setup() {\n  // Initialize serial communication for debugging if needed\n  Serial.begin(9600);\n\n  // Configure pushbutton pin with internal pull-up resistor\n  pinMode(btnPin, INPUT_PULLUP);\n\n  // Attach servos to their respective PWM pins\n  servo1.attach(servo1Pin);\n  servo2.attach(servo2Pin);\n  servo3.attach(servo3Pin);\n\n  // Initialization: Upon powering on or resetting, set all servos to 0 degrees (State 1)\n  currentState = 1;\n  applyState(currentState);\n  lastStateChangeTime = millis();\n}\n\nvoid loop() {\n  // Read the current state of the button\n  int reading = digitalRead(btnPin);\n\n  // Check if the button state has changed (due to pressing or noise)\n  if (reading != lastButtonState) {\n    lastDebounceTime = millis();\n  }\n\n  // If the button state has been stable longer than the debounce delay\n  if ((millis() - lastDebounceTime) > debounceDelay) {\n    // If the button state has actually changed\n    if (reading != buttonState) {\n      buttonState = reading;\n\n      // React only when the button is pressed (transition from HIGH to LOW)\n      if (buttonState == LOW) {\n        // Check if at least 2 seconds have passed since the last state change\n        if (millis() - lastStateChangeTime >= minHoldTime) {\n          // Advance to the next state\n          currentState++;\n          if (currentState > totalStates) {\n            currentState = 1; // Reset to State 1 after State 5\n          }\n          \n          // Apply the new angles to the servos\n          applyState(currentState);\n          \n          // Reset the state change timer\n          lastStateChangeTime = millis();\n        }\n      }\n    }\n  }\n\n  // Save the reading for the next iteration\n  lastButtonState = reading;\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 1163,
+ "output_tokens": 817,
+ "thought_tokens": 0,
+ "llm_latency_s": 4.477,
+ "wall_s": 5.28,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true
+}

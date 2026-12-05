@@ -1,0 +1,18 @@
+{
+ "task_id": 50,
+ "status": "done",
+ "config": "single_shot",
+ "final_code": "// Define pin constants for Bar Graph Anodes\nconst int barPins[8] = {8, 9, 10, 11, 12, 13, 44, 45};\n\n// Define pin constants for RGB1\nconst int rgb1R = 2;\nconst int rgb1G = 3;\nconst int rgb1B = 4;\n\n// Define pin constants for RGB2\nconst int rgb2R = 5;\nconst int rgb2G = 6;\nconst int rgb2B = 7;\n\nvoid setup() {\n  // Initialize bar graph pins as outputs and turn them off\n  for (int i = 0; i < 8; i++) {\n    pinMode(barPins[i], OUTPUT);\n    digitalWrite(barPins[i], LOW);\n  }\n\n  // Initialize RGB1 pins as outputs and turn them off\n  pinMode(rgb1R, OUTPUT);\n  pinMode(rgb1G, OUTPUT);\n  pinMode(rgb1B, OUTPUT);\n  digitalWrite(rgb1R, LOW);\n  digitalWrite(rgb1G, LOW);\n  digitalWrite(rgb1B, LOW);\n\n  // Initialize RGB2 pins as outputs and turn them off\n  pinMode(rgb2R, OUTPUT);\n  pinMode(rgb2G, OUTPUT);\n  pinMode(rgb2B, OUTPUT);\n  digitalWrite(rgb2R, LOW);\n  digitalWrite(rgb2G, LOW);\n  digitalWrite(rgb2B, LOW);\n}\n\nvoid loop() {\n  // Loop through each segment of the bar graph from A1 to A8 (indices 0 to 7)\n  for (int i = 0; i < 8; i++) {\n    \n    // 1. Turn off all bar graph LEDs first\n    for (int j = 0; j < 8; j++) {\n      digitalWrite(barPins[j], LOW);\n    }\n    \n    // 2. Turn on the current bar graph LED\n    digitalWrite(barPins[i], HIGH);\n\n    // 3. Set RGB colors based on the active segment\n    if (i >= 0 && i <= 3) {\n      // A1 - A4: rgb1 = Red, rgb2 = Blue\n      // rgb1: Red ON, Green OFF, Blue OFF\n      digitalWrite(rgb1R, HIGH);\n      digitalWrite(rgb1G, LOW);\n      digitalWrite(rgb1B, LOW);\n      \n      // rgb2: Red OFF, Green OFF, Blue ON\n      digitalWrite(rgb2R, LOW);\n      digitalWrite(rgb2G, LOW);\n      digitalWrite(rgb2B, HIGH);\n      \n    } else {\n      // A5 - A8: rgb1 = Green, rgb2 = Yellow (Red + Green)\n      // rgb1: Red OFF, Green ON, Blue OFF\n      digitalWrite(rgb1R, LOW);\n      digitalWrite(rgb1G, HIGH);\n      digitalWrite(rgb1B, LOW);\n      \n      // rgb2: Red ON, Green ON, Blue OFF (Yellow)\n      digitalWrite(rgb2R, HIGH);\n      digitalWrite(rgb2G, HIGH);\n      digitalWrite(rgb2B, LOW);\n    }\n\n    // 4. Wait for 2 seconds before moving to the next segment\n    delay(2000);\n  }\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 1143,
+ "output_tokens": 1212,
+ "thought_tokens": 0,
+ "llm_latency_s": 8.626,
+ "wall_s": 10.6,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true
+}

@@ -1,0 +1,18 @@
+{
+ "task_id": 33,
+ "status": "done",
+ "config": "single_shot",
+ "final_code": "#include <Servo.h>\n\n// Define control pins for the 74HC595 shift registers based on connections\n// mega:A0 -> sr1:DS\n// mega:A1 -> sr1:STCP (Latch)\n// mega:A2 -> sr1:SHCP (Clock)\nconst int latchPin = A1;\nconst int clockPin = A2;\nconst int dataPin = A0;\n\n// Define servo objects\nServo servo1;\nServo servo2;\nServo servo3;\n\n// Servo control pins based on connections\nconst int servo1Pin = 2;\nconst int servo2Pin = 3;\nconst int servo3Pin = 4;\n\n// Segment encoding for numbers 0-9 (Common Anode: 0 = segment ON, 1 = segment OFF)\n// Bits mapped to Q0-Q6: A, B, C, D, E, F, G\nconst byte digitTable[10] = {\n  0b00000001, // 0: A, B, C, D, E, F ON (Q6 is G, which is OFF)\n  0b10011111, // 1: B, C ON\n  0b00100100, // 2: A, B, D, E, G ON\n  0b00001100, // 3: A, B, C, D, G ON\n  0b10011000, // 4: B, C, F, G ON\n  0b01001000, // 5: A, C, D, F, G ON\n  0b01000000, // 6: A, C, D, E, F, G ON\n  0b00011111, // 7: A, B, C ON\n  0b00000000, // 8: All segments ON\n  0b00001000  // 9: A, B, C, D, F, G ON\n};\n\nint currentNumber = 0;\nunsigned long previousMillis = 0;\nconst long interval = 2000; // 2 seconds interval\n\nvoid setup() {\n  // Initialize shift register pins\n  pinMode(latchPin, OUTPUT);\n  pinMode(clockPin, OUTPUT);\n  pinMode(dataPin, OUTPUT);\n\n  // Initialize servo motors\n  servo1.attach(servo1Pin);\n  servo2.attach(servo2Pin);\n  servo3.attach(servo3Pin);\n\n  // Initial state: \"00\" and servos at 0 degrees\n  updateDisplay(0);\n  updateServos(0);\n}\n\nvoid loop() {\n  unsigned long currentMillis = millis();\n\n  // Check if 2 seconds have passed\n  if (currentMillis - previousMillis >= interval) {\n    previousMillis = currentMillis;\n\n    // Increment number and wrap around at 100\n    currentNumber++;\n    if (currentNumber > 99) {\n      currentNumber = 0;\n    }\n\n    // Update display and servos\n    updateDisplay(currentNumber);\n    updateServos(currentNumber);\n  }\n}\n\nvoid updateDisplay(int num) {\n  int tens = num / 10;\n  int units = num % 10;\n\n  digitalWrite(latchPin, LOW);\n  \n  // Since sr2 is connected via serial out (Q7S) of sr1:\n  // Data shifted in last goes to sr1 (tens), data shifted in first goes to sr2 (units)\n  shiftOut(dataPin, clockPin, MSBFIRST, digitTable[tens]);\n  shiftOut(dataPin, clockPin, MSBFIRST, digitTable[units]);\n  \n  digitalWrite(latchPin, HIGH);\n}\n\nvoid updateServos(int num) {\n  // Calculate angles based on the rules\n  int angle1 = constrain((int)(num * 1.8), 0, 180);\n  int angle2 = constrain((int)(num * 1.2), 0, 180);\n  int angle3 = constrain((int)(num * 0.6), 0, 180);\n\n  // Write angles to servos\n  servo1.write(angle1);\n  servo2.write(angle2);\n  servo3.write(angle3);\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 1752,
+ "output_tokens": 1028,
+ "thought_tokens": 0,
+ "llm_latency_s": 7.279,
+ "wall_s": 8.31,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true
+}

@@ -1,0 +1,18 @@
+{
+ "task_id": 40,
+ "status": "done",
+ "config": "single_shot",
+ "final_code": "// Pin definitions for 74HC595 shift register\nconst int dataPin = A0;   // DS\nconst int latchPin = A1;  // STCP\nconst int clockPin = A2;  // SHCP\n\n// 7-segment encoding for digits 0-9 \n// Assuming common anode or configured based on Q0-Q6 mapping (Active HIGH segments for standard logic here)\n// Q0=A, Q1=B, Q2=C, Q3=D, Q4=E, Q5=F, Q6=G\nconst byte digitSegments[10] = {\n  0b00111111, // 0: A, B, C, D, E, F are ON\n  0b00000110, // 1: B, C are ON\n  0b01011011, // 2: A, B, D, E, G are ON\n  0b01001111, // 3: A, B, C, D, G are ON\n  0b01100110, // 4: B, C, F, G are ON\n  0b01101101, // 5: A, C, D, F, G are ON\n  0b01111101, // 6: A, C, D, E, F, G are ON\n  0b00000111, // 7: A, B, C are ON\n  0b01111111, // 8: All segments ON\n  0b01101111  // 9: A, B, C, D, F, G are ON\n};\n\nvoid setup() {\n  // Initialize shift register pins as outputs\n  pinMode(dataPin, OUTPUT);\n  pinMode(latchPin, OUTPUT);\n  pinMode(clockPin, OUTPUT);\n\n  // Initialize bar graph pins (Pins 2 to 11) as outputs\n  for (int i = 2; i <= 11; i++) {\n    pinMode(i, OUTPUT);\n  }\n\n  // Initial state: Display '0' and turn off all bar graph LEDs\n  updateDisplay(0);\n  updateBarGraph(0);\n}\n\nvoid loop() {\n  // Cycle through values 0 to 9\n  for (int value = 0; value <= 10; value++) {\n    updateDisplay(value);\n    updateBarGraph(value);\n    delay(2000); // Wait for 2 seconds before the next increment\n  }\n}\n\n// Function to send data to the 74HC595 shift register\nvoid updateDisplay(int number) {\n  byte segments = digitSegments[number];\n  \n  digitalWrite(latchPin, LOW);\n  shiftOut(dataPin, clockPin, LSBFIRST, segments);\n  digitalWrite(latchPin, HIGH);\n}\n\n// Function to control the 10-LED bar graph\nvoid updateBarGraph(int count) {\n  // Light up 'count' number of LEDs from pin 2 (A1) onwards\n  for (int i = 0; i < 10; i++) {\n    int pin = 2 + i;\n    if (i < count) {\n      digitalWrite(pin, HIGH); // Turn LED ON\n    } else {\n      digitalWrite(pin, LOW);  // Turn LED OFF\n    }\n  }\n}\n",
+ "self_verified": true,
+ "attempts": 1,
+ "final_attempt": 1,
+ "llm_calls": 1,
+ "prompt_tokens": 1609,
+ "output_tokens": 1114,
+ "thought_tokens": 0,
+ "llm_latency_s": 3.309,
+ "wall_s": 4.1,
+ "intention_tests": null,
+ "verifications": 1,
+ "final_compiled": true
+}
