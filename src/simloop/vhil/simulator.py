@@ -86,7 +86,13 @@ class Simulation:
         self.serial_log = ""
         self.events: list[dict] = []
         self._pot_values: dict[str, float] = {}
-        first = self._read()
+        try:
+            first = self._read()
+        except TimeoutError:
+            # Firmware that never reaches the first sync point (e.g. a loop in a
+            # static initializer) is a hang, recorded like any other stall.
+            self._handle_hang()
+            first = "AT 0" if self.frozen else None
         if first != "AT 0":
             self._fail(f"firmware did not start (got {first!r})")
         # Released buttons, centred potentiometers at reset unless set otherwise.

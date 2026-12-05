@@ -83,3 +83,13 @@ def test_sandbox_blocks_file_writes_and_process_creation(tmp_path):
     assert not target.exists()
     assert "nofile" in proc.stdout
     assert "nofork" in proc.stdout
+
+
+@pytest.mark.skipif(COMPILER is None or not sandbox_available(), reason="requires a C++ compiler and sandbox-exec")
+def test_firmware_hanging_before_setup_is_recorded_as_frozen(tmp_path):
+    source = "struct Spin { Spin() { volatile int x = 0; for (;;) { x++; } } } spin;\nvoid setup(){}\nvoid loop(){}\n"
+    firmware = build_sketch(source, tmp_path)
+    with Simulation(firmware.binary, build_circuit(DIAGRAM), wall_timeout_s=2) as sim:
+        assert sim.frozen is not None
+        sim.run_until(1.0)
+        assert sim.led("led1") == 0.0
