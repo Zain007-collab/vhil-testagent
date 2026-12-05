@@ -1,0 +1,41 @@
+\section{Results}
+\label{sec:results}
+\guide{Organise by gap (rubric B2). Each subsection: state the hypothesis, the number, the test and its $p$-value, and whether the hypothesis holds. Use only numbers from the cited files; if the seed 43/44 repeats change pass@1, report mean $\pm$ s.d. from \texttt{results/tables\_test.md}.}
+
+\subsection{Comparison with the base paper (E1, E2)}
+\guide{150--200 words. Table~\ref{tab:e2} and Fig.~\ref{fig:e2}: base-paper models on the same 100 tasks (DeepSeek-V3 38, DeepSeek-R1 58 Wokwi; our evaluator within 6 points for every model, $\kappa$ 0.64--0.86). E1 baseline 48/100 (\texttt{results/runs/single\_shot-test-seed42/summary.json}). Be explicit that base-paper numbers are taken from its release and that the model differs.}
+\writehere
+
+\input{tables/e2_base_paper}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{e2_wokwi_vs_vhil.pdf}
+\caption{pass@1 of the base paper's released programs on the 100 test tasks: Wokwi verdicts vs re-scoring with vHIL.}
+\label{fig:e2}
+\end{figure}
+
+\subsection{Gap 1: simulator-in-the-loop repair}
+\guide{150--200 words. Full system 62 vs E1 48 ($p$=0.0066); within the full run first attempt 48 vs final 62, 18 fixed and 4 lost ($p$=0.0043); full vs w/o repair 62 vs 53 ($p$=0.064). Source: \texttt{results/analysis\_test.json} (paired\_comparisons, gap1\_first\_vs\_final\_attempt), Tables~\ref{tab:configs} and~\ref{tab:paired}. Verdict per rule: Fully (Table~\ref{tab:gaps}).}
+\writehere
+
+\input{tables/configurations}
+\input{tables/paired_tests}
+
+\subsection{Gap 2: test intention and false greens}
+\guide{200--250 words. False-green rate 19.1\% with intention vs 46.0\% without (Fisher $p$=0.0012); pass@1 62 vs 54 ($p$=0.077). Test adequacy (Table~\ref{tab:adequacy}, \texttt{results/e4/test\_adequacy.json}): agent suites valid on 40\% of tasks; valid suites reach mutation score 50.9\% and real-fault recall 82.1\% vs 59.2\% and 89.1\% for the human-authored suite; automated description-derived suites valid on 33\%. Interpret: self-tests catch faults when correct, validity is the bottleneck. Mention which mutation operators are missed (boundary shift 8\%).}
+\writehere
+
+\IfFileExists{tables/test_adequacy.tex}{\input{tables/test_adequacy}}{}
+
+\subsection{Gap 3: component knowledge}
+\guide{150--200 words. pass@1 62 vs 59 without knowledge ($p$=0.69). By part type (Table~\ref{tab:components}): 7-segment/shift register 18 vs 13 of 32 ($p$=0.18); push button 13 vs 19 of 36 ($p$=0.15). Interpret honestly: the notes help where they target encoding errors and may hurt button handling; no significant overall effect. Compare with the base paper's retrieval result (55.6 $\rightarrow$ 65.1). Verdict: Partially.}
+\writehere
+
+\input{tables/by_component}
+
+\subsection{Gap-resolution summary}
+\guide{50--80 words introducing Table~\ref{tab:gaps}. The table must be identical to the README table (check after the final regeneration).}
+\writehere
+
+\input{tables/gap_resolution}

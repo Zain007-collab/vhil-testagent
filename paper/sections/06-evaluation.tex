@@ -1,0 +1,19 @@
+\section{Evaluation Methodology}
+\label{sec:evaluation}
+\guide{Para 1 --- Metrics (120--160 words). pass@1; test-case pass rate; compile rate; false-green rate (self-verified but failing hidden tests); mutation score on seeded faults; recall and specificity on real faults; efficiency (calls, tokens, latency). Statistics: exact McNemar~\cite{mcnemar1947} for paired task outcomes, one-sided Fisher~\cite{fisher1922} for false-green rates, Cohen's $\kappa$~\cite{cohen1960kappa}. State the gap verdict rule (Fully/Partially/Not) fixed in \texttt{experiments/make\_latex\_tables.py}.}
+\writehere
+
+\guide{Para 2 --- Why the hidden tests were reconstructed (120--160 words). Wokwi~\cite{wokwi} test scripts are not released; the dataset's test descriptions agreed with the released verdicts only 65.0\% of the time on tasks without inputs (golden sketches failed 116 of their own checks). Example: task 20.}
+\writehere
+
+\guide{Para 3 --- Reconstruction and validation (180--240 words). Corpus: 1,265 released programs from 10 models plus a retrieval variant, with per-test Wokwi verdicts. Expected state = golden sketch's stable state; check time chosen by agreement; action plans for input tasks. Leave-one-model-out agreement: 89.5\% of 4,711 test cases, 88.8\% of 1,234 task verdicts, 69 false passes and 69 false fails (Table~\ref{tab:agreement}, Fig.~\ref{fig:agreement}). Calibration used only the base paper's programs, never SimLoop's outputs.}
+\writehere
+
+\input{tables/evaluator_agreement}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{evaluator_agreement.pdf}
+\caption{Task verdict agreement of the vHIL evaluator with Wokwi, per held-out base-paper model.}
+\label{fig:agreement}
+\end{figure}

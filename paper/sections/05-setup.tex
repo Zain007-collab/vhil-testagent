@@ -1,0 +1,10 @@
+\section{Experimental Setup}
+\label{sec:setup}
+\guide{Para 1 --- Dataset and split (100--140 words). EmbedBench~\cite{embedbench2025}: 126 tasks, all Arduino Mega in the released data, nine part types; pinned revision and SHA-256; fixed 26/100 development/test split by hashing (\texttt{data/splits/embedbench-v1.json}); 58 of 100 test tasks need inputs. State that the agent was never tuned on test tasks.}
+\writehere
+
+\guide{Para 2 --- Model and settings (100--140 words). \texttt{gemini-3.5-flash-lite} via the Gemini API~\cite{geminiapi}, temperature 0, seed 42 (repeats 43, 44), max 8,192 output tokens; free tier 15 requests/min and 500/day; why this model (no paid budget; alternatives that failed, see README ``Changes since Phase 1''). Hardware and software versions (technical report §7).}
+\writehere
+
+\guide{Para 3 --- Baselines and configurations (120--160 words). E1 Baseline B0: single attempt with the base-paper prompt. E2: the base paper's released programs for 10 models plus a retrieval variant on the same 100 tasks (taken, not reproduced). E3 full system; E5 ablations removing one component each. E4 test adequacy: human-authored (base paper's tests), automated (derived from the task descriptions), agent tests. Refer to Table~\ref{tab:configs}.}
+\writehere

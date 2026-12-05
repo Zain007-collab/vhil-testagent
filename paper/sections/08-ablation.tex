@@ -1,0 +1,23 @@
+\section{Ablation and Comparative Analysis}
+\label{sec:ablation}
+\guide{Para 1 --- Contribution of each component (150--200 words), rubric B3. Removing repair costs 9 tasks, removing intention 8, removing knowledge 3 (Table~\ref{tab:configs}); discuss interaction: without intention, repair only sees compiler errors and smoke runs, so it rarely triggers (1.06 calls/task). Mean $\pm$ s.d. over seeds for E1 and E3 once the repeats finish (Fig.~\ref{fig:configs}).}
+\writehere
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{pass_at_1_by_config.pdf}
+\caption{pass@1 by configuration on the 100 test tasks (mean $\pm$ s.d. where repeated).}
+\label{fig:configs}
+\end{figure}
+
+\guide{Para 2 --- Cost and latency trade-offs (120--160 words), rubric B3/E6. Table~\ref{tab:efficiency}, Fig.~\ref{fig:efficiency}: full system 3.23 calls and about 11.3k tokens per task vs 1 call and 2.5k for E1; cost \$0 on the free tier; LLM latency includes rate-limit waits, so compare calls and tokens. Reliability: API retries, daily-quota handling, no tool errors counted as passes.}
+\writehere
+
+\input{tables/efficiency}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{efficiency_by_config.pdf}
+\caption{LLM calls and tokens per task by configuration.}
+\label{fig:efficiency}
+\end{figure}

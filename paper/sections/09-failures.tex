@@ -1,0 +1,15 @@
+\section{Failure Analysis}
+\label{sec:failures}
+\guide{Para 1 --- Categories and frequencies (100--150 words), rubric B4. Full system, 38 failing tasks (Table~\ref{tab:failures}, \texttt{results/analysis\_test.json} failure\_analysis): LED/bar graph 11, RGB colour 11, 7-segment 8, servo 7, other 1; all final programs compile.}
+\writehere
+
+\input{tables/failures}
+
+\guide{Para 2 --- Two representative successes with trajectories (150--200 words). Task 2: compile error fixed by one repair; task 10: two behaviour repairs driven by the agent's own failing tests, then all hidden tests pass. Source: \texttt{results/case\_studies.md} and the trajectory files it names. Quote the observed-vs-expected feedback briefly.}
+\writehere
+
+\guide{Para 3 --- Two representative failures with trajectories (150--200 words). Task 55: the agent's tests never checked the bar graph, so a wrong bar graph passed (false green from an incomplete suite). Task 3: colour cycling resumed at the wrong point (self-tests accepted it). Optionally task 0 or 9: repairs exhausted.}
+\writehere
+
+\guide{Para 4 --- Causes and future fixes per category (120--160 words): incomplete or invalid self-tests (validity 40\%), timing-sensitive behaviour, part-specific encodings; fixes such as checking suites against the problem's part list, mutation-guided test strengthening, or validating suites before using them for repair.}
+\writehere

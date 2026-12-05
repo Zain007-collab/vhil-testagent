@@ -1,0 +1,15 @@
+\section{Related Work}
+\label{sec:related}
+\guide{Synthesis, not a list of summaries (rubric B5: "strong positioning"). 700--900 words in 3--4 themed paragraphs. Use the $\geq$10 papers from 2025--2026 in your Phase 1 review; add each to \texttt{references.bib} with its DOI. For every theme: what prior work does, what it misses, how SimLoop differs.}
+
+\guide{Para 1 --- LLMs for embedded and hardware code (200--250 words). The base paper~\cite{xu2026embedagent} (benchmark, three settings, findings) and your Phase 1 papers on embedded code generation. Position: they evaluate generation; you add closed-loop verification and repair.}
+\writehere
+
+\guide{Para 2 --- Agentic self-correction and tool use (180--220 words). ReAct~\cite{yao2023react}, Reflexion~\cite{shinn2023reflexion}, Self-Refine~\cite{madaan2023selfrefine}, plus 2025--2026 agent papers from Phase 1. Position: they rely on generic feedback or unit tests; embedded behaviour needs a circuit simulator and timed observations.}
+\writehere
+
+\guide{Para 3 --- Test generation and mutation analysis (180--220 words). Mutation testing~\cite{jia2011mutation,papadakis2019mutation}, mutants as fault proxies~\cite{just2014mutants}, LLM test generation papers from Phase 1, HIL testing papers (seed topic). Position: you measure whether self-written tests detect seeded and real faults.}
+\writehere
+
+\guide{Para 4 --- Retrieval / knowledge grounding (120--180 words). RAG~\cite{lewis2020rag} and 2025--2026 grounding papers; the base paper's retrieval variant (DeepSeek-R1 55.6 $\rightarrow$ 65.1). Position: curated, version-pinned notes per part type instead of retrieved examples.}
+\writehere

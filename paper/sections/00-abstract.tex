@@ -1,0 +1,8 @@
+\begin{abstract}
+\guide{150--250 words, one paragraph, rubric B5. In this order: (1) the problem: LLMs write embedded firmware that compiles but misbehaves, and the base paper EmbedAgent~\cite{xu2026embedagent} evaluates single-shot generation only; (2) your approach in one or two clauses: an agent with three switchable components (simulator-in-the-loop repair, self-derived test intentions, component knowledge) plus a validated simulator; (3) the evaluation setting: EmbedBench, 100 held-out tasks, Gemini 3.5 Flash-Lite; (4) the main numbers: pass@1 48 $\rightarrow$ 62 (\texttt{results/runs/*/summary.json}); repair 48 $\rightarrow$ 62 within the run, $p$=0.004; false greens 46\% $\rightarrow$ 19\% (\texttt{results/analysis\_test.json}); evaluator agreement with Wokwi 88.8\% of task verdicts (\texttt{results/evaluator\_agreement.json}); (5) one-clause takeaway (e.g. what limits self-testing: only 40\% of self-written suites are valid, \texttt{results/e4/test\_adequacy.json}). Update numbers if the repeats change them (use mean $\pm$ s.d.).}
+\writehere
+\end{abstract}
+
+\begin{IEEEkeywords}
+% 4-6 keywords, e.g. embedded systems, LLM agents, firmware generation, simulation, test generation
+\end{IEEEkeywords}

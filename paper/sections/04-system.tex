@@ -1,0 +1,21 @@
+\section{Proposed System: SimLoop}
+\label{sec:system}
+\guide{Architecture figure first: redraw the README mermaid diagram (Overleaf/draw.io), export to PDF, put it in ../results/figures/ and include it below as Fig.~\ref{fig:arch}. Mark each gap component and show how the baseline differs (rubric B5 and Phase 1 requirement).}
+
+% \begin{figure}[t]\centering\includegraphics[width=\columnwidth]{architecture.pdf}
+% \caption{SimLoop architecture. Gap components are marked G1--G3; the baseline uses only the generator.}\label{fig:arch}\end{figure}
+
+\guide{Para 1 --- Overview and agent loop (150--200 words). Steps: intention $\rightarrow$ generate (base-paper prompt copied verbatim) $\rightarrow$ compile and run own tests in the simulator $\rightarrow$ feedback $\rightarrow$ repair, at most 3 attempts; best-candidate selection. State, tools, trajectory logging (\texttt{src/simloop/agents/embedbench\_agent.py}).}
+\writehere
+
+\guide{Para 2 --- Gap 1 component: simulator-in-the-loop repair (120--160 words). What feedback contains: first 25 compiler lines, or per failing test the steps and ``at $t$ expected $X$ observed $Y$''. Switch: \texttt{repair}.}
+\writehere
+
+\guide{Para 3 --- Gap 2 component: test intentions (120--160 words). The model writes JSON tests (wait, click 0.15 s, press/release, potentiometer value, expect LED/RGB/7-segment/bar/servo/serial) from the problem text only; validation against the circuit (\texttt{src/simloop/agents/intention.py}). Why the hidden tests are never shown. Switch: \texttt{intention}.}
+\writehere
+
+\guide{Para 4 --- Gap 3 component: version-pinned knowledge (100--140 words). Notes per part type for Arduino AVR core 1.8.6, Servo library and Wokwi parts, retrieved only for parts in the circuit, inserted before the task section (\texttt{src/simloop/agents/component\_knowledge.py}). Switch: \texttt{knowledge}.}
+\writehere
+
+\guide{Para 5 --- The vHIL simulator (180--240 words). Native compilation against an Arduino Mega API layer, virtual time with per-call AVR costs, lock-step protocol, 74HC595 models, Wokwi-matching button bounce and floating inputs, and the sandbox (source policy, \texttt{sandbox-exec}, resource limits). Why native and not Wokwi (unreleased test scripts, no API access). Source: \texttt{docs/phase2-technical-report.md} §5.2.}
+\writehere

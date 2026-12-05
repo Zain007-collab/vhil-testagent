@@ -1,0 +1,13 @@
+\section{Introduction}
+\label{sec:intro}
+\guide{Para 1 --- Motivation (120--150 words). Why embedded firmware matters and why it is hard for LLMs: timing, wiring, hardware-specific encodings. Evidence: base paper's best Setting-1 pass@1 is 55.6\% (DeepSeek-R1), and 7-segment displays caused 41.4\% (48/116) of Setting-1 errors~\cite{xu2026embedagent}. Who is affected (embedded developers, testing engineers).}
+\writehere
+
+\guide{Para 2 --- The gap in current practice (100--130 words). EmbedAgent measures single-shot generation; nothing in the loop checks behaviour before the answer is returned; real HIL testing is manual and slow (link to the seed project: agentic HIL testing). Introduce the idea: let the agent run its own firmware in a simulator, test it against intentions derived from the task, and repair it.}
+\writehere
+
+\guide{Para 3 --- The three research gaps, one sentence each, matching Phase 1 wording (100--130 words). Gap 1: no simulator-in-the-loop repair. Gap 2: no agent-side test intentions, so self-checks give false greens. Gap 3: no version-pinned component knowledge. Then the three research questions RQ1--RQ3 (copy the exact RQs from your Phase 1 proposal).}
+\writehere
+
+\guide{Para 4 --- Contributions as a bullet list (4 items, 100--140 words in total). (i) SimLoop agent with switchable components (\texttt{src/simloop/agents/embedbench\_agent.py}); (ii) vHIL, a sandboxed native Arduino Mega simulator, plus reconstructed hidden tests validated against the base paper's Wokwi verdicts (89.5\% test / 88.8\% task agreement, leave-one-model-out); (iii) gap-wise experiments on 100 held-out tasks with ablations and a test-adequacy comparison against human-authored and automated baselines; (iv) open-source release (repository link and phase2-final tag). End with a one-line roadmap of the paper's sections.}
+\writehere
