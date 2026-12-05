@@ -215,6 +215,10 @@ latency (including retries).
 
 ### E3 and E5: full system and ablations (seed 42)
 
+Mean ± s.d. over seeds 42, 43 and 44 for the baseline and the full system is
+written to `results/tables_test.md` and `paper/tables/configurations.tex` when
+the repeats finish.
+
 From `results/runs/*/summary.json` and `results/analysis_test.json`; paired
 p-values are exact McNemar tests over the 100 tasks.
 
